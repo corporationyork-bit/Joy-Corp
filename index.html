@@ -1004,11 +1004,11 @@
     const MAX_WORKLOG_ITEMS = 200;
 
     const STORAGE_KEYS = {
-      pending: "joy_pending_products_v1",
-      pipeline: "joy_pipeline_queue_v1",
-      worklog: "joy_work_logs_v1",
-      public: "joy_public_products_v1",
-      assets: "joy_owner_product_assets_v1",
+      pending: "joy_pending_products_v2",
+      pipeline: "joy_pipeline_queue_v2",
+      worklog: "joy_work_logs_v2",
+      public: "joy_public_products_v2",
+      assets: "joy_owner_product_assets_v2",
       pin: "joy_supabase_pin_v1",
       session: "joy_app_session_unlocked_v1"
     };
@@ -1025,7 +1025,7 @@
     function buildAssetThumbnailDataUri(title, badgeText) {
       const safeTitle = String(title || "JOY ASSET").slice(0, 28).replace(/[<>&"]/g, "");
       const safeBadge = String(badgeText || "ASSET").slice(0, 12).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140"><rect width="320" height="140" rx="12" fill="#16325b"/><rect x="16" y="16" width="36" height="4" rx="2" fill="#e67e22"/><text x="16" y="42" fill="#fdba74" font-family="Arial,sans-serif" font-size="11" font-weight="700">${safeBadge}</text><text x="16" y="72" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="800">${safeTitle}</text><text x="16" y="114" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="11">JOY CORPORATION • OWNER VAULT</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140"><rect width="320" height="140" rx="12" fill="#16325b"/><rect x="16" y="16" width="36" height="4" rx="2" fill="#e67e22"/><text x="16" y="42" fill="#fdba74" font-family="Arial,sans-serif" font-size="11" font-weight="700">${safeBadge}</text><text x="16" y="72" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="800">${safeTitle}</text><text x="16" y="114" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="11">JOY CORPORATION • READY KIT</text></svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
@@ -1045,14 +1045,14 @@
         <rect x="44" y="44" width="712" height="972" rx="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
         <rect x="76" y="86" width="84" height="8" rx="4" fill="#e67e22"/>
         <text x="76" y="132" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" letter-spacing="3">${safeCat} • MASTER EDITION</text>
-        <text x="76" y="230" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="42" font-weight="800">${safeTitle}</text>
+        <text x="76" y="230" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="800">${safeTitle}</text>
         <text x="76" y="285" fill="#e2e8f0" font-family="Arial,Helvetica,sans-serif" font-size="20" font-style="italic">${safeSub}</text>
         <rect x="76" y="340" width="648" height="340" rx="18" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
         <text x="108" y="395" fill="#e67e22" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="800" letter-spacing="2">COMPLETE DELIVERABLE INCLUDES:</text>
-        <text x="108" y="445" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Full Executive Strategy &amp; Architecture</text>
-        <text x="108" y="492" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Step-by-Step SOP, Templates &amp; Prompts</text>
-        <text x="108" y="539" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• 30-Day Execution &amp; Monetization Roadmap</text>
-        <text x="108" y="586" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• QA Checklist, KPI Tracker &amp; GTM Playbook</text>
+        <text x="108" y="445" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Step-by-Step Workflow &amp; Execution System</text>
+        <text x="108" y="492" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Ready-to-Use Templates, Prompts &amp; SOP</text>
+        <text x="108" y="539" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Launch Checklist &amp; Conversion Playbook</text>
+        <text x="108" y="586" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Practical Output Without Guesswork</text>
         <text x="108" y="633" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">Commercial License • Instant Digital Download (${safePrice})</text>
         <rect x="76" y="880" width="648" height="86" rx="14" fill="#e67e22"/>
         <text x="108" y="932" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="800" letter-spacing="2">JOY CORPORATION</text>
@@ -1070,8 +1070,8 @@
         <rect x="36" y="36" width="1208" height="648" rx="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
         <rect x="76" y="84" width="76" height="8" rx="4" fill="#e67e22"/>
         <text x="76" y="132" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" letter-spacing="3">${safeCat} • COMPLETE PDF &amp; KIT</text>
-        <text x="76" y="232" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="800">${safeTitle}</text>
-        <text x="76" y="294" fill="#e2e8f0" font-family="Arial,Helvetica,sans-serif" font-size="26" font-style="italic">${safeSub}</text>
+        <text x="76" y="232" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="800">${safeTitle}</text>
+        <text x="76" y="294" fill="#e2e8f0" font-family="Arial,Helvetica,sans-serif" font-size="25" font-style="italic">${safeSub}</text>
         <rect x="76" y="352" width="1128" height="190" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
         <text x="110" y="412" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24">✓ Full Multi-Page Detailed PDF Guide &amp; Execution SOP</text>
         <text x="110" y="458" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24">✓ High-Resolution Cover &amp; Gumroad Thumbnail Included</text>
@@ -1081,22 +1081,51 @@
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    function buildGumroadDraftUrl(titleOrSlug) {
-      const clean = String(titleOrSlug || "item")
+    function buildGumroadDraftUrl(slugPart) {
+      const clean = String(slugPart || "item")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "")
-        .slice(0, 8) || "joy001";
+        .slice(0, 10) || "joy001";
       return `https://corporationyork.gumroad.com/l/${clean}`;
     }
 
     const DEFAULTS = {
       pending: [
-        { id: "pnd-1", title: "Daily Cashflow Checklist Kit", type: "toolkit", status: "PENDING" }
+        {
+          id: "pnd-1",
+          title: "30-Day Gumroad Launch & Traffic Checklist",
+          type: "toolkit",
+          status: "READY TO MOVE"
+        },
+        {
+          id: "pnd-2",
+          title: "Custom Digital Kit Offer Sheet ($19–$49)",
+          type: "blueprint",
+          status: "PENDING"
+        }
       ],
       pipeline: [
-        { id: "pip-1", title: "AI-Powered 3D Interior Design Blueprint", type: "blueprint", target: "Qty 5 • Global Market", status: "PUBLISHED" },
-        { id: "pip-2", title: "Faceless Aesthetic Photo & B-Roll Content Kit", type: "toolkit", target: "Qty 5 • Global Market", status: "PUBLISHED" },
-        { id: "pip-3", title: "Cold DM & Client Closing Script Playbook", type: "ebook", target: "Qty 5 • Global Market", status: "PUBLISHED" }
+        {
+          id: "pip-1",
+          title: "AI-Powered 3D Interior Design Blueprint",
+          type: "blueprint",
+          target: "Price $9.99 • Ready to Publish",
+          status: "PUBLISHED"
+        },
+        {
+          id: "pip-2",
+          title: "Faceless Aesthetic Photo & B-Roll Content Kit",
+          type: "toolkit",
+          target: "Price $9.99 • Ready to Publish",
+          status: "PUBLISHED"
+        },
+        {
+          id: "pip-3",
+          title: "Cold DM & Client Closing Script Playbook",
+          type: "ebook",
+          target: "Price $9.99 • Ready to Publish",
+          status: "PUBLISHED"
+        }
       ],
       worklog: [
         {
@@ -1104,14 +1133,21 @@
           mode: "Produksi Otomatis",
           product_name: "AI-Powered 3D Interior Design Blueprint",
           qty: 5,
-          progress: "80%"
+          progress: "100%"
         },
         {
           id: "wrk-2",
-          mode: "Request Produk",
+          mode: "Produksi Otomatis",
           product_name: "Faceless Aesthetic Photo & B-Roll Content Kit",
-          qty: 3,
-          progress: "45%"
+          qty: 5,
+          progress: "100%"
+        },
+        {
+          id: "wrk-3",
+          mode: "Request Produk",
+          product_name: "Cold DM & Client Closing Script Playbook",
+          qty: 5,
+          progress: "90%"
         }
       ],
       public: [
@@ -1119,83 +1155,95 @@
           id: "pub-1",
           title: "AI-Powered 3D Interior Design Blueprint",
           type: "blueprint",
-          summary: "Step-by-step guide to build a sustainable SaaS & design workflow.",
+          summary: "Step-by-step AI 3D interior workflow—from client brief and fast visual concepts to presentation decks & service packages ($9.99).",
           highlights: [
-            "Market insights & trends",
-            "AI-driven product architecture",
-            "GTM roadmap & finance"
+            "5-stage workflow from client brief to final revision",
+            "Prompt structure for room visuals, lighting & materials",
+            "Service offer template & file handover checklist"
           ],
-          gumroad_url: "https://gumroad.com/"
+          gumroad_url: "https://corporationyork.gumroad.com/l/3dinterior"
         },
         {
           id: "pub-2",
           title: "Faceless Aesthetic Photo & B-Roll Content Kit",
           type: "toolkit",
-          summary: "Structured shot prompts, lighting checklist, and daily batching guide in English.",
+          summary: "Build consistent faceless photo & B-roll content without showing your face—shot formulas, 60-min batching & hooks/captions ($9.99).",
           highlights: [
-            "45+ scene & camera angle prompts",
-            "Daily batch shooting checklist",
-            "Hook & caption pairing guide"
+            "45+ shot & camera angle formulas (wide, detail, overhead, B-roll)",
+            "60-minute batch shooting schedule for weekly content stock",
+            "25+ high-retention hooks & CTA caption templates"
           ],
-          gumroad_url: "https://gumroad.com/"
+          gumroad_url: "https://corporationyork.gumroad.com/l/facelessbroll"
+        },
+        {
+          id: "pub-3",
+          title: "Cold DM & Client Closing Script Playbook",
+          type: "ebook",
+          summary: "Practical outreach & closing scripts via DM/chat—relevant, respectful, and structured without spam or pushy tactics ($9.99).",
+          highlights: [
+            "Observation-based opening scripts tailored to client needs",
+            "Day-2, Day-5 & Day-10 follow-up flow & objection replies",
+            "Lead qualification checklist & clean deal-closing steps"
+          ],
+          gumroad_url: "https://corporationyork.gumroad.com/l/colddmplaybook"
         }
       ],
       assets: [
         {
           id: "ast-1",
-          title: "StyleSync AI – Smart Wardrobe Assistant",
+          title: "AI-Powered 3D Interior Design Blueprint",
           type: "blueprint",
-          format: "Markdown / Kit",
-          created_date: "25/11/2026",
-          qa_score: "8/10",
+          format: "PDF + Cover + Thumb + Prompt Sakti",
+          created_date: "08/12/2026",
+          qa_score: "9.5/10",
           price: "$9.99",
-          approved: false,
-          published_gumroad: false,
-          gumroad_url: "https://corporationyork.gumroad.com/l/rwjfzy",
-          image: buildAssetThumbnailDataUri("StyleSync AI Wardrobe", "BLUEPRINT"),
-          summary: "AI-powered outfits, shopping & privacy in one click with structured workflow.",
+          approved: true,
+          published_gumroad: true,
+          gumroad_url: "https://corporationyork.gumroad.com/l/3dinterior",
+          image: buildAssetThumbnailDataUri("3D Interior Blueprint", "BLUEPRINT"),
+          summary: "Step-by-step AI 3D interior workflow—from client brief and fast visual concepts to presentation decks & service packages.",
           highlights: [
-            "Instant AI outfit ideas",
-            "Privacy-first on-device AI",
-            "Integrated shopping & calendar"
+            "5-stage workflow from client brief to final revision",
+            "Prompt structure for room visuals, lighting & materials",
+            "Service offer template & file handover checklist"
           ]
         },
         {
           id: "ast-2",
-          title: "AI-Powered 3D Interior Design Blueprint",
-          type: "blueprint",
-          format: "Markdown / Kit",
-          created_date: "26/11/2026",
-          qa_score: "9/10",
+          title: "Faceless Aesthetic Photo & B-Roll Content Kit",
+          type: "toolkit",
+          format: "PDF + Cover + Thumb + Prompt Sakti",
+          created_date: "08/12/2026",
+          qa_score: "9.5/10",
           price: "$9.99",
-          approved: false,
-          published_gumroad: false,
-          gumroad_url: "https://corporationyork.gumroad.com/l/3dint01",
-          image: buildAssetThumbnailDataUri("3D Interior Design Blueprint", "BLUEPRINT"),
-          summary: "Full deliverable package: market insights, AI workflow architecture, GTM roadmap & finance.",
+          approved: true,
+          published_gumroad: true,
+          gumroad_url: "https://corporationyork.gumroad.com/l/facelessbroll",
+          image: buildAssetThumbnailDataUri("Faceless Photo & B-Roll", "TOOLKIT"),
+          summary: "Build consistent faceless photo & B-roll content without showing your face—shot formulas, 60-min batching & hooks/captions.",
           highlights: [
-            "Market insights & trends",
-            "AI-driven product architecture",
-            "GTM roadmap & finance"
+            "45+ shot & camera angle formulas (wide, detail, overhead, B-roll)",
+            "60-minute batch shooting schedule for weekly content stock",
+            "25+ high-retention hooks & CTA caption templates"
           ]
         },
         {
           id: "ast-3",
-          title: "Faceless Aesthetic Photo & B-Roll Content Kit",
-          type: "toolkit",
-          format: "Prompt & Shot Sheet",
-          created_date: "26/11/2026",
-          qa_score: "8/10",
+          title: "Cold DM & Client Closing Script Playbook",
+          type: "ebook",
+          format: "PDF + Cover + Thumb + Prompt Sakti",
+          created_date: "08/12/2026",
+          qa_score: "9/10",
           price: "$9.99",
           approved: false,
           published_gumroad: false,
-          gumroad_url: "https://corporationyork.gumroad.com/l/broll02",
-          image: buildAssetThumbnailDataUri("Faceless Aesthetic Photo & B-Roll", "TOOLKIT"),
-          summary: "Complete prompt bank, daily batch shooting checklist, and hook/caption pairing guide.",
+          gumroad_url: "https://corporationyork.gumroad.com/l/colddmplaybook",
+          image: buildAssetThumbnailDataUri("Cold DM Script Playbook", "EBOOK"),
+          summary: "Practical outreach & closing scripts via DM/chat—relevant, respectful, and structured without spam or pushy tactics.",
           highlights: [
-            "45+ scene & camera angle prompts",
-            "Daily batch shooting checklist",
-            "Hook & caption pairing guide"
+            "Observation-based opening scripts tailored to client needs",
+            "Day-2, Day-5 & Day-10 follow-up flow & objection replies",
+            "Lead qualification checklist & clean deal-closing steps"
           ]
         }
       ]
@@ -1250,10 +1298,10 @@
     }
 
     const AUTO_WORK_PRODUCTS = [
-      { title: "Notion Finance & Habit Tracker System", type: "toolkit", qty: 4, progress: "35%" },
-      { title: "SaaS Landing Page Copywriting Matrix", type: "blueprint", qty: 2, progress: "60%" },
-      { title: "Short-Form Video Hook & Script Vault", type: "ebook", qty: 6, progress: "20%" },
-      { title: "Freelance Proposal & Scope Template Pack", type: "toolkit", qty: 3, progress: "50%" }
+      { title: "AI-Powered 3D Interior Design Blueprint", type: "blueprint", qty: 5, progress: "100%" },
+      { title: "Faceless Aesthetic Photo & B-Roll Content Kit", type: "toolkit", qty: 5, progress: "100%" },
+      { title: "Cold DM & Client Closing Script Playbook", type: "ebook", qty: 5, progress: "90%" },
+      { title: "30-Day Gumroad Launch & Traffic Checklist", type: "toolkit", qty: 3, progress: "40%" }
     ];
 
     function esc(v) {
@@ -1325,7 +1373,7 @@
         `Product: ${title} (${price}) | Category: ${category} | URL: ${gumroadUrl}`,
         `Core Value: ${item.summary || ""}`,
         `Key Pillars: ${highlights.join(" | ")}`,
-        `Task: Generate high-ranking search titles, Gumroad sales copy, 5 short-form video hooks (TikTok/Reels/Shorts), 5 X/Threads posts, and FAQ objections tailored to buyers searching for "${primaryKw}" and "${category} template". Emphasize instant value, clear structure, and low-friction first purchase at ${price}.`
+        `Task: Generate high-ranking search titles, Gumroad sales copy, 7 short-form video scripts (under 35s with 3s hook & soft CTA), 5 X/Threads posts, and FAQ objections tailored to buyers searching for "${primaryKw}" and "${category} template". Emphasize instant value, clear structure, and low-friction first purchase at ${price}.`
       ].join("\n");
 
       return { primaryKw, seoTitle, seoMetaDesc, searchTags, hooks, masterPromptSakti };
@@ -1864,7 +1912,7 @@
             <div class="pub-accent-bar"></div>
             <div class="pub-meta-top">
               <span>${esc(item.type || item.category || "PRODUCT")}</span>
-              <span>PREVIEW</span>
+              <span>READY KIT</span>
             </div>
             <h3 class="pub-title">${esc(item.title || item.name || "Untitled Product")}</h3>
             <p class="pub-summary">${esc(item.summary || "Digital product by JOY CORPORATION.")}</p>
@@ -2223,7 +2271,7 @@
             </div>
             <h3 class="pub-title">${esc(asset.title || "Untitled Asset")}</h3>
             <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px;">
-              Dibuat ${esc(asset.created_date || "26/11/2026")} • QA ${esc(asset.qa_score || "8/10")}
+              Dibuat ${esc(asset.created_date || "08/12/2026")} • QA ${esc(asset.qa_score || "9/10")}
             </div>
             <div style="margin-bottom:8px;">${statusBadge}</div>
             <p class="pub-summary">${esc(asset.summary || "Hasil produk tersimpan di vault owner.")}</p>
