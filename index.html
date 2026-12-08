@@ -716,6 +716,44 @@
     .btn-orange:hover {
       background: var(--orange-hover);
     }
+
+    .video-stage {
+      background: var(--navy-dark);
+      color: #ffffff;
+      border: 2px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .video-stage.open {
+      display: flex;
+    }
+
+    .video-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .video-stage-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .video-stage-media {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -756,6 +794,23 @@
         <span id="liveActivityDot" class="live-dot" title="Video render & notification indicator"></span>
       </div>
     </header>
+
+    <div id="joyVideoStage" class="video-stage" aria-live="polite">
+      <div class="video-stage-head">
+        <div>
+          <div style="font-size:10px; font-weight:800; color:#fdba74; text-transform:uppercase; letter-spacing:0.05em;">LIVE APP VIDEO PLAYER</div>
+          <div id="joyVideoStageTitle" class="video-stage-title">Memutar Video...</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn btn-orange" onclick="replayCurrentVideoPreview()">Putar Ulang</button>
+          <button type="button" class="btn btn-copy-data" onclick="recordAndDownloadCurrentVideo()">Rekam &amp; Unduh (.webm)</button>
+          <button type="button" class="btn" onclick="closeVideoPlayerStage()">Tutup Player</button>
+        </div>
+      </div>
+      <canvas id="joyRenderCanvas" width="1280" height="720" style="display:none;"></canvas>
+      <video id="joyVideoPlayer" class="video-stage-media" controls autoplay playsinline></video>
+      <div id="joyVideoStageStatus" style="font-size:11px; color:#e2e8f0;">Siap memutar scene preview di dalam aplikasi.</div>
+    </div>
 
     <nav class="nav-tabs" aria-label="Main navigation">
       <button type="button" class="nav-tab active" data-tab="ops" onclick="switchTopTab('ops')">
@@ -960,7 +1015,7 @@
       <div id="assetTabPinGate" style="display:flex; flex-direction:column; gap:10px; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:14px;">
         <div style="font-size:13px; font-weight:800; color:var(--navy);">Akses Video Vault Terkunci PIN</div>
         <p style="font-size:12px; color:var(--muted);">
-          Masukkan PIN owner untuk membuka daftar paket video (storyboard/thumbnail, skrip/rundown PDF, Video Prompt Sakti, &amp; publikasi).
+          Masukkan PIN owner untuk membuka daftar paket video (putar video di aplikasi, storyboard/thumbnail, skrip PDF, Video Prompt Sakti, &amp; publikasi).
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <input
@@ -1021,6 +1076,258 @@
     let publicSearchTimer = null;
     let isAssetTabUnlocked = false;
     let autoWorkCursor = 0;
+
+    // ==================== IN-APP VIDEO PLAYER & SCENE RENDERER ====================
+    let activeVideoAnimId = null;
+    let activeVideoRecorder = null;
+    let activeVideoChunks = [];
+    let currentPlayingItem = null;
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        if (!w) continue;
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          line = w;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function stopSceneStream() {
+      if (activeVideoAnimId) {
+        cancelAnimationFrame(activeVideoAnimId);
+        activeVideoAnimId = null;
+      }
+      if (activeVideoRecorder && activeVideoRecorder.state !== "inactive") {
+        try { activeVideoRecorder.stop(); } catch (_) {}
+      }
+      activeVideoRecorder = null;
+      const videoEl = document.getElementById("joyVideoPlayer");
+      if (videoEl && videoEl.srcObject) {
+        const tracks = videoEl.srcObject.getTracks?.() || [];
+        tracks.forEach((t) => t.stop());
+        videoEl.srcObject = null;
+      }
+    }
+
+    function startCanvasSceneStream(item, recordWebm = false) {
+      stopSceneStream();
+
+      const stageEl = document.getElementById("joyVideoStage");
+      const titleEl = document.getElementById("joyVideoStageTitle");
+      const statusEl = document.getElementById("joyVideoStageStatus");
+      const canvas = document.getElementById("joyRenderCanvas");
+      const videoEl = document.getElementById("joyVideoPlayer");
+
+      if (!stageEl || !canvas || !videoEl) return;
+
+      stageEl.classList.add("open");
+      if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
+
+      const ctx = canvas.getContext("2d");
+      const scenes = [
+        `HOOK (0-3s): ${item.title || "JOY VIDEO ENGINE"}`,
+        ...(Array.isArray(item.highlights) && item.highlights.length
+          ? item.highlights.map((h, i) => `SCENE ${i + 1}: ${h}`)
+          : ["SCENE 1: Visual setup & main point", "SCENE 2: Actionable steps & pacing", "SCENE 3: Summary & call to action"]),
+        `OUTRO: ${item.summary || "Produced with JOY VIDEO ENGINE"}`
+      ];
+
+      const sceneDurationMs = 2400;
+      const totalDurationMs = scenes.length * sceneDurationMs;
+      const startTime = performance.now();
+
+      const stream = canvas.captureStream(24);
+      videoEl.muted = true;
+      videoEl.src = "";
+      videoEl.srcObject = stream;
+      videoEl.play().catch(() => {});
+
+      if (recordWebm && typeof MediaRecorder !== "undefined") {
+        activeVideoChunks = [];
+        const mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+        const chosenMime = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        try {
+          activeVideoRecorder = chosenMime
+            ? new MediaRecorder(stream, { mimeType: chosenMime })
+            : new MediaRecorder(stream);
+          activeVideoRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) activeVideoChunks.push(ev.data);
+          };
+          activeVideoRecorder.onstop = () => {
+            if (!activeVideoChunks.length) return;
+            const blob = new Blob(activeVideoChunks, { type: "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${slugifyFilename(item.title)}-preview.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            if (statusEl) statusEl.textContent = `Selesai merekam & mengunduh ${slugifyFilename(item.title)}-preview.webm`;
+          };
+          activeVideoRecorder.start();
+        } catch (err) {
+          console.warn("[Recorder] Fallback to preview only:", err);
+        }
+      }
+
+      function renderFrame(now) {
+        const elapsed = now - startTime;
+        const clampedElapsed = Math.min(elapsed, totalDurationMs);
+        const sceneIdx = Math.min(scenes.length - 1, Math.floor(clampedElapsed / sceneDurationMs));
+        const sceneProgress = ((clampedElapsed % sceneDurationMs) / sceneDurationMs);
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+        grad.addColorStop(0, "#0f2342");
+        grad.addColorStop(1, "#16325b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1280, 720);
+
+        // Top accent bar & progress bar
+        ctx.fillStyle = "#e67e22";
+        ctx.fillRect(64, 54, 110, 10);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(64, 656, 1152, 10);
+        ctx.fillStyle = "#e67e22";
+        ctx.fillRect(64, 656, 1152 * (clampedElapsed / totalDurationMs), 10);
+
+        // Header badge
+        ctx.fillStyle = "#fdba74";
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText(`JOY VIDEO ENGINE • ${String(item.type || "VIDEO").toUpperCase()} • ${item.price || "45s • 9:16"}`, 64, 106);
+
+        // Main title
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 46px Arial, sans-serif";
+        const titleLines = wrapCanvasText(ctx, item.title || "Untitled Video", 1120);
+        titleLines.slice(0, 2).forEach((ln, i) => {
+          ctx.fillText(ln, 64, 175 + i * 56);
+        });
+
+        // Animated scene card
+        const pulseOffset = Math.sin(sceneProgress * Math.PI) * 8;
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(64, 295 + pulseOffset, 1152, 290);
+        ctx.strokeStyle = "#e67e22";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(64, 295 + pulseOffset, 1152, 290);
+
+        ctx.fillStyle = "#e67e22";
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText(`SCENE ${sceneIdx + 1} / ${scenes.length}`, 100, 345 + pulseOffset);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 36px Arial, sans-serif";
+        const sceneLines = wrapCanvasText(ctx, scenes[sceneIdx], 1060);
+        sceneLines.slice(0, 3).forEach((ln, i) => {
+          ctx.fillText(ln, 100, 405 + i * 48 + pulseOffset);
+        });
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "22px Arial, sans-serif";
+        const subLines = wrapCanvasText(ctx, item.summary || "", 1060);
+        if (subLines[0]) ctx.fillText(subLines[0], 100, 555 + pulseOffset);
+
+        if (statusEl) {
+          statusEl.textContent = recordWebm
+            ? `Merekam video (${sceneIdx + 1}/${scenes.length})...`
+            : `Memutar preview scene ${sceneIdx + 1} dari ${scenes.length}`;
+        }
+
+        if (elapsed < totalDurationMs) {
+          activeVideoAnimId = requestAnimationFrame(renderFrame);
+        } else {
+          if (activeVideoRecorder && activeVideoRecorder.state !== "inactive") {
+            try { activeVideoRecorder.stop(); } catch (_) {}
+          }
+          if (statusEl && !recordWebm) {
+            statusEl.textContent = "Preview selesai. Klik 'Putar Ulang' atau 'Rekam & Unduh (.webm)'.";
+          }
+        }
+      }
+
+      activeVideoAnimId = requestAnimationFrame(renderFrame);
+    }
+
+    function extractYouTubeId(urlStr) {
+      const s = String(urlStr || "").trim();
+      const m1 = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      return m1 ? m1[1] : "";
+    }
+
+    window.playVideoInApp = function playVideoInApp(sourceType, itemId, recordWebm = false) {
+      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
+      const item = list.find((x) => String(x.id) === String(itemId));
+      if (!item) return;
+
+      currentPlayingItem = item;
+      const stageEl = document.getElementById("joyVideoStage");
+      const titleEl = document.getElementById("joyVideoStageTitle");
+      const statusEl = document.getElementById("joyVideoStageStatus");
+      const videoEl = document.getElementById("joyVideoPlayer");
+
+      if (!stageEl || !videoEl) return;
+      stageEl.classList.add("open");
+      stageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
+
+      const directUrl = String(item.video_url || item.gumroad_url || "").trim();
+      const isDirectVideoFile = /\.(mp4|webm|ogg)(\?.*)?$/i.test(directUrl);
+      const ytId = extractYouTubeId(directUrl);
+
+      if (isDirectVideoFile && !recordWebm) {
+        stopSceneStream();
+        videoEl.muted = false;
+        videoEl.srcObject = null;
+        videoEl.src = directUrl;
+        videoEl.play().catch(() => {
+          startCanvasSceneStream(item, false);
+        });
+        if (statusEl) statusEl.textContent = `Memutar video langsung: ${directUrl}`;
+        return;
+      }
+
+      if (ytId && !recordWebm) {
+        stopSceneStream();
+        videoEl.muted = false;
+        videoEl.srcObject = null;
+        videoEl.src = "";
+        startCanvasSceneStream(item, false);
+        if (statusEl) {
+          statusEl.innerHTML = `Memutar scene preview di aplikasi • <a href="https://www.youtube.com/embed/${esc(ytId)}" target="_blank" rel="noopener noreferrer" style="color:#fdba74; text-decoration:underline;">Buka Embed YouTube (${esc(ytId)})</a>`;
+        }
+        return;
+      }
+
+      startCanvasSceneStream(item, recordWebm);
+    };
+
+    window.replayCurrentVideoPreview = function replayCurrentVideoPreview() {
+      if (!currentPlayingItem) return;
+      startCanvasSceneStream(currentPlayingItem, false);
+    };
+
+    window.recordAndDownloadCurrentVideo = function recordAndDownloadCurrentVideo() {
+      if (!currentPlayingItem) return;
+      startCanvasSceneStream(currentPlayingItem, true);
+    };
+
+    window.closeVideoPlayerStage = function closeVideoPlayerStage() {
+      stopSceneStream();
+      const stageEl = document.getElementById("joyVideoStage");
+      if (stageEl) stageEl.classList.remove("open");
+    };
 
     function buildVideoCardPreviewDataUri(title, badgeText) {
       const safeTitle = String(title || "JOY VIDEO").slice(0, 28).replace(/[<>&"]/g, "");
@@ -1879,7 +2186,6 @@
       grid.className = "public-cards";
 
       list.forEach((item) => {
-        const safeUrl = isSafeHttpUrl(item.gumroad_url || item.url) ? (item.gumroad_url || item.url).trim() : "";
         const bulletsArr = Array.isArray(item.highlights) && item.highlights.length
           ? item.highlights.slice(0, 3)
           : [
@@ -1889,9 +2195,6 @@
             ];
 
         const bulletsHtml = bulletsArr.map((b) => `<li>${esc(b)}</li>`).join("");
-        const watchHtml = safeUrl
-          ? `<a class="gumroad-btn" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Watch / Link</a>`
-          : `<span class="pill">Queued</span>`;
 
         const card = document.createElement("article");
         card.className = "pub-card";
@@ -1909,11 +2212,11 @@
           <div class="pub-footer">
             <span class="pub-brand-tag">JOY VIDEO ENGINE</span>
             <div class="pub-actions" style="flex-wrap:wrap;">
+              <button type="button" class="gumroad-btn" style="border:none; cursor:pointer;" onclick="playVideoInApp('public', '${esc(item.id)}', false)">Putar Video</button>
               <button type="button" class="btn btn-copy-data" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductPdf('public', '${esc(item.id)}')">Script PDF</button>
               <button type="button" class="btn" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductCover('public', '${esc(item.id)}')">Cover</button>
               <button type="button" class="btn" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductThumbnail('public', '${esc(item.id)}')">Thumb</button>
               <button type="button" class="btn btn-orange" style="padding:5px 7px; font-size:11px;" onclick="copyPromptSakti('public', '${esc(item.id)}')">Video Prompt</button>
-              ${watchHtml}
               <button type="button" class="btn btn-delete" style="padding:5px 7px; font-size:11px;" onclick="deleteSingleSectionItem('public', '${esc(item.id)}')">Delete</button>
             </div>
           </div>
@@ -2234,8 +2537,6 @@
           : ["Skrip & scene siap produksi", "Format terstruktur JOY VIDEO ENGINE", "Akses khusus owner"];
 
         const isApproved = Boolean(asset.approved);
-        const watchUrl = asset.gumroad_url || buildPublishUrl(asset.title);
-        const safeWatch = isSafeHttpUrl(watchUrl) ? watchUrl : "https://youtube.com/";
         const statusBadge = isApproved
           ? `<span class="pill orange">Approved • Published Videos</span>`
           : `<span class="pill">Menunggu Approve Owner</span>`;
@@ -2264,16 +2565,11 @@
             <div style="margin-bottom:8px;">${statusBadge}</div>
             <p class="pub-summary">${esc(asset.summary || "Paket video tersimpan di Video Vault.")}</p>
             <ul class="pub-bullets">${bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-            <div style="margin-top:8px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:7px 9px; font-size:11px; color:#e2e8f0; word-break:break-all;">
-              <div style="font-size:10px; color:#fdba74; font-weight:700; margin-bottom:3px;">
-                ${isApproved ? "Synced Channel Link:" : "Target Channel Link:"}
-              </div>
-              <a href="${esc(safeWatch)}" target="_blank" rel="noopener noreferrer" style="color:#ffffff; text-decoration:underline;">${esc(safeWatch)}</a>
-            </div>
           </div>
           <div class="pub-footer" style="flex-wrap:wrap;">
             <div class="pub-actions" style="flex-wrap:wrap; width:100%; justify-content:space-between;">
               <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="gumroad-btn" style="border:none; cursor:pointer; padding:5px 8px; font-size:11px;" onclick="playVideoInApp('asset', '${esc(asset.id)}', false)">Putar Video</button>
                 ${approvalBtnHtml}
                 <button type="button" class="btn" style="padding:5px 8px; font-size:11px;" onclick="viewAssetTabDetail('${esc(asset.id)}')">Lihat</button>
                 <button type="button" class="btn btn-copy-data" style="padding:5px 8px; font-size:11px;" onclick="downloadCompleteProductPdf('asset', '${esc(asset.id)}')">Script PDF</button>
