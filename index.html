@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JOY CORPORATION — Operations &amp; Public Products</title>
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1E3A5F" />
   <style>
     :root {
@@ -132,8 +132,6 @@
       color: var(--orange);
       border-color: var(--orange-border);
     }
-
-
 
     .live-dot.active {
       background: #22c55e;
@@ -301,11 +299,12 @@
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
     }
 
     .search-input {
       width: 100%;
-      padding: 9px 40px 9px 12px;
+      padding: 9px 38px 9px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
       font-size: 13px;
@@ -319,24 +318,24 @@
     }
 
     .clear-x {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 999;
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      z-index: 5;
       display: none;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--navy);
-      font-size: 16px;
+      font-size: 15px;
       line-height: 1;
       cursor: pointer;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
     }
 
     .clear-x.show {
@@ -486,7 +485,7 @@
       border-radius: 10px;
       background: var(--surface);
     }
-    /* PIN Gate Modal for Supabase Settings & Assets */
+
     .pin-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -602,7 +601,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    /* Copy & Move Data Controls */
+
     .transfer-bar {
       display: flex;
       flex-wrap: nowrap;
@@ -668,7 +667,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    /* App Entry PIN Gate */
+
     .app-gate-backdrop {
       position: fixed;
       inset: 0;
@@ -720,7 +719,6 @@
   </style>
 </head>
 <body>
-  <!-- App Entry PIN Gate (Required before accessing application) -->
   <div id="appEntryGate" class="app-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="appGateTitle">
     <div class="app-gate-card">
       <div>
@@ -774,35 +772,33 @@
       </button>
     </nav>
 
-    <!-- ==================== BOX 2 & BOX 3 ==================== -->
     <section id="view-ops" style="display:flex; flex-direction:column; gap:12px;">
       <div class="grid-4">
-        <button type="button" class="stat-card" onclick="openBoxPanel('pending')">
+        <button type="button" class="stat-card" data-stat-card="pending" onclick="openBoxPanel('pending')">
           <div class="stat-label">Box 2</div>
           <div class="stat-title">Pending Products</div>
           <div id="count-pending" class="stat-meta">0 pending • Click to open</div>
         </button>
 
-        <button type="button" class="stat-card active" onclick="openBoxPanel('pipeline')">
+        <button type="button" class="stat-card active" data-stat-card="pipeline" onclick="openBoxPanel('pipeline')">
           <div class="stat-label">Box 3</div>
           <div class="stat-title">Pipeline Queue</div>
           <div id="count-pipeline" class="stat-meta">0 queued • Click to open</div>
         </button>
 
-        <button type="button" class="stat-card" onclick="switchTopTab('worklog')">
+        <button type="button" class="stat-card" data-stat-card="worklog" onclick="switchTopTab('worklog')">
           <div class="stat-label">Activity</div>
           <div class="stat-title">Working</div>
           <div id="count-worklog" class="stat-meta">0 working • Click to open</div>
         </button>
 
-        <button type="button" class="stat-card" onclick="switchTopTab('orders')">
+        <button type="button" class="stat-card" data-stat-card="orders" onclick="switchTopTab('orders')">
           <div class="stat-label">Vault</div>
           <div class="stat-title">Asset</div>
           <div id="count-orders" class="stat-meta">0 assets • Click to open</div>
         </button>
       </div>
 
-      <!-- Box 2: Pending Products -->
       <div id="panel-pending" class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Box 2 — Pending Products</h2>
@@ -828,7 +824,6 @@
         <div id="list-pending" class="table-wrap"></div>
       </div>
 
-      <!-- Box 3: Pipeline Queue -->
       <div id="panel-pipeline" class="panel active">
         <div class="panel-head">
           <h2 class="panel-title">Box 3 — Pipeline Queue</h2>
@@ -855,7 +850,6 @@
       </div>
     </section>
 
-    <!-- ==================== PUBLIC PRODUCTS (NAVY CARD STYLE + DELETE + SEARCH ×) ==================== -->
     <section id="view-public" class="panel">
       <div class="panel-head">
         <h2 class="panel-title">Public Products</h2>
@@ -895,7 +889,6 @@
       <div id="list-public"></div>
     </section>
 
-    <!-- ==================== WORKING ==================== -->
     <section id="view-worklog" class="panel">
       <div class="panel-head">
         <h2 class="panel-title">Working — Produksi Otomatis &amp; Request Produk</h2>
@@ -955,7 +948,6 @@
       <div id="list-worklog" class="table-wrap"></div>
     </section>
 
-    <!-- ==================== ASSET (PIN PROTECTED + COMPLETE DISPLAY) ==================== -->
     <section id="view-orders" class="panel">
       <div class="panel-head">
         <h2 class="panel-title">Asset — Hasil Produk Owner</h2>
@@ -1010,192 +1002,33 @@
   <script>
     const ONE_HOUR_MS = 60 * 60 * 1000;
     const MAX_WORKLOG_ITEMS = 200;
-    const OWNER_ASSETS_STORAGE_KEY = "joy_owner_product_assets_v1";
+
+    const STORAGE_KEYS = {
+      pending: "joy_pending_products_v1",
+      pipeline: "joy_pipeline_queue_v1",
+      worklog: "joy_work_logs_v1",
+      public: "joy_public_products_v1",
+      assets: "joy_owner_product_assets_v1",
+      pin: "joy_supabase_pin_v1",
+      session: "joy_app_session_unlocked_v1"
+    };
+
+    const DEFAULT_SUPABASE_PIN = "444033";
 
     let isDeletingBusy = false;
     let isOptimizingBusy = false;
     let publicSearchQuery = "";
     let publicSearchTimer = null;
-
-    window.pendingProducts = Array.isArray(window.pendingProducts) ? window.pendingProducts : [
-      { id: "pnd-1", title: "Daily Cashflow Checklist Kit", type: "toolkit", status: "PENDING" }
-    ];
-
-    window.pipelineQueue = Array.isArray(window.pipelineQueue) ? window.pipelineQueue : [
-      { id: "pip-1", title: "AI-Powered 3D Interior Design Blueprint", type: "blueprint", target: "Qty 5 • Global Market", status: "PUBLISHED" },
-      { id: "pip-2", title: "Faceless Aesthetic Photo & B-Roll Content Kit", type: "toolkit", target: "Qty 5 • Global Market", status: "PUBLISHED" },
-      { id: "pip-3", title: "Cold DM & Client Closing Script Playbook", type: "ebook", target: "Qty 5 • Global Market", status: "PUBLISHED" }
-    ];
-
-    window.workLogs = Array.isArray(window.workLogs) ? window.workLogs : [
-      {
-        id: "wrk-1",
-        mode: "Produksi Otomatis",
-        product_name: "AI-Powered 3D Interior Design Blueprint",
-        qty: 5,
-        progress: "80%"
-      },
-      {
-        id: "wrk-2",
-        mode: "Request Produk",
-        product_name: "Faceless Aesthetic Photo & B-Roll Content Kit",
-        qty: 3,
-        progress: "45%"
-      }
-    ];
-
-    const AUTO_WORK_PRODUCTS = [
-      { title: "Notion Finance & Habit Tracker System", type: "toolkit", qty: 4, progress: "35%" },
-      { title: "SaaS Landing Page Copywriting Matrix", type: "blueprint", qty: 2, progress: "60%" },
-      { title: "Short-Form Video Hook & Script Vault", type: "ebook", qty: 6, progress: "20%" },
-      { title: "Freelance Proposal & Scope Template Pack", type: "toolkit", qty: 3, progress: "50%" }
-    ];
+    let isAssetTabUnlocked = false;
     let autoWorkCursor = 0;
 
-    window.ordersList = Array.isArray(window.ordersList) ? window.ordersList : [
-      { id: "ord-1", order_code: "ORD-1001", product_title: "AI-Powered 3D Interior Design Blueprint", channel: "Gumroad", status: "PAID" }
-    ];
-
-    window.publicProducts = Array.isArray(window.publicProducts) ? window.publicProducts : [
-      {
-        id: "pub-1",
-        title: "AI-Powered 3D Interior Design Blueprint",
-        type: "blueprint",
-        summary: "Step-by-step guide to build a sustainable SaaS & design workflow.",
-        highlights: [
-          "Market insights & trends",
-          "AI-driven product architecture",
-          "GTM roadmap & finance"
-        ],
-        gumroad_url: "https://gumroad.com/"
-      },
-      {
-        id: "pub-2",
-        title: "Faceless Aesthetic Photo & B-Roll Content Kit",
-        type: "toolkit",
-        summary: "Structured shot prompts, lighting checklist, and daily batching guide in English.",
-        highlights: [
-          "45+ scene & camera angle prompts",
-          "Daily batch shooting checklist",
-          "Hook & caption pairing guide"
-        ],
-        gumroad_url: "https://gumroad.com/"
-      }
-    ];
-
-
-
-    // ==================== PROMPT SAKTI (SEARCH, SEO & FIRST BUYER ENGINE) ====================
-    function buildPromptSaktiPack(item) {
-      const title = item.title || "JOY CORPORATION Digital Product";
-      const category = String(item.type || "blueprint").toLowerCase();
-      const price = item.price || "$9.99";
-      const gumroadUrl = item.gumroad_url || buildGumroadDraftUrl(title);
-      const highlights = Array.isArray(item.highlights) && item.highlights.length
-        ? item.highlights
-        : [
-            "Step-by-step system & actionable workflow",
-            "Ready-to-use templates & checklists",
-            "Fast implementation without guesswork"
-          ];
-
-      const slugWords = title
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]+/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-
-      const primaryKw = slugWords.slice(0, 4).join(" ") || "digital product guide";
-      const searchTags = [
-        primaryKw,
-        `${category} template`,
-        `${category} blueprint`,
-        "step by step guide",
-        "actionable checklist",
-        "productivity workflow",
-        "creator toolkit",
-        "gumroad digital product",
-        "instant download",
-        "joy corporation"
-      ];
-
-      const seoTitle = `${title} — Complete ${category.toUpperCase()} Guide, Templates & SOP (${price})`;
-      const seoMetaDesc = `Get ${title} (${price}) by JOY CORPORATION. Includes ${highlights.join(", ")}. Instant PDF + cover + thumbnail download for immediate execution.`;
-
-      const hooks = [
-        `Stop overcomplicating ${primaryKw} — use this exact step-by-step system to ship faster (${price}): ${gumroadUrl}`,
-        `Want a clean, practical ${category} for ${primaryKw}? Everything is structured inside: ${highlights[0]}. Grab it here: ${gumroadUrl}`,
-        `Day 1 blueprint for ${primaryKw}: skip trial-and-error with our ready-to-use checklist & workflow (${price}) → ${gumroadUrl}`
-      ];
-
-      const masterPromptSakti = [
-        `MASTER PROMPT SAKTI — ${title.toUpperCase()}`,
-        `Role: Senior Growth Marketer, SEO Specialist & Gumroad Conversion Copywriter for JOY CORPORATION.`,
-        `Product: ${title} (${price}) | Category: ${category} | URL: ${gumroadUrl}`,
-        `Core Value: ${item.summary || ""}`,
-        `Key Pillars: ${highlights.join(" | ")}`,
-        `Task: Generate high-ranking search titles, Gumroad sales copy, 5 short-form video hooks (TikTok/Reels/Shorts), 5 X/Threads posts, and FAQ objections tailored to buyers searching for "${primaryKw}" and "${category} template". Emphasize instant value, clear structure, and low-friction first purchase at ${price}.`
-      ].join("\n");
-
-      return {
-        primaryKw,
-        seoTitle,
-        seoMetaDesc,
-        searchTags,
-        hooks,
-        masterPromptSakti
-      };
+    function buildAssetThumbnailDataUri(title, badgeText) {
+      const safeTitle = String(title || "JOY ASSET").slice(0, 28).replace(/[<>&"]/g, "");
+      const safeBadge = String(badgeText || "ASSET").slice(0, 12).replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140"><rect width="320" height="140" rx="12" fill="#16325b"/><rect x="16" y="16" width="36" height="4" rx="2" fill="#e67e22"/><text x="16" y="42" fill="#fdba74" font-family="Arial,sans-serif" font-size="11" font-weight="700">${safeBadge}</text><text x="16" y="72" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="800">${safeTitle}</text><text x="16" y="114" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="11">JOY CORPORATION • OWNER VAULT</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    window.copyPromptSakti = async function copyPromptSakti(sourceType, itemId) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      const pack = buildPromptSaktiPack(item);
-      const formatted = [
-        `=== PROMPT SAKTI: ${item.title} ===`,
-        `SEO Title: ${pack.seoTitle}`,
-        `SEO Meta: ${pack.seoMetaDesc}`,
-        `Search Tags: ${pack.searchTags.join(", ")}`,
-        ``,
-        `--- HOOKS & PROMO FIRST BUYER ---`,
-        ...pack.hooks.map((h, i) => `${i + 1}. ${h}`),
-        ``,
-        `--- MASTER PROMPT SAKTI ---`,
-        pack.masterPromptSakti
-      ].join("\n");
-
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(formatted);
-        }
-      } catch (_) {}
-
-      const previewEl = document.getElementById("assetTabDetailPreview");
-      if (previewEl) {
-        previewEl.style.display = "block";
-        previewEl.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="color:var(--navy); font-size:13px;">Prompt Sakti Siap Pakai (Tersalin ke Clipboard): ${esc(item.title)}</strong>
-            <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('assetTabDetailPreview').style.display='none'">Tutup</button>
-          </div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">SEO Title:</div>
-          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.seoTitle)}</div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Search Tags (10):</div>
-          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.searchTags.join(" • "))}</div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Hook Pelanggan Pertama:</div>
-          <ul style="margin:0 0 6px 16px; color:var(--text);">
-            ${pack.hooks.map((h) => `<li>${esc(h)}</li>`).join("")}
-          </ul>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Master Prompt Sakti:</div>
-          <pre style="white-space:pre-wrap; background:#fff; border:1px solid var(--border); border-radius:7px; padding:8px; font-size:11px; color:var(--text);">${esc(pack.masterPromptSakti)}</pre>
-        `;
-      }
-    };
-
-    // ==================== COMPLETE PDF + COVER + THUMBNAIL GENERATOR ====================
     function buildFullProductCoverDataUri(title, subtitle, category, price) {
       const safeTitle = String(title || "JOY CORPORATION PRODUCT").slice(0, 34).replace(/[<>&"]/g, "");
       const safeSub = String(subtitle || "Complete Actionable Blueprint & Master Kit").slice(0, 56).replace(/[<>&"]/g, "");
@@ -1248,6 +1081,304 @@
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
+    function buildGumroadDraftUrl(titleOrSlug) {
+      const clean = String(titleOrSlug || "item")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "")
+        .slice(0, 8) || "joy001";
+      return `https://corporationyork.gumroad.com/l/${clean}`;
+    }
+
+    const DEFAULTS = {
+      pending: [
+        { id: "pnd-1", title: "Daily Cashflow Checklist Kit", type: "toolkit", status: "PENDING" }
+      ],
+      pipeline: [
+        { id: "pip-1", title: "AI-Powered 3D Interior Design Blueprint", type: "blueprint", target: "Qty 5 • Global Market", status: "PUBLISHED" },
+        { id: "pip-2", title: "Faceless Aesthetic Photo & B-Roll Content Kit", type: "toolkit", target: "Qty 5 • Global Market", status: "PUBLISHED" },
+        { id: "pip-3", title: "Cold DM & Client Closing Script Playbook", type: "ebook", target: "Qty 5 • Global Market", status: "PUBLISHED" }
+      ],
+      worklog: [
+        {
+          id: "wrk-1",
+          mode: "Produksi Otomatis",
+          product_name: "AI-Powered 3D Interior Design Blueprint",
+          qty: 5,
+          progress: "80%"
+        },
+        {
+          id: "wrk-2",
+          mode: "Request Produk",
+          product_name: "Faceless Aesthetic Photo & B-Roll Content Kit",
+          qty: 3,
+          progress: "45%"
+        }
+      ],
+      public: [
+        {
+          id: "pub-1",
+          title: "AI-Powered 3D Interior Design Blueprint",
+          type: "blueprint",
+          summary: "Step-by-step guide to build a sustainable SaaS & design workflow.",
+          highlights: [
+            "Market insights & trends",
+            "AI-driven product architecture",
+            "GTM roadmap & finance"
+          ],
+          gumroad_url: "https://gumroad.com/"
+        },
+        {
+          id: "pub-2",
+          title: "Faceless Aesthetic Photo & B-Roll Content Kit",
+          type: "toolkit",
+          summary: "Structured shot prompts, lighting checklist, and daily batching guide in English.",
+          highlights: [
+            "45+ scene & camera angle prompts",
+            "Daily batch shooting checklist",
+            "Hook & caption pairing guide"
+          ],
+          gumroad_url: "https://gumroad.com/"
+        }
+      ],
+      assets: [
+        {
+          id: "ast-1",
+          title: "StyleSync AI – Smart Wardrobe Assistant",
+          type: "blueprint",
+          format: "Markdown / Kit",
+          created_date: "25/11/2026",
+          qa_score: "8/10",
+          price: "$9.99",
+          approved: false,
+          published_gumroad: false,
+          gumroad_url: "https://corporationyork.gumroad.com/l/rwjfzy",
+          image: buildAssetThumbnailDataUri("StyleSync AI Wardrobe", "BLUEPRINT"),
+          summary: "AI-powered outfits, shopping & privacy in one click with structured workflow.",
+          highlights: [
+            "Instant AI outfit ideas",
+            "Privacy-first on-device AI",
+            "Integrated shopping & calendar"
+          ]
+        },
+        {
+          id: "ast-2",
+          title: "AI-Powered 3D Interior Design Blueprint",
+          type: "blueprint",
+          format: "Markdown / Kit",
+          created_date: "26/11/2026",
+          qa_score: "9/10",
+          price: "$9.99",
+          approved: false,
+          published_gumroad: false,
+          gumroad_url: "https://corporationyork.gumroad.com/l/3dint01",
+          image: buildAssetThumbnailDataUri("3D Interior Design Blueprint", "BLUEPRINT"),
+          summary: "Full deliverable package: market insights, AI workflow architecture, GTM roadmap & finance.",
+          highlights: [
+            "Market insights & trends",
+            "AI-driven product architecture",
+            "GTM roadmap & finance"
+          ]
+        },
+        {
+          id: "ast-3",
+          title: "Faceless Aesthetic Photo & B-Roll Content Kit",
+          type: "toolkit",
+          format: "Prompt & Shot Sheet",
+          created_date: "26/11/2026",
+          qa_score: "8/10",
+          price: "$9.99",
+          approved: false,
+          published_gumroad: false,
+          gumroad_url: "https://corporationyork.gumroad.com/l/broll02",
+          image: buildAssetThumbnailDataUri("Faceless Aesthetic Photo & B-Roll", "TOOLKIT"),
+          summary: "Complete prompt bank, daily batch shooting checklist, and hook/caption pairing guide.",
+          highlights: [
+            "45+ scene & camera angle prompts",
+            "Daily batch shooting checklist",
+            "Hook & caption pairing guide"
+          ]
+        }
+      ]
+    };
+
+    function loadArrayFromStorage(storageKey, fallbackList) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(fallbackList));
+    }
+
+    function saveArrayToStorage(storageKey, list) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (_) {}
+    }
+
+    window.pendingProducts = loadArrayFromStorage(STORAGE_KEYS.pending, DEFAULTS.pending);
+    window.pipelineQueue = loadArrayFromStorage(STORAGE_KEYS.pipeline, DEFAULTS.pipeline);
+    window.workLogs = loadArrayFromStorage(STORAGE_KEYS.worklog, DEFAULTS.worklog);
+    window.publicProducts = loadArrayFromStorage(STORAGE_KEYS.public, DEFAULTS.public);
+    window.ownerProductAssets = loadArrayFromStorage(STORAGE_KEYS.assets, DEFAULTS.assets);
+
+    function savePending(list) {
+      window.pendingProducts = Array.isArray(list) ? list : [];
+      saveArrayToStorage(STORAGE_KEYS.pending, window.pendingProducts);
+    }
+
+    function savePipeline(list) {
+      window.pipelineQueue = Array.isArray(list) ? list : [];
+      saveArrayToStorage(STORAGE_KEYS.pipeline, window.pipelineQueue);
+    }
+
+    function saveWorkLogs(list) {
+      window.workLogs = Array.isArray(list) ? list : [];
+      saveArrayToStorage(STORAGE_KEYS.worklog, window.workLogs);
+    }
+
+    function savePublicProducts(list) {
+      window.publicProducts = Array.isArray(list) ? list : [];
+      saveArrayToStorage(STORAGE_KEYS.public, window.publicProducts);
+    }
+
+    function saveOwnerAssets(list) {
+      window.ownerProductAssets = Array.isArray(list) ? list : [];
+      saveArrayToStorage(STORAGE_KEYS.assets, window.ownerProductAssets);
+    }
+
+    const AUTO_WORK_PRODUCTS = [
+      { title: "Notion Finance & Habit Tracker System", type: "toolkit", qty: 4, progress: "35%" },
+      { title: "SaaS Landing Page Copywriting Matrix", type: "blueprint", qty: 2, progress: "60%" },
+      { title: "Short-Form Video Hook & Script Vault", type: "ebook", qty: 6, progress: "20%" },
+      { title: "Freelance Proposal & Scope Template Pack", type: "toolkit", qty: 3, progress: "50%" }
+    ];
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isSafeHttpUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
+    function slugifyFilename(title) {
+      return String(title || "joy-product")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "joy-product";
+    }
+
+    // ==================== PROMPT SAKTI ====================
+    function buildPromptSaktiPack(item) {
+      const title = item.title || "JOY CORPORATION Digital Product";
+      const category = String(item.type || "blueprint").toLowerCase();
+      const price = item.price || "$9.99";
+      const gumroadUrl = item.gumroad_url || buildGumroadDraftUrl(title);
+      const highlights = Array.isArray(item.highlights) && item.highlights.length
+        ? item.highlights
+        : [
+            "Step-by-step system & actionable workflow",
+            "Ready-to-use templates & checklists",
+            "Fast implementation without guesswork"
+          ];
+
+      const slugWords = title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      const primaryKw = slugWords.slice(0, 4).join(" ") || "digital product guide";
+      const searchTags = [
+        primaryKw,
+        `${category} template`,
+        `${category} blueprint`,
+        "step by step guide",
+        "actionable checklist",
+        "productivity workflow",
+        "creator toolkit",
+        "gumroad digital product",
+        "instant download",
+        "joy corporation"
+      ];
+
+      const seoTitle = `${title} — Complete ${category.toUpperCase()} Guide, Templates & SOP (${price})`;
+      const seoMetaDesc = `Get ${title} (${price}) by JOY CORPORATION. Includes ${highlights.join(", ")}. Instant PDF + cover + thumbnail download for immediate execution.`;
+
+      const hooks = [
+        `Stop overcomplicating ${primaryKw} — use this exact step-by-step system to ship faster (${price}): ${gumroadUrl}`,
+        `Want a clean, practical ${category} for ${primaryKw}? Everything is structured inside: ${highlights[0]}. Grab it here: ${gumroadUrl}`,
+        `Day 1 blueprint for ${primaryKw}: skip trial-and-error with our ready-to-use checklist & workflow (${price}) → ${gumroadUrl}`
+      ];
+
+      const masterPromptSakti = [
+        `MASTER PROMPT SAKTI — ${title.toUpperCase()}`,
+        `Role: Senior Growth Marketer, SEO Specialist & Gumroad Conversion Copywriter for JOY CORPORATION.`,
+        `Product: ${title} (${price}) | Category: ${category} | URL: ${gumroadUrl}`,
+        `Core Value: ${item.summary || ""}`,
+        `Key Pillars: ${highlights.join(" | ")}`,
+        `Task: Generate high-ranking search titles, Gumroad sales copy, 5 short-form video hooks (TikTok/Reels/Shorts), 5 X/Threads posts, and FAQ objections tailored to buyers searching for "${primaryKw}" and "${category} template". Emphasize instant value, clear structure, and low-friction first purchase at ${price}.`
+      ].join("\n");
+
+      return { primaryKw, seoTitle, seoMetaDesc, searchTags, hooks, masterPromptSakti };
+    }
+
+    window.copyPromptSakti = async function copyPromptSakti(sourceType, itemId) {
+      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
+      const item = list.find((x) => String(x.id) === String(itemId));
+      if (!item) return;
+
+      const pack = buildPromptSaktiPack(item);
+      const formatted = [
+        `=== PROMPT SAKTI: ${item.title} ===`,
+        `SEO Title: ${pack.seoTitle}`,
+        `SEO Meta: ${pack.seoMetaDesc}`,
+        `Search Tags: ${pack.searchTags.join(", ")}`,
+        ``,
+        `--- HOOKS & PROMO FIRST BUYER ---`,
+        ...pack.hooks.map((h, i) => `${i + 1}. ${h}`),
+        ``,
+        `--- MASTER PROMPT SAKTI ---`,
+        pack.masterPromptSakti
+      ].join("\n");
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(formatted);
+        }
+      } catch (_) {}
+
+      const previewEl = document.getElementById("assetTabDetailPreview");
+      if (previewEl) {
+        previewEl.style.display = "block";
+        previewEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="color:var(--navy); font-size:13px;">Prompt Sakti Siap Pakai (Tersalin ke Clipboard): ${esc(item.title)}</strong>
+            <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('assetTabDetailPreview').style.display='none'">Tutup</button>
+          </div>
+          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">SEO Title:</div>
+          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.seoTitle)}</div>
+          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Search Tags (10):</div>
+          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.searchTags.join(" • "))}</div>
+          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Hook Pelanggan Pertama:</div>
+          <ul style="margin:0 0 6px 16px; color:var(--text);">
+            ${pack.hooks.map((h) => `<li>${esc(h)}</li>`).join("")}
+          </ul>
+          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Master Prompt Sakti:</div>
+          <pre style="white-space:pre-wrap; background:#fff; border:1px solid var(--border); border-radius:7px; padding:8px; font-size:11px; color:var(--text);">${esc(pack.masterPromptSakti)}</pre>
+        `;
+      }
+    };
+
+    // ==================== PDF, COVER & THUMBNAIL EXPORTERS ====================
     function downloadSvgAsPng(svgDataUri, filename) {
       const img = new Image();
       img.onload = function () {
@@ -1312,7 +1443,6 @@
       const pack = buildPromptSaktiPack(item);
 
       const pagesContent = [
-        // PAGE 1: COVER PAGE
         [
           "q 0.086 0.196 0.357 rg 0 0 595 842 re f Q",
           "q 0.902 0.494 0.133 rg 48 765 72 6 re f Q",
@@ -1335,8 +1465,6 @@
           "q 0.902 0.494 0.133 rg 48 64 499 54 re f Q",
           `BT /F2 15 Tf 1 1 1 rg 68 85 Td (JOY CORPORATION — OFFICIAL DIGITAL DELIVERABLE) Tj ET`
         ].join("\n"),
-
-        // PAGE 2: EXECUTIVE OVERVIEW & CORE ARCHITECTURE
         [
           "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
           `BT /F2 14 Tf 1 1 1 rg 48 806 Td (CHAPTER 1: EXECUTIVE SUMMARY & SYSTEM ARCHITECTURE) Tj ET`,
@@ -1359,8 +1487,6 @@
           `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 344 Td (Step 5 — Traffic & Optimization Loop: Track conversion rate, refine hooks, and bundle upsells.) Tj ET`,
           `BT /F1 9.5 Tf 0.4 0.45 0.52 rg 48 42 Td (JOY CORPORATION • Page 2 of 4 • ${escapePdfText(title)}) Tj ET`
         ].join("\n"),
-
-        // PAGE 3: ACTIONABLE TEMPLATES, PROMPT BANK & DAILY SOP
         [
           "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
           `BT /F2 14 Tf 1 1 1 rg 48 806 Td (CHAPTER 2: ACTIONABLE TEMPLATES, PROMPTS & DAILY SOP) Tj ET`,
@@ -1384,8 +1510,6 @@
           `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 378 Td (• First-Buyer Conversion: Completed orders divided by qualified clicks.) Tj ET`,
           `BT /F1 9.5 Tf 0.4 0.45 0.52 rg 48 42 Td (JOY CORPORATION • Page 3 of 4 • ${escapePdfText(title)}) Tj ET`
         ].join("\n"),
-
-        // PAGE 4: 30-DAY EXECUTION SOP, GUMROAD LAUNCH & QA CHECKLIST
         [
           "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
           `BT /F2 14 Tf 1 1 1 rg 48 806 Td (CHAPTER 3: 30-DAY EXECUTION SOP & LAUNCH CHECKLIST) Tj ET`,
@@ -1451,13 +1575,6 @@
       return new Blob([pdf], { type: "application/pdf" });
     }
 
-    function slugifyFilename(title) {
-      return String(title || "joy-product")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "joy-product";
-    }
-
     window.downloadCompleteProductPdf = function downloadCompleteProductPdf(sourceType, itemId) {
       const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
       const item = list.find((x) => String(x.id) === String(itemId));
@@ -1498,153 +1615,41 @@
       setTimeout(() => downloadCompleteProductThumbnail(sourceType, itemId), 500);
     };
 
-    function buildAssetThumbnailDataUri(title, badgeText) {
-      const safeTitle = String(title || "JOY ASSET").slice(0, 28).replace(/[<>&"]/g, "");
-      const safeBadge = String(badgeText || "ASSET").slice(0, 12).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140"><rect width="320" height="140" rx="12" fill="#16325b"/><rect x="16" y="16" width="36" height="4" rx="2" fill="#e67e22"/><text x="16" y="42" fill="#fdba74" font-family="Arial,sans-serif" font-size="11" font-weight="700">${safeBadge}</text><text x="16" y="72" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="800">${safeTitle}</text><text x="16" y="114" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="11">JOY CORPORATION • OWNER VAULT</text></svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function buildGumroadDraftUrl(titleOrSlug) {
-      const clean = String(titleOrSlug || "item")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "")
-        .slice(0, 8) || "joy001";
-      return `https://corporationyork.gumroad.com/l/${clean}`;
-    }
-
-    const DEFAULT_OWNER_ASSETS = [
-      {
-        id: "ast-1",
-        title: "StyleSync AI – Smart Wardrobe Assistant",
-        type: "blueprint",
-        format: "Markdown / Kit",
-        created_date: "25/11/2026",
-        qa_score: "8/10",
-        price: "$9.99",
-        approved: false,
-        published_gumroad: false,
-        gumroad_url: "https://corporationyork.gumroad.com/l/rwjfzy",
-        image: buildAssetThumbnailDataUri("StyleSync AI Wardrobe", "BLUEPRINT"),
-        summary: "AI-powered outfits, shopping & privacy in one click with structured workflow.",
-        highlights: [
-          "Instant AI outfit ideas",
-          "Privacy-first on-device AI",
-          "Integrated shopping & calendar"
-        ]
-      },
-      {
-        id: "ast-2",
-        title: "AI-Powered 3D Interior Design Blueprint",
-        type: "blueprint",
-        format: "Markdown / Kit",
-        created_date: "26/11/2026",
-        qa_score: "9/10",
-        price: "$9.99",
-        approved: false,
-        published_gumroad: false,
-        gumroad_url: "https://corporationyork.gumroad.com/l/3dint01",
-        image: buildAssetThumbnailDataUri("3D Interior Design Blueprint", "BLUEPRINT"),
-        summary: "Full deliverable package: market insights, AI workflow architecture, GTM roadmap & finance.",
-        highlights: [
-          "Market insights & trends",
-          "AI-driven product architecture",
-          "GTM roadmap & finance"
-        ]
-      },
-      {
-        id: "ast-3",
-        title: "Faceless Aesthetic Photo & B-Roll Content Kit",
-        type: "toolkit",
-        format: "Prompt & Shot Sheet",
-        created_date: "26/11/2026",
-        qa_score: "8/10",
-        price: "$9.99",
-        approved: false,
-        published_gumroad: false,
-        gumroad_url: "https://corporationyork.gumroad.com/l/broll02",
-        image: buildAssetThumbnailDataUri("Faceless Aesthetic Photo & B-Roll", "TOOLKIT"),
-        summary: "Complete prompt bank, daily batch shooting checklist, and hook/caption pairing guide.",
-        highlights: [
-          "45+ scene & camera angle prompts",
-          "Daily batch shooting checklist",
-          "Hook & caption pairing guide"
-        ]
-      }
-    ];
-
-    function loadOwnerAssets() {
-      try {
-        const raw = localStorage.getItem(OWNER_ASSETS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-      return DEFAULT_OWNER_ASSETS.map((a) => ({ ...a, highlights: [...a.highlights] }));
-    }
-
-    function saveOwnerAssets(list) {
-      window.ownerProductAssets = Array.isArray(list) ? list : [];
-      try {
-        localStorage.setItem(OWNER_ASSETS_STORAGE_KEY, JSON.stringify(window.ownerProductAssets));
-      } catch (_) {}
-    }
-
-    window.ownerProductAssets = loadOwnerAssets();
-
-    window.JOY_PRODUCT_LANGUAGE = {
-      lang: "en",
-      output_language: "English",
-      system_instruction:
-        "Write all product titles, descriptions, checklists, and deliverables strictly in clear, natural English."
-    };
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function isSafeHttpUrl(url) {
-      return /^https?:\/\//i.test(String(url || "").trim());
-    }
-
+    // ==================== SECTIONS REGISTRY ====================
     const SECTIONS = {
       pending: {
         title: "Pending Products",
         getList: () => window.pendingProducts,
-        setList: (arr) => { window.pendingProducts = arr; },
+        setList: savePending,
         render: renderPendingPanel
       },
       pipeline: {
         title: "Pipeline Queue",
         getList: () => window.pipelineQueue,
-        setList: (arr) => { window.pipelineQueue = arr; },
+        setList: savePipeline,
         render: renderPipelinePanel
       },
       worklog: {
-        title: "Work Log",
+        title: "Working",
         getList: () => window.workLogs,
-        setList: (arr) => { window.workLogs = arr; },
+        setList: saveWorkLogs,
         render: renderWorkLogPanel
       },
       orders: {
-        title: "Orders",
-        getList: () => window.ordersList,
-        setList: (arr) => { window.ordersList = arr; },
+        title: "Asset",
+        getList: () => window.ownerProductAssets,
+        setList: saveOwnerAssets,
         render: renderOrdersPanel
       },
       public: {
         title: "Public Products",
         getList: () => window.publicProducts,
-        setList: (arr) => { window.publicProducts = arr; },
+        setList: savePublicProducts,
         render: renderPublicPanel
       }
     };
 
+    // ==================== STATUS & NAVIGATION ====================
     function syncProductionAndNotifDot() {
       const dot = document.getElementById("liveActivityDot");
       if (!dot) return;
@@ -1693,6 +1698,12 @@
       syncProductionAndNotifDot();
     }
 
+    function setActiveStatCard(cardKey) {
+      document.querySelectorAll("[data-stat-card]").forEach((card) => {
+        card.classList.toggle("active", card.dataset.statCard === cardKey);
+      });
+    }
+
     function switchTopTab(tabName) {
       document.querySelectorAll(".nav-tab").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1702,19 +1713,38 @@
       document.getElementById("view-public").classList.toggle("active", tabName === "public");
       document.getElementById("view-worklog").classList.toggle("active", tabName === "worklog");
       document.getElementById("view-orders").classList.toggle("active", tabName === "orders");
+
+      if (tabName === "worklog") setActiveStatCard("worklog");
+      if (tabName === "orders") {
+        setActiveStatCard("orders");
+        renderOrdersPanel();
+      }
+      if (tabName === "ops") {
+        const pendingOpen = document.getElementById("panel-pending")?.classList.contains("active");
+        const pipelineOpen = document.getElementById("panel-pipeline")?.classList.contains("active");
+        if (pendingOpen && !pipelineOpen) setActiveStatCard("pending");
+        else setActiveStatCard("pipeline");
+      }
     }
 
     function openBoxPanel(boxKey) {
       switchTopTab("ops");
       document.getElementById("panel-pending").classList.toggle("active", boxKey === "pending");
       document.getElementById("panel-pipeline").classList.toggle("active", boxKey === "pipeline");
+      setActiveStatCard(boxKey);
     }
 
     function closeBoxPanel(boxKey) {
       const el = document.getElementById(`panel-${boxKey}`);
       if (el) el.classList.remove("active");
+      const otherKey = boxKey === "pending" ? "pipeline" : "pending";
+      const otherEl = document.getElementById(`panel-${otherKey}`);
+      if (otherEl && otherEl.classList.contains("active")) {
+        setActiveStatCard(otherKey);
+      }
     }
 
+    // ==================== RENDER PANELS ====================
     function renderPendingPanel() {
       const container = document.getElementById("list-pending");
       const list = window.pendingProducts || [];
@@ -1890,7 +1920,7 @@
         progress: picked.progress
       };
 
-      window.workLogs = [...(window.workLogs || []), nextItem];
+      saveWorkLogs([...(window.workLogs || []), nextItem]);
       renderWorkLogPanel();
       updateDashboardCounters();
     };
@@ -1914,7 +1944,7 @@
         progress
       };
 
-      window.workLogs = [...(window.workLogs || []), nextItem];
+      saveWorkLogs([...(window.workLogs || []), nextItem]);
       if (titleEl) titleEl.value = "";
       if (qtyEl) qtyEl.value = "1";
       if (progEl) progEl.value = "25%";
@@ -1963,8 +1993,7 @@
       container.appendChild(frag);
     }
 
-    let isAssetTabUnlocked = false;
-
+    // ==================== ASSET TAB & VAULT ====================
     window.verifyAssetTabPin = function verifyAssetTabPin() {
       const inputEl = document.getElementById("assetTabPinInput");
       const errEl = document.getElementById("assetTabPinError");
@@ -2019,14 +2048,13 @@
       const asset = (window.ownerProductAssets || []).find((a) => String(a.id) === String(assetId));
       if (!previewEl || !asset) return;
 
-      const thumb = asset.image || buildAssetThumbnailDataUri(asset.title, asset.type || "ASSET");
       const highlightsHtml = Array.isArray(asset.highlights) && asset.highlights.length
         ? `<ul style="margin:6px 0 0 16px;">${asset.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`
         : "";
 
-      previewEl.style.display = "block";
       const fullCover = asset.cover_image || buildFullProductCoverDataUri(asset.title, asset.summary, asset.type, asset.price || "$9.99");
       const fullThumb = asset.thumbnail_image || buildFullProductThumbDataUri(asset.title, asset.summary, asset.type);
+      previewEl.style.display = "block";
       previewEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <strong style="color:var(--navy); font-size:13px;">${esc(asset.title)} — Preview Cover, Thumbnail &amp; PDF</strong>
@@ -2055,11 +2083,13 @@
 
       const nextList = list.filter((a) => String(a.id) !== String(assetId));
       saveOwnerAssets(nextList);
+      removeApprovedAssetFromPublic(assetId);
 
       const previewEl = document.getElementById("assetTabDetailPreview");
       if (previewEl) previewEl.style.display = "none";
 
       renderOrdersPanel();
+      renderPublicPanel();
       updateDashboardCounters();
     };
 
@@ -2085,17 +2115,18 @@
       );
       if (existingIdx >= 0) {
         pubList[existingIdx] = publicCardItem;
-        window.publicProducts = [...pubList];
+        savePublicProducts([...pubList]);
       } else {
-        window.publicProducts = [...pubList, publicCardItem];
+        savePublicProducts([...pubList, publicCardItem]);
       }
     }
 
     function removeApprovedAssetFromPublic(assetId) {
       const syncedId = `pub-asset-${assetId}`;
-      window.publicProducts = (window.publicProducts || []).filter(
+      const filtered = (window.publicProducts || []).filter(
         (p) => String(p.id) !== syncedId && String(p.source_asset_id) !== String(assetId)
       );
+      savePublicProducts(filtered);
     }
 
     window.approveAndPublishAsset = function approveAndPublishAsset(assetId) {
@@ -2141,28 +2172,6 @@
       renderPublicPanel();
       updateDashboardCounters();
       setTransferStatus("orders", `Approval dibatalkan & dihapus dari Public: ${updated.title}`);
-    };
-
-    window.updateAssetGumroadUrl = function updateAssetGumroadUrl(assetId, newUrl) {
-      const list = window.ownerProductAssets || [];
-      const idx = list.findIndex((a) => String(a.id) === String(assetId));
-      if (idx < 0) return;
-
-      const cleanUrl = String(newUrl || "").trim();
-      const updated = {
-        ...list[idx],
-        gumroad_url: cleanUrl || buildGumroadDraftUrl(list[idx].title)
-      };
-      const nextList = [...list];
-      nextList[idx] = updated;
-      saveOwnerAssets(nextList);
-
-      if (updated.approved) {
-        syncApprovedAssetToPublic(updated);
-        renderPublicPanel();
-      }
-      renderOrdersPanel();
-      setTransferStatus("orders", `Link Gumroad diperbarui untuk ${updated.title}`);
     };
 
     function renderOrdersPanel() {
@@ -2257,6 +2266,7 @@
       renderOrdersPanel();
     }
 
+    // ==================== DELETE & SEARCH ====================
     window.deleteSingleSectionItem = function deleteSingleSectionItem(sectionKey, id) {
       const cfg = SECTIONS[sectionKey];
       if (!cfg || isDeletingBusy) return;
@@ -2265,7 +2275,7 @@
       const target = list.find((item) => String(item.id) === String(id));
       if (!target) return;
 
-      const label = esc(target.title || target.name || target.order_code || target.message || "this item");
+      const label = esc(target.title || target.name || target.product_name || target.order_code || target.message || "this item");
       if (!confirm(`Delete "${label}" from ${cfg.title}?`)) return;
 
       isDeletingBusy = true;
@@ -2351,6 +2361,7 @@
 
       if (input) {
         input.value = "";
+        input.focus();
       }
       if (clearBtn) {
         clearBtn.classList.remove("show");
@@ -2358,12 +2369,13 @@
       requestAnimationFrame(renderPublicPanel);
     };
 
+    // ==================== AUTO OPTIMIZATION ====================
     function setAutoOptText(msg) {
       const badge = document.getElementById("autoOptBadge");
       if (badge) badge.textContent = msg;
     }
 
-    window.runHourlyAutoOptimization = function runHourlyAutoOptimization(isManual = false) {
+    window.runHourlyAutoOptimization = function runHourlyAutoOptimization() {
       if (isOptimizingBusy || isDeletingBusy) return;
       isOptimizingBusy = true;
       syncProductionAndNotifDot();
@@ -2371,12 +2383,12 @@
 
       try {
         if (Array.isArray(window.workLogs) && window.workLogs.length > MAX_WORKLOG_ITEMS) {
-          window.workLogs = window.workLogs.slice(-MAX_WORKLOG_ITEMS);
+          saveWorkLogs(window.workLogs.slice(-MAX_WORKLOG_ITEMS));
           renderWorkLogPanel();
         }
 
         if (Array.isArray(window.pipelineQueue)) {
-          window.pipelineQueue = window.pipelineQueue.filter((item) => item && (item.id || item.title));
+          savePipeline(window.pipelineQueue.filter((item) => item && (item.id || item.title)));
         }
 
         requestAnimationFrame(() => {
@@ -2394,16 +2406,10 @@
       }
     };
 
-    renderAllSections();
-    updateDashboardCounters();
-    setAutoOptText("auto opt 1h ready • 60m");
-
-    const SUPABASE_PIN_STORAGE_KEY = "joy_supabase_pin_v1";
-    const DEFAULT_SUPABASE_PIN = "444033";
-
+    // ==================== PIN & VAULT MODAL ====================
     function getStoredSupabasePin() {
       try {
-        const saved = localStorage.getItem(SUPABASE_PIN_STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEYS.pin);
         return saved && saved.length >= 4 ? saved : DEFAULT_SUPABASE_PIN;
       } catch (_) {
         return DEFAULT_SUPABASE_PIN;
@@ -2412,15 +2418,8 @@
 
     function setStoredSupabasePin(nextPin) {
       try {
-        localStorage.setItem(SUPABASE_PIN_STORAGE_KEY, nextPin);
+        localStorage.setItem(STORAGE_KEYS.pin, nextPin);
       } catch (_) {}
-    }
-
-    function maskSecret(val) {
-      const s = String(val || "");
-      if (!s) return "(not set)";
-      if (s.length <= 8) return "••••••••";
-      return `${s.slice(0, 6)}••••${s.slice(-4)}`;
     }
 
     function triggerJsonDownload(filename, payloadObj) {
@@ -2462,11 +2461,7 @@
     window.downloadOwnerAsset = function downloadOwnerAsset(assetId) {
       const asset = (window.ownerProductAssets || []).find((a) => String(a.id) === String(assetId));
       if (!asset) return;
-      const slug = String(asset.title || "product-asset")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "product-asset";
-      triggerJsonDownload(`${slug}.json`, asset);
+      triggerJsonDownload(`${slugifyFilename(asset.title)}.json`, asset);
     };
 
     window.downloadAllOwnerAssets = function downloadAllOwnerAssets() {
@@ -2486,11 +2481,15 @@
 
       const nextList = list.filter((a) => String(a.id) !== String(assetId));
       saveOwnerAssets(nextList);
+      removeApprovedAssetFromPublic(assetId);
 
       const previewEl = document.getElementById("ownerAssetDetailPreview");
       if (previewEl) previewEl.style.display = "none";
 
       renderSupabaseAssets();
+      renderOrdersPanel();
+      renderPublicPanel();
+      updateDashboardCounters();
     };
 
     function renderSupabaseAssets() {
@@ -2703,21 +2702,19 @@
       if (gateEl) gateEl.classList.add("unlocked");
     };
 
-    const APP_SESSION_UNLOCKED_KEY = "joy_app_session_unlocked_v1";
-
     function setAppSessionUnlocked(unlocked) {
       try {
         if (unlocked) {
-          sessionStorage.setItem(APP_SESSION_UNLOCKED_KEY, "1");
+          sessionStorage.setItem(STORAGE_KEYS.session, "1");
         } else {
-          sessionStorage.removeItem(APP_SESSION_UNLOCKED_KEY);
+          sessionStorage.removeItem(STORAGE_KEYS.session);
         }
       } catch (_) {}
     }
 
     function isAppSessionUnlocked() {
       try {
-        return sessionStorage.getItem(APP_SESSION_UNLOCKED_KEY) === "1";
+        return sessionStorage.getItem(STORAGE_KEYS.session) === "1";
       } catch (_) {
         return false;
       }
@@ -2736,6 +2733,7 @@
       }
     })();
 
+    // ==================== COPY & MOVE DATA ====================
     function setTransferStatus(sourceKey, msg) {
       const el = document.getElementById(`transferStatus-${sourceKey}`);
       if (el) {
@@ -2744,24 +2742,43 @@
     }
 
     function normalizeTransferredItem(item, sourceKey, targetKey, index) {
-      const baseTitle = item?.title || item?.name || item?.product_title || item?.order_code || item?.message || `Item ${index + 1}`;
+      const baseTitle = item?.title || item?.name || item?.product_name || item?.product_title || item?.order_code || item?.message || `Item ${index + 1}`;
       const uniqueSuffix = `${Date.now().toString(36)}-${index + 1}`;
+      const itemType = item?.type || item?.category || "product";
+      const itemSummary = item?.summary || `Transferred from ${SECTIONS[sourceKey]?.title || sourceKey}.`;
+      const itemHighlights = Array.isArray(item?.highlights) && item.highlights.length
+        ? item.highlights.slice(0, 3)
+        : [
+            `Source: ${SECTIONS[sourceKey]?.title || sourceKey}`,
+            "Structured format & actionable workflow",
+            "JOY CORPORATION"
+          ];
 
       if (targetKey === "worklog") {
         return {
-          id: `wlog-${uniqueSuffix}`,
-          message: `[${SECTIONS[sourceKey]?.title || sourceKey}] ${baseTitle}`,
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          id: `wrk-${uniqueSuffix}`,
+          mode: `Transfer (${SECTIONS[sourceKey]?.title || sourceKey})`,
+          product_name: baseTitle,
+          qty: Math.max(1, parseInt(item?.qty || "1", 10) || 1),
+          progress: item?.progress || "25%"
         };
       }
 
       if (targetKey === "orders") {
         return {
-          id: `ord-${uniqueSuffix}`,
-          order_code: item?.order_code || `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-          product_title: baseTitle,
-          channel: item?.channel || SECTIONS[sourceKey]?.title || "Internal",
-          status: item?.status || "QUEUED"
+          id: `ast-${uniqueSuffix}`,
+          title: baseTitle,
+          type: itemType,
+          format: item?.format || "Markdown / Kit",
+          created_date: item?.created_date || new Date().toLocaleDateString("en-GB"),
+          qa_score: item?.qa_score || "8/10",
+          price: item?.price || "$9.99",
+          approved: false,
+          published_gumroad: false,
+          gumroad_url: item?.gumroad_url || item?.url || buildGumroadDraftUrl(baseTitle),
+          image: item?.image || buildAssetThumbnailDataUri(baseTitle, itemType.toUpperCase()),
+          summary: itemSummary,
+          highlights: itemHighlights
         };
       }
 
@@ -2769,11 +2786,9 @@
         return {
           id: `pub-${uniqueSuffix}`,
           title: baseTitle,
-          type: item?.type || item?.category || "product",
-          summary: item?.summary || `Transferred from ${SECTIONS[sourceKey]?.title || sourceKey}.`,
-          highlights: Array.isArray(item?.highlights) && item.highlights.length
-            ? item.highlights.slice(0, 3)
-            : ["Ready for review", "Structured format", "JOY CORPORATION"],
+          type: itemType,
+          summary: itemSummary,
+          highlights: itemHighlights,
           gumroad_url: item?.gumroad_url || item?.url || ""
         };
       }
@@ -2782,7 +2797,7 @@
         return {
           id: `pip-${uniqueSuffix}`,
           title: baseTitle,
-          type: item?.type || item?.category || "item",
+          type: itemType,
           target: item?.target || `From ${SECTIONS[sourceKey]?.title || sourceKey}`,
           status: item?.status || "QUEUED"
         };
@@ -2791,23 +2806,15 @@
       return {
         id: `pnd-${uniqueSuffix}`,
         title: baseTitle,
-        type: item?.type || item?.category || "product",
+        type: itemType,
         status: item?.status || "PENDING"
       };
     }
 
-    async function persistTransferredItems(targetKey, normalizedItems, sourceKey, removedItems) {
-      if (targetKey === "public" && Array.isArray(normalizedItems) && normalizedItems.length > 0) {
+    async function persistTransferredItems(targetKey, normalizedItems) {
+      if (targetKey === "orders" && Array.isArray(normalizedItems) && normalizedItems.length > 0) {
         const existing = window.ownerProductAssets || [];
-        const addedAssets = normalizedItems.map((item, idx) => ({
-          id: `ast-${Date.now().toString(36)}-${idx + 1}`,
-          title: item.title || "Product Asset",
-          type: item.type || "asset",
-          format: "JSON",
-          summary: item.summary || `Generated asset from ${SECTIONS[sourceKey]?.title || "workspace"}.`,
-          highlights: Array.isArray(item.highlights) ? item.highlights : []
-        }));
-        saveOwnerAssets([...existing, ...addedAssets]);
+        saveOwnerAssets([...existing, ...normalizedItems]);
       }
     }
 
@@ -2839,7 +2846,7 @@
       isDeletingBusy = true;
       syncProductionAndNotifDot();
       try {
-        await persistTransferredItems(targetKey, copiedItems, null, null);
+        await persistTransferredItems(targetKey, copiedItems);
         dstCfg.setList([...dstCfg.getList(), ...copiedItems]);
 
         requestAnimationFrame(() => {
@@ -2881,7 +2888,7 @@
       isDeletingBusy = true;
       syncProductionAndNotifDot();
       try {
-        await persistTransferredItems(targetKey, movedItems, sourceKey, sourceList);
+        await persistTransferredItems(targetKey, movedItems);
         dstCfg.setList([...dstCfg.getList(), ...movedItems]);
         srcCfg.setList([]);
 
@@ -2900,20 +2907,23 @@
       }
     };
 
+    renderAllSections();
+    updateDashboardCounters();
+    setAutoOptText("auto opt 1h ready • 60m");
+
     setInterval(() => {
-      runHourlyAutoOptimization(false);
+      runHourlyAutoOptimization();
     }, ONE_HOUR_MS);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch((err) => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
           console.warn("[SW] Registration failed:", err);
         });
       });
     }
-
   </script>
-  <!-- Owner PIN Gate & Product Assets Vault Modal -->
+
   <div id="supabasePinModal" class="pin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="pin-modal" style="max-width:520px; max-height:88vh; overflow-y:auto;">
       <div class="pin-modal-head">
@@ -2921,7 +2931,6 @@
         <button type="button" class="btn" onclick="closeSupabasePinModal()">Close</button>
       </div>
 
-      <!-- Step 1: Enter PIN -->
       <div id="pinStepUnlock" style="display:flex; flex-direction:column; gap:10px;">
         <p style="font-size:12px; color:var(--muted);">
           Khusus owner: masukkan PIN untuk melihat, mengunduh, dan menghapus hasil produk (aset), atau mengganti PIN.
@@ -2942,7 +2951,6 @@
         </div>
       </div>
 
-      <!-- Step 2: Unlocked View (Product Assets + Change PIN) -->
       <div id="pinStepUnlocked" style="display:none; flex-direction:column; gap:12px;">
         <div class="asset-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -2991,6 +2999,5 @@
       </div>
     </div>
   </div>
-
 </body>
 </html>
