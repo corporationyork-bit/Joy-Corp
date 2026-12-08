@@ -786,7 +786,7 @@
       <div>
         <div class="brand-bar"></div>
         <div class="brand-title">JOY VIDEO ENGINE</div>
-        <div class="brand-sub">"Automated Video Script, Scene &amp; Render Pipeline"</div>
+        <div class="brand-sub">"Automated Video Script, Visual Scene &amp; Render Pipeline"</div>
       </div>
       <div class="status-row">
         <button id="dbStatusBadge" type="button" class="pill" title="Owner PIN & Video Vault" onclick="openSupabasePinModal()">video vault</button>
@@ -798,10 +798,11 @@
     <div id="joyVideoStage" class="video-stage" aria-live="polite">
       <div class="video-stage-head">
         <div>
-          <div style="font-size:10px; font-weight:800; color:#fdba74; text-transform:uppercase; letter-spacing:0.05em;">LIVE APP VIDEO PLAYER</div>
+          <div style="font-size:10px; font-weight:800; color:#fdba74; text-transform:uppercase; letter-spacing:0.05em;">LIVE APP VIDEO PLAYER • VISUAL SCENE + AUTO VOICEOVER</div>
           <div id="joyVideoStageTitle" class="video-stage-title">Memutar Video...</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="btnToggleNarration" type="button" class="btn" onclick="toggleVideoNarration()">Suara: ON</button>
           <button type="button" class="btn btn-orange" onclick="replayCurrentVideoPreview()">Putar Ulang</button>
           <button type="button" class="btn btn-copy-data" onclick="recordAndDownloadCurrentVideo()">Rekam &amp; Unduh (.webm)</button>
           <button type="button" class="btn" onclick="closeVideoPlayerStage()">Tutup Player</button>
@@ -809,7 +810,7 @@
       </div>
       <canvas id="joyRenderCanvas" width="1280" height="720" style="display:none;"></canvas>
       <video id="joyVideoPlayer" class="video-stage-media" controls autoplay playsinline></video>
-      <div id="joyVideoStageStatus" style="font-size:11px; color:#e2e8f0;">Siap memutar scene preview di dalam aplikasi.</div>
+      <div id="joyVideoStageStatus" style="font-size:11px; color:#e2e8f0;">Siap memutar video bergambar + narasi di dalam aplikasi.</div>
     </div>
 
     <nav class="nav-tabs" aria-label="Main navigation">
@@ -1015,7 +1016,7 @@
       <div id="assetTabPinGate" style="display:flex; flex-direction:column; gap:10px; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:14px;">
         <div style="font-size:13px; font-weight:800; color:var(--navy);">Akses Video Vault Terkunci PIN</div>
         <p style="font-size:12px; color:var(--muted);">
-          Masukkan PIN owner untuk membuka daftar paket video (putar video di aplikasi, storyboard/thumbnail, skrip PDF, Video Prompt Sakti, &amp; publikasi).
+          Masukkan PIN owner untuk membuka daftar paket video (putar video bergambar + narasi suara, storyboard/thumbnail, skrip PDF, Video Prompt Sakti, &amp; publikasi).
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <input
@@ -1077,11 +1078,97 @@
     let isAssetTabUnlocked = false;
     let autoWorkCursor = 0;
 
-    // ==================== IN-APP VIDEO PLAYER & SCENE RENDERER ====================
+    // ==================== VISUAL SCENE ILLUSTRATION GENERATOR ====================
+    function buildSceneIllustrationDataUri(sceneTitle, sceneCaption, sceneIndex, accentHex = "#e67e22") {
+      const safeTitle = String(sceneTitle || "SCENE VISUAL").slice(0, 34).replace(/[<>&"]/g, "");
+      const safeCap = String(sceneCaption || "Visual shot & framing").slice(0, 48).replace(/[<>&"]/g, "");
+      const palette = [
+        { bg1: "#0f2342", bg2: "#1e3a5f", shape: "#e67e22" },
+        { bg1: "#162447", bg2: "#1f4068", shape: "#f59e0b" },
+        { bg1: "#0b1d3a", bg2: "#224870", shape: "#38bdf8" },
+        { bg1: "#1b263b", bg2: "#415a77", shape: "#fb923c" },
+        { bg1: "#102a43", bg2: "#243b53", shape: "#34d399" }
+      ];
+      const pal = palette[sceneIndex % palette.length];
+      const cx = 640 + ((sceneIndex % 3) - 1) * 140;
+      const cy = 330 + ((sceneIndex % 2) === 0 ? -25 : 25);
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+        <defs>
+          <linearGradient id="scBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${pal.bg1}"/>
+            <stop offset="100%" stop-color="${pal.bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#scBg)"/>
+        <circle cx="${cx}" cy="${cy}" r="190" fill="${pal.shape}" fill-opacity="0.16"/>
+        <circle cx="${cx + 120}" cy="${cy - 60}" r="110" fill="#ffffff" fill-opacity="0.08"/>
+        <rect x="80" y="90" width="520" height="340" rx="22" fill="rgba(255,255,255,0.07)" stroke="${pal.shape}" stroke-width="3"/>
+        <polygon points="315,215 315,305 390,260" fill="${pal.shape}"/>
+        <rect x="112" y="345" width="456" height="12" rx="6" fill="rgba(255,255,255,0.22)"/>
+        <rect x="112" y="345" width="${140 + (sceneIndex * 65) % 300}" height="12" rx="6" fill="${pal.shape}"/>
+        <rect x="650" y="120" width="550" height="280" rx="22" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <text x="684" y="176" fill="#fdba74" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2">SCENE ${sceneIndex + 1} ILLUSTRATION</text>
+        <text x="684" y="236" fill="#ffffff" font-family="Arial,sans-serif" font-size="34" font-weight="800">${safeTitle}</text>
+        <text x="684" y="294" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="22">${safeCap}</text>
+        <text x="684" y="362" fill="${accentHex}" font-family="Arial,sans-serif" font-size="18" font-weight="700">JOY VIDEO ENGINE • VISUAL FRAME</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function loadImageFromUri(uri) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = uri;
+      });
+    }
+
+    // ==================== IN-APP VIDEO PLAYER, VISUAL SCENES & AUTO VOICEOVER ====================
     let activeVideoAnimId = null;
     let activeVideoRecorder = null;
     let activeVideoChunks = [];
     let currentPlayingItem = null;
+    let narrationEnabled = true;
+    let lastSpokenSceneIndex = -1;
+    let loadedSceneImages = [];
+
+    function stopSpeechNarration() {
+      lastSpokenSceneIndex = -1;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+
+    function speakSceneNarration(sceneText) {
+      if (!narrationEnabled || !("speechSynthesis" in window)) return;
+      const cleanText = String(sceneText || "").trim();
+      if (!cleanText) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = /[a-zA-Z]{4,}/.test(cleanText) && !/\b(dan|yang|untuk|dengan|pada|ke|dari|suara|video)\b/i.test(cleanText)
+          ? "en-US"
+          : "id-ID";
+        utter.rate = 1.03;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    window.toggleVideoNarration = function toggleVideoNarration() {
+      narrationEnabled = !narrationEnabled;
+      const btn = document.getElementById("btnToggleNarration");
+      if (btn) btn.textContent = narrationEnabled ? "Suara: ON" : "Suara: OFF";
+      if (!narrationEnabled) {
+        stopSpeechNarration();
+      } else {
+        lastSpokenSceneIndex = -1;
+      }
+    };
 
     function wrapCanvasText(ctx, text, maxWidth) {
       const words = String(text || "").split(/\s+/);
@@ -1102,6 +1189,7 @@
     }
 
     function stopSceneStream() {
+      stopSpeechNarration();
       if (activeVideoAnimId) {
         cancelAnimationFrame(activeVideoAnimId);
         activeVideoAnimId = null;
@@ -1118,7 +1206,7 @@
       }
     }
 
-    function startCanvasSceneStream(item, recordWebm = false) {
+    async function startCanvasSceneStream(item, recordWebm = false) {
       stopSceneStream();
 
       const stageEl = document.getElementById("joyVideoStage");
@@ -1131,6 +1219,7 @@
 
       stageEl.classList.add("open");
       if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
+      if (statusEl) statusEl.textContent = "Memuat gambar ilustrasi tiap scene...";
 
       const ctx = canvas.getContext("2d");
       const scenes = [
@@ -1141,7 +1230,20 @@
         `OUTRO: ${item.summary || "Produced with JOY VIDEO ENGINE"}`
       ];
 
-      const sceneDurationMs = 2400;
+      const customVisuals = Array.isArray(item.scene_images) ? item.scene_images : [];
+      const sceneImgs = await Promise.all(
+        scenes.map((sc, idx) => {
+          const uri = customVisuals[idx] || buildSceneIllustrationDataUri(
+            item.title || "JOY VIDEO",
+            sc,
+            idx
+          );
+          return loadImageFromUri(uri);
+        })
+      );
+      loadedSceneImages = sceneImgs;
+
+      const sceneDurationMs = 3000;
       const totalDurationMs = scenes.length * sceneDurationMs;
       const startTime = performance.now();
 
@@ -1168,12 +1270,12 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `${slugifyFilename(item.title)}-preview.webm`;
+            a.download = `${slugifyFilename(item.title)}-visual.webm`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            if (statusEl) statusEl.textContent = `Selesai merekam & mengunduh ${slugifyFilename(item.title)}-preview.webm`;
+            if (statusEl) statusEl.textContent = `Selesai merekam & mengunduh ${slugifyFilename(item.title)}-visual.webm`;
           };
           activeVideoRecorder.start();
         } catch (err) {
@@ -1187,72 +1289,95 @@
         const sceneIdx = Math.min(scenes.length - 1, Math.floor(clampedElapsed / sceneDurationMs));
         const sceneProgress = ((clampedElapsed % sceneDurationMs) / sceneDurationMs);
 
-        // Background
+        if (sceneIdx !== lastSpokenSceneIndex) {
+          lastSpokenSceneIndex = sceneIdx;
+          speakSceneNarration(scenes[sceneIdx]);
+        }
+
         const grad = ctx.createLinearGradient(0, 0, 1280, 720);
         grad.addColorStop(0, "#0f2342");
         grad.addColorStop(1, "#16325b");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1280, 720);
 
+        // Gambar ilustrasi scene dengan zoom/pan lembut (Ken Burns effect)
+        const img = loadedSceneImages[sceneIdx];
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(64, 130, 1152, 340, 18);
+          ctx.clip();
+          const scale = 1.0 + sceneProgress * 0.06;
+          const panX = (sceneIdx % 2 === 0 ? -1 : 1) * sceneProgress * 22;
+          const drawW = 1152 * scale;
+          const drawH = 340 * scale;
+          const drawX = 64 + (1152 - drawW) / 2 + panX;
+          const drawY = 130 + (340 - drawH) / 2;
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          ctx.restore();
+
+          ctx.strokeStyle = "#e67e22";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(64, 130, 1152, 340);
+        }
+
         // Top accent bar & progress bar
         ctx.fillStyle = "#e67e22";
-        ctx.fillRect(64, 54, 110, 10);
+        ctx.fillRect(64, 42, 96, 8);
         ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.fillRect(64, 656, 1152, 10);
+        ctx.fillRect(64, 668, 1152, 10);
         ctx.fillStyle = "#e67e22";
-        ctx.fillRect(64, 656, 1152 * (clampedElapsed / totalDurationMs), 10);
+        ctx.fillRect(64, 668, 1152 * (clampedElapsed / totalDurationMs), 10);
 
-        // Header badge
+        // Header badge & title
         ctx.fillStyle = "#fdba74";
-        ctx.font = "bold 22px Arial, sans-serif";
-        ctx.fillText(`JOY VIDEO ENGINE • ${String(item.type || "VIDEO").toUpperCase()} • ${item.price || "45s • 9:16"}`, 64, 106);
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText(`JOY VIDEO ENGINE • ${String(item.type || "VIDEO").toUpperCase()} • ${item.price || "45s • 9:16"}`, 176, 54);
 
-        // Main title
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 46px Arial, sans-serif";
-        const titleLines = wrapCanvasText(ctx, item.title || "Untitled Video", 1120);
-        titleLines.slice(0, 2).forEach((ln, i) => {
-          ctx.fillText(ln, 64, 175 + i * 56);
-        });
+        ctx.font = "bold 30px Arial, sans-serif";
+        const titleLines = wrapCanvasText(ctx, item.title || "Untitled Video", 1040);
+        ctx.fillText(titleLines[0] || "", 176, 94);
 
-        // Animated scene card
-        const pulseOffset = Math.sin(sceneProgress * Math.PI) * 8;
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
-        ctx.fillRect(64, 295 + pulseOffset, 1152, 290);
-        ctx.strokeStyle = "#e67e22";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(64, 295 + pulseOffset, 1152, 290);
+        // Subtitle / caption box di bawah gambar
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillRect(64, 492, 1152, 156);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(64, 492, 1152, 156);
 
         ctx.fillStyle = "#e67e22";
-        ctx.font = "bold 22px Arial, sans-serif";
-        ctx.fillText(`SCENE ${sceneIdx + 1} / ${scenes.length}`, 100, 345 + pulseOffset);
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText(`SCENE ${sceneIdx + 1} / ${scenes.length} • ${narrationEnabled ? "VO ON" : "VO OFF"}`, 92, 526);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 36px Arial, sans-serif";
-        const sceneLines = wrapCanvasText(ctx, scenes[sceneIdx], 1060);
-        sceneLines.slice(0, 3).forEach((ln, i) => {
-          ctx.fillText(ln, 100, 405 + i * 48 + pulseOffset);
+        ctx.font = "bold 28px Arial, sans-serif";
+        const sceneLines = wrapCanvasText(ctx, scenes[sceneIdx], 1096);
+        sceneLines.slice(0, 2).forEach((ln, i) => {
+          ctx.fillText(ln, 92, 566 + i * 36);
         });
 
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "22px Arial, sans-serif";
-        const subLines = wrapCanvasText(ctx, item.summary || "", 1060);
-        if (subLines[0]) ctx.fillText(subLines[0], 100, 555 + pulseOffset);
+        ctx.font = "18px Arial, sans-serif";
+        const subLines = wrapCanvasText(ctx, item.summary || "", 1096);
+        if (subLines[0]) ctx.fillText(subLines[0], 92, 634);
 
         if (statusEl) {
+          const voTag = narrationEnabled ? "Narasi aktif" : "Narasi nonaktif";
           statusEl.textContent = recordWebm
-            ? `Merekam video (${sceneIdx + 1}/${scenes.length})...`
-            : `Memutar preview scene ${sceneIdx + 1} dari ${scenes.length}`;
+            ? `Merekam video bergambar (${sceneIdx + 1}/${scenes.length}) • ${voTag}...`
+            : `Memutar gambar & scene ${sceneIdx + 1}/${scenes.length} • ${voTag}`;
         }
 
         if (elapsed < totalDurationMs) {
           activeVideoAnimId = requestAnimationFrame(renderFrame);
         } else {
+          stopSpeechNarration();
           if (activeVideoRecorder && activeVideoRecorder.state !== "inactive") {
             try { activeVideoRecorder.stop(); } catch (_) {}
           }
           if (statusEl && !recordWebm) {
-            statusEl.textContent = "Preview selesai. Klik 'Putar Ulang' atau 'Rekam & Unduh (.webm)'.";
+            statusEl.textContent = "Video bergambar & narasi selesai. Klik 'Putar Ulang' atau 'Rekam & Unduh (.webm)'.";
           }
         }
       }
@@ -1282,7 +1407,7 @@
       stageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
 
-      const directUrl = String(item.video_url || item.gumroad_url || "").trim();
+      const directUrl = String(item.video_url || "").trim();
       const isDirectVideoFile = /\.(mp4|webm|ogg)(\?.*)?$/i.test(directUrl);
       const ytId = extractYouTubeId(directUrl);
 
@@ -1294,6 +1419,7 @@
         videoEl.play().catch(() => {
           startCanvasSceneStream(item, false);
         });
+        speakSceneNarration(`${item.title || "JOY Video"}. ${item.summary || ""}`);
         if (statusEl) statusEl.textContent = `Memutar video langsung: ${directUrl}`;
         return;
       }
@@ -1305,7 +1431,7 @@
         videoEl.src = "";
         startCanvasSceneStream(item, false);
         if (statusEl) {
-          statusEl.innerHTML = `Memutar scene preview di aplikasi • <a href="https://www.youtube.com/embed/${esc(ytId)}" target="_blank" rel="noopener noreferrer" style="color:#fdba74; text-decoration:underline;">Buka Embed YouTube (${esc(ytId)})</a>`;
+          statusEl.innerHTML = `Memutar video bergambar + narasi di aplikasi • <a href="https://www.youtube.com/embed/${esc(ytId)}" target="_blank" rel="noopener noreferrer" style="color:#fdba74; text-decoration:underline;">Buka Embed YouTube (${esc(ytId)})</a>`;
         }
         return;
       }
@@ -1606,10 +1732,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function isSafeHttpUrl(url) {
-      return /^https?:\/\//i.test(String(url || "").trim());
     }
 
     function slugifyFilename(title) {
