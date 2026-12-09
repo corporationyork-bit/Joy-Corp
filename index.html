@@ -38,7 +38,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 <body>
 <div class="w">
   <div class="top">
-    <h1>JOY Studio Otomatis</h1>
+    <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v2</small></h1>
     <p>Naskah, suara, gambar, dan video dibuat sendiri. Tugas Anda: tinjau, setujui atau revisi, lalu unduh.</p>
   </div>
 
@@ -76,6 +76,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <label>Model naskah</label><input id="sModel" value="gemini-2.5-flash">
     <label>Model suara</label><input id="sTts" value="gemini-2.5-flash-preview-tts">
     <button onclick="simpanSet()">Simpan Pengaturan</button>
+    <button class="p" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
     <div id="sst" class="st"></div>
   </div>
 
@@ -214,6 +215,15 @@ function simpanSet(){
   LS.s('js_model',$('sModel').value.trim()||'gemini-2.5-flash');LS.s('js_tts',$('sTts').value.trim()||'gemini-2.5-flash-preview-tts');
   $('sst').textContent='Tersimpan.';renderStats();
 }
+async function testKunci(){
+  simpanSet();
+  const out=$('sst');out.style.color='';out.textContent='Menguji naskah...';
+  if(!LS.g('js_key','')){out.style.color='#be123c';out.textContent='Kunci API masih kosong.';return}
+  try{await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:'Balas satu kata: siap'}]}]});out.textContent='Naskah OK. Menguji suara...'}
+  catch(e){out.style.color='#be123c';out.textContent='Naskah GAGAL: '+e.message;return}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await genAudio('Halo, ini tes suara.');out.style.color='#15803d';out.textContent='Naskah OK dan suara OK. Siap dipakai.'}
+  catch(e){out.style.color='#be123c';out.textContent='Naskah OK, tetapi suara GAGAL: '+e.message+' (video tetap bisa dibuat tanpa suara)'}
+}
 function loadSet(){
   $('sKey').value=LS.g('js_key','');$('sTarget').value=LS.g('js_target','12');$('sVoice').value=LS.g('js_voice','Kore');
   $('sModel').value=LS.g('js_model','gemini-2.5-flash');$('sTts').value=LS.g('js_tts','gemini-2.5-flash-preview-tts');
@@ -232,12 +242,14 @@ function renderStats(){
 // ================= NASKAH (AI) =================
 async function gemini(model,body){
   const key=LS.g('js_key','');
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){throw new Error('Tidak bisa terhubung ke server Google ('+e.message+'). Cek internet HP.')}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error('Gagal ('+r.status+'): '+m)}
   return r.json();
 }
 async function askScript(prompt){
-  const j=await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9}});
+  const j=await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:8192}});
   const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
   const o=JSON.parse(txt.replace(/```json|```/g,'').trim());
   return Array.isArray(o)?o[0]:o;
@@ -253,15 +265,20 @@ function clean(o){
   return {judul:String(o.judul||'Video baru').slice(0,70),scenes};
 }
 async function newScript(){
-  let ci=(+LS.g('js_cat','0'))%CATS.length;
+  let ci=(+LS.g('js_cat','0'))%CATS.length,lastErr=null;
   for(let hop=0;hop<CATS.length;hop++){
+    let dup=false;
     const cat=CATS[ci];
     const avoid=used.filter(u=>u.c===ci).slice(-80).map(u=>u.t).join('; ')||'belum ada';
     for(let t=0;t<2;t++){
       const p=`Kamu penulis konten edukasi populer berbahasa Indonesia untuk video pendek vertikal. Buat 1 video tentang topik dari kategori: ${cat}. Hindari topik/judul yang sudah dipakai: ${avoid}. ${t?'Judul sebelumnya sudah pernah dipakai, pilih topik yang benar-benar baru. ':''}${ATURAN} Balas HANYA JSON: ${SKEMA}`;
-      let sc=null;try{sc=clean(await askScript(p))}catch(e){if(/429|quota|RESOURCE|API key|403/i.test(e.message))throw e}
-      if(sc&&!used.some(u=>norm(u.t)===norm(sc.judul))){sc.cat=cat;sc.ci=ci;return sc}
+      let sc=null;
+      try{sc=clean(await askScript(p))}catch(e){lastErr=e;if(!(e instanceof SyntaxError))throw e}
+      if(!sc){lastErr=lastErr||new Error('Naskah dari AI tidak terbaca.');continue}
+      if(used.some(u=>norm(u.t)===norm(sc.judul))){dup=true;continue}
+      sc.cat=cat;sc.ci=ci;return sc;
     }
+    if(!dup)throw new Error((lastErr&&lastErr.message?lastErr.message:'Naskah dari AI tidak terbaca')+' (coba lagi sebentar)');
     ci=(ci+1)%CATS.length;LS.s('js_cat',String(ci));
     setSt('Topik kategori itu mulai habis, pindah ke tema serupa: '+CATS[ci]);
   }
