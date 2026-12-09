@@ -38,7 +38,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 <body>
 <div class="w">
   <div class="top">
-    <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v2</small></h1>
+    <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v3</small></h1>
     <p>Naskah, suara, gambar, dan video dibuat sendiri. Tugas Anda: tinjau, setujui atau revisi, lalu unduh.</p>
   </div>
 
@@ -73,8 +73,8 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
         <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
       </div>
     </div>
-    <label>Model naskah</label><input id="sModel" value="gemini-2.5-flash">
-    <label>Model suara</label><input id="sTts" value="gemini-2.5-flash-preview-tts">
+    <label>Model naskah (kosongkan = otomatis, disarankan)</label><input id="sModel" placeholder="otomatis">
+    <label>Model suara (kosongkan = otomatis, disarankan)</label><input id="sTts" placeholder="otomatis">
     <button onclick="simpanSet()">Simpan Pengaturan</button>
     <button class="p" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
     <div id="sst" class="st"></div>
@@ -212,21 +212,21 @@ const allV=()=>tx('readonly',s=>s.getAll());
 // ---------- pengaturan ----------
 function simpanSet(){
   LS.s('js_key',$('sKey').value.trim());LS.s('js_target',$('sTarget').value||'12');LS.s('js_voice',$('sVoice').value);
-  LS.s('js_model',$('sModel').value.trim()||'gemini-2.5-flash');LS.s('js_tts',$('sTts').value.trim()||'gemini-2.5-flash-preview-tts');
+  LS.s('js_model2',$('sModel').value.trim());LS.s('js_tts2',$('sTts').value.trim());
   $('sst').textContent='Tersimpan.';renderStats();
 }
 async function testKunci(){
   simpanSet();
   const out=$('sst');out.style.color='';out.textContent='Menguji naskah...';
   if(!LS.g('js_key','')){out.style.color='#be123c';out.textContent='Kunci API masih kosong.';return}
-  try{await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:'Balas satu kata: siap'}]}]});out.textContent='Naskah OK. Menguji suara...'}
+  try{await gemini(modelList('text'),{contents:[{parts:[{text:'Balas satu kata: siap'}]}]});out.textContent='Naskah OK (model: '+gemini.used+'). Menguji suara...'}
   catch(e){out.style.color='#be123c';out.textContent='Naskah GAGAL: '+e.message;return}
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await genAudio('Halo, ini tes suara.');out.style.color='#15803d';out.textContent='Naskah OK dan suara OK. Siap dipakai.'}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await genAudio('Halo, ini tes suara.');out.style.color='#15803d';out.textContent='Naskah OK dan suara OK (model suara: '+gemini.used+'). Siap dipakai.'}
   catch(e){out.style.color='#be123c';out.textContent='Naskah OK, tetapi suara GAGAL: '+e.message+' (video tetap bisa dibuat tanpa suara)'}
 }
 function loadSet(){
   $('sKey').value=LS.g('js_key','');$('sTarget').value=LS.g('js_target','12');$('sVoice').value=LS.g('js_voice','Kore');
-  $('sModel').value=LS.g('js_model','gemini-2.5-flash');$('sTts').value=LS.g('js_tts','gemini-2.5-flash-preview-tts');
+  $('sModel').value=LS.g('js_model2','');$('sTts').value=LS.g('js_tts2','');
 }
 const target=()=>Math.max(1,+LS.g('js_target','12')||12);
 function madeToday(){try{const m=JSON.parse(LS.g('js_made','{}'));return m.day===today()?m.n:0}catch(_){return 0}}
@@ -240,16 +240,31 @@ function renderStats(){
 }
 
 // ================= NASKAH (AI) =================
-async function gemini(model,body){
+const MODEL_TEXT=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash','gemini-3.8-flash'];
+const MODEL_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+function modelList(kind){
+  const pick=LS.g(kind==='tts'?'js_tts2':'js_model2','').trim();
+  const base=kind==='tts'?MODEL_TTS:MODEL_TEXT;
+  return pick?[pick,...base.filter(m=>m!==pick)]:base;
+}
+async function gemini(models,body){
   const key=LS.g('js_key','');
-  let r;
-  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
-  catch(e){throw new Error('Tidak bisa terhubung ke server Google ('+e.message+'). Cek internet HP.')}
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error('Gagal ('+r.status+'): '+m)}
-  return r.json();
+  const list=Array.isArray(models)?models:[models];
+  let lastMsg='';
+  for(const model of list){
+    let r;
+    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+    catch(e){throw new Error('Tidak bisa terhubung ke server Google ('+e.message+'). Cek internet HP.')}
+    if(r.ok){gemini.used=model;return r.json()}
+    let m='';try{m=(await r.json()).error.message}catch(_){}
+    lastMsg='Gagal ('+r.status+') pada model '+model+': '+m;
+    if(r.status===404)continue;
+    throw new Error(lastMsg);
+  }
+  throw new Error(lastMsg||'Tidak ada model yang tersedia.');
 }
 async function askScript(prompt){
-  const j=await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:8192}});
+  const j=await gemini(modelList('text'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:8192}});
   const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
   const o=JSON.parse(txt.replace(/```json|```/g,'').trim());
   return Array.isArray(o)?o[0]:o;
@@ -294,7 +309,7 @@ async function reviseScript(item){
 
 // ================= SUARA (AI) =================
 async function genAudio(text){
-  const j=await gemini(LS.g('js_tts','gemini-2.5-flash-preview-tts'),{
+  const j=await gemini(modelList('tts'),{
     contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
   });
