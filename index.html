@@ -1,3457 +1,459 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JOY VIDEO ENGINE — Automated Video Production Studio</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#16325b" />
-  <style>
-    :root {
-      --navy: #16325b;
-      --navy-dark: #0f2342;
-      --navy-soft: #eef3f9;
-      --orange: #e67e22;
-      --orange-hover: #cf6d17;
-      --orange-soft: #fff7ed;
-      --orange-border: #fed7aa;
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-soft: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #dce3ec;
-      --danger-bg: #fff1f2;
-      --danger-text: #be123c;
-      --danger-border: #fecdd3;
-      --radius: 14px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding: 14px;
-    }
-
-    .shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .topbar {
-      background: var(--navy);
-      color: #ffffff;
-      border-radius: var(--radius);
-      padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 4px 14px rgba(22, 50, 91, 0.14);
-    }
-
-    .brand-bar {
-      width: 34px;
-      height: 4px;
-      background: var(--orange);
-      margin-bottom: 6px;
-      border-radius: 2px;
-    }
-
-    .brand-title {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: #e2e8f0;
-      font-style: italic;
-      margin-top: 2px;
-    }
-
-    .status-row {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 5px;
-      font-size: 10px;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .pill {
-      background: var(--navy-dark);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      flex: 0 1 auto;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pill#autoOptBadge {
-      flex: 1 1 auto;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #64748b;
-      opacity: 0.35;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .pill.orange {
-      background: var(--orange-soft);
-      color: var(--orange);
-      border-color: var(--orange-border);
-    }
-
-    .live-dot.active {
-      background: #22c55e;
-      opacity: 1;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
-      animation: dotPulse 1.15s ease-in-out infinite;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% {
-        transform: scale(0.95);
-        opacity: 1;
-      }
-      50% {
-        transform: scale(1.28);
-        opacity: 0.45;
-      }
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--navy);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-delete {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .btn-delete-all {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 7px 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .nav-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--navy);
-      padding: 5px 7px;
-      border-radius: 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex: 1 1 0;
-      min-width: 0;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-tab.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-bottom: 3px solid var(--orange);
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 14px;
-      text-align: left;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .stat-card.active {
-      border-color: var(--navy);
-      box-shadow: inset 0 -3px 0 var(--orange);
-    }
-
-    .stat-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--orange);
-      letter-spacing: 0.04em;
-    }
-
-    .stat-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--navy);
-      margin: 2px 0;
-    }
-
-    .stat-meta {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px 16px;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .panel.active {
-      display: flex;
-    }
-
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .panel-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .panel-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 9px 38px 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      font-size: 13px;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--navy);
-    }
-
-    .clear-x {
-      position: absolute;
-      top: 50%;
-      right: 10px;
-      transform: translateY(-50%);
-      z-index: 5;
-      display: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--navy);
-      font-size: 15px;
-      line-height: 1;
-      cursor: pointer;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-    }
-
-    .clear-x.show {
-      display: inline-flex;
-    }
-
-    .public-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .pub-card {
-      background: var(--navy);
-      color: #ffffff;
-      border-radius: var(--radius);
-      padding: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.24);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 12px rgba(22, 50, 91, 0.12);
-    }
-
-    .pub-accent-bar {
-      width: 28px;
-      height: 3px;
-      background: var(--orange);
-      margin-bottom: 8px;
-      border-radius: 2px;
-    }
-
-    .pub-meta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #fdba74;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .pub-title {
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .pub-summary {
-      font-size: 12px;
-      color: #e2e8f0;
-      margin-bottom: 8px;
-    }
-
-    .pub-bullets {
-      list-style: none;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .pub-bullets li::before {
-      content: "• ";
-      color: var(--orange);
-      font-weight: 700;
-    }
-
-    .pub-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .pub-brand-tag {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--orange);
-    }
-
-    .pub-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .gumroad-btn {
-      background: var(--orange);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 8px;
-    }
-
-    .gumroad-btn:hover {
-      background: var(--orange-hover);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: #ffffff;
-      background: var(--navy);
-    }
-
-    .empty {
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      background: var(--surface);
-    }
-
-    .pin-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
-    }
-
-    .pin-modal-backdrop.open {
-      display: flex;
-    }
-
-    .pin-modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .pin-modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-
-    .pin-modal-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .pin-field {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      font-size: 13px;
-      color: var(--text);
-      background: var(--surface);
-    }
-
-    .pin-field:focus {
-      outline: none;
-      border-color: var(--navy);
-    }
-
-    .pin-error {
-      font-size: 12px;
-      color: var(--danger-text);
-      font-weight: 600;
-      min-height: 16px;
-    }
-
-    .pin-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    .asset-box {
-      background: var(--navy-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-    }
-
-    .asset-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .asset-key {
-      font-weight: 700;
-      color: var(--navy);
-      word-break: break-all;
-    }
-
-    .asset-val {
-      color: var(--muted);
-      font-family: monospace;
-      font-size: 11px;
-      word-break: break-all;
-      text-align: right;
-    }
-
-    .pin-divider {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .transfer-bar {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .transfer-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .transfer-bar > span:first-child {
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-weight: 600;
-      color: var(--navy);
-    }
-
-    .transfer-select {
-      padding: 5px 7px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--text);
-      min-width: 0;
-      flex: 1 1 auto;
-      max-width: 170px;
-    }
-
-    .transfer-bar .btn {
-      padding: 5px 8px;
-      font-size: 11px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-copy-data {
-      background: var(--navy-soft);
-      border-color: #bfd0e6;
-      color: var(--navy);
-    }
-
-    .btn-move-data {
-      background: var(--orange-soft);
-      border-color: var(--orange-border);
-      color: var(--orange);
-    }
-
-    .transfer-status {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-left: auto;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .app-gate-backdrop {
-      position: fixed;
-      inset: 0;
-      background: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 3000;
-    }
-
-    .app-gate-backdrop.unlocked {
-      display: none;
-    }
-
-    .app-gate-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .app-gate-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .app-gate-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .btn-orange {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #ffffff;
-    }
-
-    .btn-orange:hover {
-      background: var(--orange-hover);
-    }
-
-    .video-stage {
-      background: var(--navy-dark);
-      color: #ffffff;
-      border: 2px solid var(--orange);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
-    }
-
-    .video-stage.open {
-      display: flex;
-    }
-
-    .video-stage-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .video-stage-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .video-stage-media {
-      width: 100%;
-      max-height: 360px;
-      border-radius: 10px;
-      background: #000000;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOY Studio Otomatis</title>
+<style>
+:root{--navy:#16325b;--or:#e67e22;--bg:#f6f8fa;--bd:#dce3ec;--tx:#0f172a;--mu:#475569;--ok:#15803d;--bad:#be123c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);padding:12px;line-height:1.45}
+.w{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.top{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;border-bottom:4px solid var(--or)}
+.top h1{font-size:19px}.top p{font-size:12px;color:#cbd5e1;margin-top:2px}
+.c{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.c h2{font-size:15px;color:var(--navy)}
+label{font-size:12px;font-weight:700;color:var(--navy)}
+input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit}
+button{border:1px solid var(--bd);background:#fff;color:var(--navy);padding:9px 12px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
+button.p{background:var(--or);border-color:var(--or);color:#fff;font-size:15px;padding:12px}
+button.g{background:var(--ok);border-color:var(--ok);color:#fff}
+button.d{color:var(--bad);background:#fff1f2;border-color:#fecdd3}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ac{display:flex;flex-wrap:wrap;gap:6px}
+.st{font-size:12px;color:var(--mu)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 div{background:#eef3f9;border-radius:10px;padding:9px;text-align:center}
+.g3 b{display:block;font-size:16px;color:var(--navy)}.g3 span{font-size:11px;color:var(--mu)}
+.cv{width:150px;aspect-ratio:9/16;margin:0 auto;display:block;border-radius:12px;background:#0f1830}
+.bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--or)}
+.it{border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.it h3{font-size:14px;color:var(--navy)}
+.it video{width:100%;max-width:240px;aspect-ratio:9/16;background:#000;border-radius:10px;margin:0 auto;display:block}
+.bd{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:#fff7ed;color:#9a3412}
+.bd.ok{background:#dcfce7;color:#166534}.bd.rv{background:#e0e7ff;color:#3730a3}
+ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
+</style>
 </head>
 <body>
-  <div id="appEntryGate" class="app-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="appGateTitle">
-    <div class="app-gate-card">
-      <div>
-        <div class="brand-bar"></div>
-        <h1 id="appGateTitle" class="app-gate-title">JOY VIDEO ENGINE</h1>
-        <p class="app-gate-sub">Masukkan PIN untuk masuk ke studio video.</p>
-      </div>
-      <input
-        id="appEntryPinInput"
-        type="password"
-        inputmode="numeric"
-        maxlength="12"
-        class="pin-field"
-        placeholder="Masukkan PIN aplikasi..."
-        onkeydown="if(event.key==='Enter') verifyAppEntryPin();"
-      />
-      <div id="appEntryPinError" class="pin-error"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button type="button" class="btn" onclick="resetForgotPin('app')">Lupa PIN?</button>
-        <button type="button" class="btn btn-orange" onclick="verifyAppEntryPin()">Masuk</button>
-      </div>
-    </div>
+<div class="w">
+  <div class="top">
+    <h1>JOY Studio Otomatis</h1>
+    <p>Naskah, suara, gambar, dan video dibuat sendiri. Tugas Anda: tinjau, setujui atau revisi, lalu unduh.</p>
   </div>
 
-  <div class="shell">
-    <header class="topbar">
-      <div>
-        <div class="brand-bar"></div>
-        <div class="brand-title">JOY VIDEO ENGINE</div>
-        <div class="brand-sub">"Automated Video Script, Visual Scene &amp; Render Pipeline"</div>
-      </div>
-      <div class="status-row">
-        <button id="dbStatusBadge" type="button" class="pill" title="Owner PIN & Video Vault" onclick="openSupabasePinModal()">video vault</button>
-        <span id="autoOptBadge" class="pill orange">auto render 1h ready</span>
-        <span id="liveActivityDot" class="live-dot" title="Video render & notification indicator"></span>
-      </div>
-    </header>
-
-    <div id="joyVideoStage" class="video-stage" aria-live="polite">
-      <div class="video-stage-head">
-        <div>
-          <div style="font-size:10px; font-weight:800; color:#fdba74; text-transform:uppercase; letter-spacing:0.05em;">LIVE APP VIDEO PLAYER • VISUAL SCENE + AUTO VOICEOVER</div>
-          <div id="joyVideoStageTitle" class="video-stage-title">Memutar Video...</div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button id="btnToggleNarration" type="button" class="btn" onclick="toggleVideoNarration()">Suara: ON</button>
-          <button type="button" class="btn btn-orange" onclick="replayCurrentVideoPreview()">Putar Ulang</button>
-          <button type="button" class="btn btn-copy-data" onclick="recordAndDownloadCurrentVideo()">Rekam &amp; Unduh (.webm)</button>
-          <button type="button" class="btn" onclick="closeVideoPlayerStage()">Tutup Player</button>
-        </div>
-      </div>
-      <canvas id="joyRenderCanvas" width="1280" height="720" style="display:none;"></canvas>
-      <video id="joyVideoPlayer" class="video-stage-media" controls autoplay playsinline></video>
-      <div id="joyVideoStageStatus" style="font-size:11px; color:#e2e8f0;">Siap memutar video bergambar + narasi di dalam aplikasi.</div>
+  <div class="c">
+    <h2>Mesin Otomatis</h2>
+    <div class="g3">
+      <div><b id="stT">0/12</b><span>Dibuat hari ini</span></div>
+      <div><b id="stR">0</b><span>Perlu ditinjau</span></div>
+      <div><b id="stA">0</b><span>Disetujui</span></div>
     </div>
-
-    <nav class="nav-tabs" aria-label="Main navigation">
-      <button type="button" class="nav-tab active" data-tab="ops" onclick="switchTopTab('ops')">
-        Queue &amp; Ideas
-      </button>
-      <button type="button" class="nav-tab" data-tab="public" onclick="switchTopTab('public')">
-        Published Videos
-      </button>
-      <button type="button" class="nav-tab" data-tab="worklog" onclick="switchTopTab('worklog')">
-        Video Studio
-      </button>
-      <button type="button" class="nav-tab" data-tab="orders" onclick="switchTopTab('orders')">
-        Video Vault
-      </button>
-    </nav>
-
-    <section id="view-ops" style="display:flex; flex-direction:column; gap:12px;">
-      <div class="grid-4">
-        <button type="button" class="stat-card" data-stat-card="pending" onclick="openBoxPanel('pending')">
-          <div class="stat-label">Box 2</div>
-          <div class="stat-title">Video Ideas</div>
-          <div id="count-pending" class="stat-meta">0 ideas • Click to open</div>
-        </button>
-
-        <button type="button" class="stat-card active" data-stat-card="pipeline" onclick="openBoxPanel('pipeline')">
-          <div class="stat-label">Box 3</div>
-          <div class="stat-title">Render Queue</div>
-          <div id="count-pipeline" class="stat-meta">0 queued • Click to open</div>
-        </button>
-
-        <button type="button" class="stat-card" data-stat-card="worklog" onclick="switchTopTab('worklog')">
-          <div class="stat-label">Studio</div>
-          <div class="stat-title">Video Studio</div>
-          <div id="count-worklog" class="stat-meta">0 jobs • Click to open</div>
-        </button>
-
-        <button type="button" class="stat-card" data-stat-card="orders" onclick="switchTopTab('orders')">
-          <div class="stat-label">Vault</div>
-          <div class="stat-title">Video Vault</div>
-          <div id="count-orders" class="stat-meta">0 videos • Click to open</div>
-        </button>
-      </div>
-
-      <div id="panel-pending" class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Box 2 — Video Ideas &amp; Concepts</h2>
-          <div class="panel-actions">
-            <button type="button" class="btn btn-delete-all" data-delete-all="pending" onclick="deleteAllSectionItems('pending')">
-              Delete All
-            </button>
-            <button type="button" class="btn" onclick="closeBoxPanel('pending')">Close</button>
-          </div>
-        </div>
-        <div class="transfer-bar">
-          <span>Salin / Pindah:</span>
-          <select id="transferTarget-pending" class="transfer-select" aria-label="Target section for Video Ideas">
-            <option value="pipeline">Render Queue</option>
-            <option value="public">Published Videos</option>
-            <option value="worklog">Video Studio</option>
-            <option value="orders">Video Vault</option>
-          </select>
-          <button type="button" class="btn btn-copy-data" onclick="copySectionData('pending')">Salin Data</button>
-          <button type="button" class="btn btn-move-data" onclick="moveSectionData('pending')">Pindahkan Data</button>
-          <span id="transferStatus-pending" class="transfer-status"></span>
-        </div>
-        <div id="list-pending" class="table-wrap"></div>
-      </div>
-
-      <div id="panel-pipeline" class="panel active">
-        <div class="panel-head">
-          <h2 class="panel-title">Box 3 — Render Queue (Scenes, VO &amp; Visuals)</h2>
-          <div class="panel-actions">
-            <button type="button" class="btn btn-delete-all" data-delete-all="pipeline" onclick="deleteAllSectionItems('pipeline')">
-              Delete All
-            </button>
-            <button type="button" class="btn" onclick="closeBoxPanel('pipeline')">Close</button>
-          </div>
-        </div>
-        <div class="transfer-bar">
-          <span>Salin / Pindah:</span>
-          <select id="transferTarget-pipeline" class="transfer-select" aria-label="Target section for Render Queue">
-            <option value="pending">Video Ideas</option>
-            <option value="public">Published Videos</option>
-            <option value="worklog">Video Studio</option>
-            <option value="orders">Video Vault</option>
-          </select>
-          <button type="button" class="btn btn-copy-data" onclick="copySectionData('pipeline')">Salin Data</button>
-          <button type="button" class="btn btn-move-data" onclick="moveSectionData('pipeline')">Pindahkan Data</button>
-          <span id="transferStatus-pipeline" class="transfer-status"></span>
-        </div>
-        <div id="list-pipeline" class="table-wrap"></div>
-      </div>
-    </section>
-
-    <section id="view-public" class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Published Videos</h2>
-        <span id="count-public-inline" class="stat-meta">0 videos</span>
-      </div>
-      <div class="transfer-bar">
-        <span>Salin / Pindah:</span>
-        <select id="transferTarget-public" class="transfer-select" aria-label="Target section for Published Videos">
-          <option value="pending">Video Ideas</option>
-          <option value="pipeline">Render Queue</option>
-          <option value="worklog">Video Studio</option>
-          <option value="orders">Video Vault</option>
-        </select>
-        <button type="button" class="btn btn-copy-data" onclick="copySectionData('public')">Salin Data</button>
-        <button type="button" class="btn btn-move-data" onclick="moveSectionData('public')">Pindahkan Data</button>
-        <span id="transferStatus-public" class="transfer-status"></span>
-      </div>
-
-      <div class="search-box">
-        <input
-          id="publicSearchInput"
-          type="search"
-          class="search-input"
-          placeholder="Search published videos by title, format, hook, or scenes..."
-          oninput="onPublicSearchInput(this.value)"
-        />
-        <button
-          id="btnClearPublicSearch"
-          type="button"
-          class="clear-x"
-          title="Clear search"
-          aria-label="Clear search"
-          onclick="clearPublicSearch()"
-        >&times;</button>
-      </div>
-
-      <div id="list-public"></div>
-    </section>
-
-    <section id="view-worklog" class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Video Studio — Auto Render &amp; Video Request</h2>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-orange" onclick="addAutoWorkingItem()">+ Auto Video Job</button>
-          <button type="button" class="btn btn-delete-all" data-delete-all="worklog" onclick="deleteAllSectionItems('worklog')">
-            Delete All
-          </button>
-        </div>
-      </div>
-
-      <form onsubmit="addRequestWorkingItem(event)" style="display:flex; flex-wrap:wrap; gap:8px; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:9px;">
-        <input
-          id="workingRequestTitle"
-          type="text"
-          class="search-input"
-          style="flex:2 1 180px; padding:7px 10px; font-size:12px;"
-          placeholder="Judul / konsep video baru..."
-          required
-        />
-        <input
-          id="workingRequestQty"
-          type="number"
-          min="1"
-          max="999"
-          value="1"
-          class="search-input"
-          style="flex:0 1 85px; padding:7px 10px; font-size:12px;"
-          aria-label="Clip / Batch Qty"
-          placeholder="Clips"
-          required
-        />
-        <input
-          id="workingRequestProgress"
-          type="text"
-          class="search-input"
-          style="flex:1 1 130px; padding:7px 10px; font-size:12px;"
-          value="25%"
-          aria-label="Render Progress"
-          placeholder="Progress (mis. 25%)"
-        />
-        <button type="submit" class="btn btn-orange" style="padding:7px 12px;">+ Request Video</button>
-      </form>
-
-      <div class="transfer-bar">
-        <span>Salin / Pindah:</span>
-        <select id="transferTarget-worklog" class="transfer-select" aria-label="Target section for Video Studio">
-          <option value="pending">Video Ideas</option>
-          <option value="pipeline">Render Queue</option>
-          <option value="public">Published Videos</option>
-          <option value="orders">Video Vault</option>
-        </select>
-        <button type="button" class="btn btn-copy-data" onclick="copySectionData('worklog')">Salin Data</button>
-        <button type="button" class="btn btn-move-data" onclick="moveSectionData('worklog')">Pindahkan Data</button>
-        <span id="transferStatus-worklog" class="transfer-status"></span>
-      </div>
-      <div id="list-worklog" class="table-wrap"></div>
-    </section>
-
-    <section id="view-orders" class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Video Vault — Master Video Packages</h2>
-        <div class="panel-actions" id="assetTabOwnerActions" style="display:none;">
-          <button type="button" class="btn btn-copy-data" onclick="downloadAllOwnerAssets()">Unduh Semua (.json)</button>
-          <button type="button" class="btn" onclick="lockAssetTab()">Kunci PIN</button>
-        </div>
-      </div>
-
-      <div id="assetTabPinGate" style="display:flex; flex-direction:column; gap:10px; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:14px;">
-        <div style="font-size:13px; font-weight:800; color:var(--navy);">Akses Video Vault Terkunci PIN</div>
-        <p style="font-size:12px; color:var(--muted);">
-          Masukkan PIN owner untuk membuka daftar paket video (putar video bergambar + narasi suara, storyboard/thumbnail, skrip PDF, Video Prompt Sakti, &amp; publikasi).
-        </p>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <input
-            id="assetTabPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="12"
-            class="pin-field"
-            style="flex:1 1 180px;"
-            placeholder="Masukkan PIN owner..."
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyAssetTabPin(); }"
-          />
-          <button type="button" class="btn btn-orange" onclick="verifyAssetTabPin()">Buka Vault</button>
-          <button type="button" class="btn" onclick="resetForgotPin('asset')">Lupa PIN?</button>
-        </div>
-        <div id="assetTabPinError" class="pin-error"></div>
-      </div>
-
-      <div id="assetTabUnlockedContent" style="display:none; flex-direction:column; gap:12px;">
-        <div class="transfer-bar">
-          <span>Salin / Pindah:</span>
-          <select id="transferTarget-orders" class="transfer-select" aria-label="Target section for Video Vault">
-            <option value="pending">Video Ideas</option>
-            <option value="pipeline">Render Queue</option>
-            <option value="public">Published Videos</option>
-            <option value="worklog">Video Studio</option>
-          </select>
-          <button type="button" class="btn btn-copy-data" onclick="copySectionData('orders')">Salin Data</button>
-          <button type="button" class="btn btn-move-data" onclick="moveSectionData('orders')">Pindahkan Data</button>
-          <span id="transferStatus-orders" class="transfer-status"></span>
-        </div>
-
-        <div id="assetTabDetailPreview" style="display:none; background:var(--navy-soft); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:12px;"></div>
-        <div id="list-orders" class="table-wrap"></div>
-      </div>
-    </section>
+    <canvas id="cv" class="cv" width="720" height="1280"></canvas>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
+    <button id="btnAuto" class="p" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
+    <div class="st">Biarkan aplikasi terbuka dan layar menyala selama mesin bekerja. Satu video butuh sekitar 1 sampai 2 menit.</div>
   </div>
 
-  <script>
-    const ONE_HOUR_MS = 60 * 60 * 1000;
-    const MAX_WORKLOG_ITEMS = 200;
-
-    const STORAGE_KEYS = {
-      pending: "joy_video_ideas_v1",
-      pipeline: "joy_video_queue_v1",
-      worklog: "joy_video_studio_v1",
-      public: "joy_video_published_v1",
-      assets: "joy_video_vault_v1",
-      pin: "joy_supabase_pin_v1",
-      session: "joy_app_session_unlocked_v1"
-    };
-
-    const DEFAULT_SUPABASE_PIN = "444033";
-
-    let isDeletingBusy = false;
-    let isOptimizingBusy = false;
-    let publicSearchQuery = "";
-    let publicSearchTimer = null;
-    let isAssetTabUnlocked = false;
-    let autoWorkCursor = 0;
-
-    // ==================== VISUAL SCENE ILLUSTRATION GENERATOR ====================
-    function buildSceneIllustrationDataUri(sceneTitle, sceneCaption, sceneIndex, accentHex = "#e67e22") {
-      const safeTitle = String(sceneTitle || "SCENE VISUAL").slice(0, 34).replace(/[<>&"]/g, "");
-      const safeCap = String(sceneCaption || "Visual shot & framing").slice(0, 48).replace(/[<>&"]/g, "");
-      const palette = [
-        { bg1: "#0f2342", bg2: "#1e3a5f", shape: "#e67e22" },
-        { bg1: "#162447", bg2: "#1f4068", shape: "#f59e0b" },
-        { bg1: "#0b1d3a", bg2: "#224870", shape: "#38bdf8" },
-        { bg1: "#1b263b", bg2: "#415a77", shape: "#fb923c" },
-        { bg1: "#102a43", bg2: "#243b53", shape: "#34d399" }
-      ];
-      const pal = palette[sceneIndex % palette.length];
-      const cx = 640 + ((sceneIndex % 3) - 1) * 140;
-      const cy = 330 + ((sceneIndex % 2) === 0 ? -25 : 25);
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-        <defs>
-          <linearGradient id="scBg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${pal.bg1}"/>
-            <stop offset="100%" stop-color="${pal.bg2}"/>
-          </linearGradient>
-        </defs>
-        <rect width="1280" height="720" fill="url(#scBg)"/>
-        <circle cx="${cx}" cy="${cy}" r="190" fill="${pal.shape}" fill-opacity="0.16"/>
-        <circle cx="${cx + 120}" cy="${cy - 60}" r="110" fill="#ffffff" fill-opacity="0.08"/>
-        <rect x="80" y="90" width="520" height="340" rx="22" fill="rgba(255,255,255,0.07)" stroke="${pal.shape}" stroke-width="3"/>
-        <polygon points="315,215 315,305 390,260" fill="${pal.shape}"/>
-        <rect x="112" y="345" width="456" height="12" rx="6" fill="rgba(255,255,255,0.22)"/>
-        <rect x="112" y="345" width="${140 + (sceneIndex * 65) % 300}" height="12" rx="6" fill="${pal.shape}"/>
-        <rect x="650" y="120" width="550" height="280" rx="22" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-        <text x="684" y="176" fill="#fdba74" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2">SCENE ${sceneIndex + 1} ILLUSTRATION</text>
-        <text x="684" y="236" fill="#ffffff" font-family="Arial,sans-serif" font-size="34" font-weight="800">${safeTitle}</text>
-        <text x="684" y="294" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="22">${safeCap}</text>
-        <text x="684" y="362" fill="${accentHex}" font-family="Arial,sans-serif" font-size="18" font-weight="700">JOY VIDEO ENGINE • VISUAL FRAME</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function loadImageFromUri(uri) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = uri;
-      });
-    }
-
-    // ==================== IN-APP VIDEO PLAYER, VISUAL SCENES & AUTO VOICEOVER ====================
-    let activeVideoAnimId = null;
-    let activeVideoRecorder = null;
-    let activeVideoChunks = [];
-    let currentPlayingItem = null;
-    let narrationEnabled = true;
-    let lastSpokenSceneIndex = -1;
-    let loadedSceneImages = [];
-
-    function stopSpeechNarration() {
-      lastSpokenSceneIndex = -1;
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-      } catch (_) {}
-    }
-
-    function speakSceneNarration(sceneText) {
-      if (!narrationEnabled || !("speechSynthesis" in window)) return;
-      const cleanText = String(sceneText || "").trim();
-      if (!cleanText) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(cleanText);
-        utter.lang = /[a-zA-Z]{4,}/.test(cleanText) && !/\b(dan|yang|untuk|dengan|pada|ke|dari|suara|video)\b/i.test(cleanText)
-          ? "en-US"
-          : "id-ID";
-        utter.rate = 1.03;
-        utter.pitch = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    window.toggleVideoNarration = function toggleVideoNarration() {
-      narrationEnabled = !narrationEnabled;
-      const btn = document.getElementById("btnToggleNarration");
-      if (btn) btn.textContent = narrationEnabled ? "Suara: ON" : "Suara: OFF";
-      if (!narrationEnabled) {
-        stopSpeechNarration();
-      } else {
-        lastSpokenSceneIndex = -1;
-      }
-    };
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text || "").split(/\s+/);
-      const lines = [];
-      let line = "";
-      for (const w of words) {
-        if (!w) continue;
-        const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width <= maxWidth) {
-          line = test;
-        } else {
-          if (line) lines.push(line);
-          line = w;
-        }
-      }
-      if (line) lines.push(line);
-      return lines;
-    }
-
-    function stopSceneStream() {
-      stopSpeechNarration();
-      if (activeVideoAnimId) {
-        cancelAnimationFrame(activeVideoAnimId);
-        activeVideoAnimId = null;
-      }
-      if (activeVideoRecorder && activeVideoRecorder.state !== "inactive") {
-        try { activeVideoRecorder.stop(); } catch (_) {}
-      }
-      activeVideoRecorder = null;
-      const videoEl = document.getElementById("joyVideoPlayer");
-      if (videoEl && videoEl.srcObject) {
-        const tracks = videoEl.srcObject.getTracks?.() || [];
-        tracks.forEach((t) => t.stop());
-        videoEl.srcObject = null;
-      }
-    }
-
-    async function startCanvasSceneStream(item, recordWebm = false) {
-      stopSceneStream();
-
-      const stageEl = document.getElementById("joyVideoStage");
-      const titleEl = document.getElementById("joyVideoStageTitle");
-      const statusEl = document.getElementById("joyVideoStageStatus");
-      const canvas = document.getElementById("joyRenderCanvas");
-      const videoEl = document.getElementById("joyVideoPlayer");
-
-      if (!stageEl || !canvas || !videoEl) return;
-
-      stageEl.classList.add("open");
-      if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
-      if (statusEl) statusEl.textContent = "Memuat gambar ilustrasi tiap scene...";
-
-      const ctx = canvas.getContext("2d");
-      const scenes = [
-        `HOOK (0-3s): ${item.title || "JOY VIDEO ENGINE"}`,
-        ...(Array.isArray(item.highlights) && item.highlights.length
-          ? item.highlights.map((h, i) => `SCENE ${i + 1}: ${h}`)
-          : ["SCENE 1: Visual setup & main point", "SCENE 2: Actionable steps & pacing", "SCENE 3: Summary & call to action"]),
-        `OUTRO: ${item.summary || "Produced with JOY VIDEO ENGINE"}`
-      ];
-
-      const customVisuals = Array.isArray(item.scene_images) ? item.scene_images : [];
-      const sceneImgs = await Promise.all(
-        scenes.map((sc, idx) => {
-          const uri = customVisuals[idx] || buildSceneIllustrationDataUri(
-            item.title || "JOY VIDEO",
-            sc,
-            idx
-          );
-          return loadImageFromUri(uri);
-        })
-      );
-      loadedSceneImages = sceneImgs;
-
-      const sceneDurationMs = 3000;
-      const totalDurationMs = scenes.length * sceneDurationMs;
-      const startTime = performance.now();
-
-      const stream = canvas.captureStream(24);
-      videoEl.muted = true;
-      videoEl.src = "";
-      videoEl.srcObject = stream;
-      videoEl.play().catch(() => {});
-
-      if (recordWebm && typeof MediaRecorder !== "undefined") {
-        activeVideoChunks = [];
-        const mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-        const chosenMime = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-        try {
-          activeVideoRecorder = chosenMime
-            ? new MediaRecorder(stream, { mimeType: chosenMime })
-            : new MediaRecorder(stream);
-          activeVideoRecorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) activeVideoChunks.push(ev.data);
-          };
-          activeVideoRecorder.onstop = () => {
-            if (!activeVideoChunks.length) return;
-            const blob = new Blob(activeVideoChunks, { type: "video/webm" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `${slugifyFilename(item.title)}-visual.webm`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            if (statusEl) statusEl.textContent = `Selesai merekam & mengunduh ${slugifyFilename(item.title)}-visual.webm`;
-          };
-          activeVideoRecorder.start();
-        } catch (err) {
-          console.warn("[Recorder] Fallback to preview only:", err);
-        }
-      }
-
-      function renderFrame(now) {
-        const elapsed = now - startTime;
-        const clampedElapsed = Math.min(elapsed, totalDurationMs);
-        const sceneIdx = Math.min(scenes.length - 1, Math.floor(clampedElapsed / sceneDurationMs));
-        const sceneProgress = ((clampedElapsed % sceneDurationMs) / sceneDurationMs);
-
-        if (sceneIdx !== lastSpokenSceneIndex) {
-          lastSpokenSceneIndex = sceneIdx;
-          speakSceneNarration(scenes[sceneIdx]);
-        }
-
-        const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-        grad.addColorStop(0, "#0f2342");
-        grad.addColorStop(1, "#16325b");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1280, 720);
-
-        // Gambar ilustrasi scene dengan zoom/pan lembut (Ken Burns effect)
-        const img = loadedSceneImages[sceneIdx];
-        if (img) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(64, 130, 1152, 340, 18);
-          ctx.clip();
-          const scale = 1.0 + sceneProgress * 0.06;
-          const panX = (sceneIdx % 2 === 0 ? -1 : 1) * sceneProgress * 22;
-          const drawW = 1152 * scale;
-          const drawH = 340 * scale;
-          const drawX = 64 + (1152 - drawW) / 2 + panX;
-          const drawY = 130 + (340 - drawH) / 2;
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-          ctx.restore();
-
-          ctx.strokeStyle = "#e67e22";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(64, 130, 1152, 340);
-        }
-
-        // Top accent bar & progress bar
-        ctx.fillStyle = "#e67e22";
-        ctx.fillRect(64, 42, 96, 8);
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.fillRect(64, 668, 1152, 10);
-        ctx.fillStyle = "#e67e22";
-        ctx.fillRect(64, 668, 1152 * (clampedElapsed / totalDurationMs), 10);
-
-        // Header badge & title
-        ctx.fillStyle = "#fdba74";
-        ctx.font = "bold 18px Arial, sans-serif";
-        ctx.fillText(`JOY VIDEO ENGINE • ${String(item.type || "VIDEO").toUpperCase()} • ${item.price || "45s • 9:16"}`, 176, 54);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 30px Arial, sans-serif";
-        const titleLines = wrapCanvasText(ctx, item.title || "Untitled Video", 1040);
-        ctx.fillText(titleLines[0] || "", 176, 94);
-
-        // Subtitle / caption box di bawah gambar
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-        ctx.fillRect(64, 492, 1152, 156);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(64, 492, 1152, 156);
-
-        ctx.fillStyle = "#e67e22";
-        ctx.font = "bold 18px Arial, sans-serif";
-        ctx.fillText(`SCENE ${sceneIdx + 1} / ${scenes.length} • ${narrationEnabled ? "VO ON" : "VO OFF"}`, 92, 526);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 28px Arial, sans-serif";
-        const sceneLines = wrapCanvasText(ctx, scenes[sceneIdx], 1096);
-        sceneLines.slice(0, 2).forEach((ln, i) => {
-          ctx.fillText(ln, 92, 566 + i * 36);
-        });
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "18px Arial, sans-serif";
-        const subLines = wrapCanvasText(ctx, item.summary || "", 1096);
-        if (subLines[0]) ctx.fillText(subLines[0], 92, 634);
-
-        if (statusEl) {
-          const voTag = narrationEnabled ? "Narasi aktif" : "Narasi nonaktif";
-          statusEl.textContent = recordWebm
-            ? `Merekam video bergambar (${sceneIdx + 1}/${scenes.length}) • ${voTag}...`
-            : `Memutar gambar & scene ${sceneIdx + 1}/${scenes.length} • ${voTag}`;
-        }
-
-        if (elapsed < totalDurationMs) {
-          activeVideoAnimId = requestAnimationFrame(renderFrame);
-        } else {
-          stopSpeechNarration();
-          if (activeVideoRecorder && activeVideoRecorder.state !== "inactive") {
-            try { activeVideoRecorder.stop(); } catch (_) {}
-          }
-          if (statusEl && !recordWebm) {
-            statusEl.textContent = "Video bergambar & narasi selesai. Klik 'Putar Ulang' atau 'Rekam & Unduh (.webm)'.";
-          }
-        }
-      }
-
-      activeVideoAnimId = requestAnimationFrame(renderFrame);
-    }
-
-    function extractYouTubeId(urlStr) {
-      const s = String(urlStr || "").trim();
-      const m1 = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
-      return m1 ? m1[1] : "";
-    }
-
-    window.playVideoInApp = function playVideoInApp(sourceType, itemId, recordWebm = false) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      currentPlayingItem = item;
-      const stageEl = document.getElementById("joyVideoStage");
-      const titleEl = document.getElementById("joyVideoStageTitle");
-      const statusEl = document.getElementById("joyVideoStageStatus");
-      const videoEl = document.getElementById("joyVideoPlayer");
-
-      if (!stageEl || !videoEl) return;
-      stageEl.classList.add("open");
-      stageEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      if (titleEl) titleEl.textContent = `${item.title || "JOY Video"} (${item.price || "45s • 9:16"})`;
-
-      const directUrl = String(item.video_url || "").trim();
-      const isDirectVideoFile = /\.(mp4|webm|ogg)(\?.*)?$/i.test(directUrl);
-      const ytId = extractYouTubeId(directUrl);
-
-      if (isDirectVideoFile && !recordWebm) {
-        stopSceneStream();
-        videoEl.muted = false;
-        videoEl.srcObject = null;
-        videoEl.src = directUrl;
-        videoEl.play().catch(() => {
-          startCanvasSceneStream(item, false);
-        });
-        speakSceneNarration(`${item.title || "JOY Video"}. ${item.summary || ""}`);
-        if (statusEl) statusEl.textContent = `Memutar video langsung: ${directUrl}`;
-        return;
-      }
-
-      if (ytId && !recordWebm) {
-        stopSceneStream();
-        videoEl.muted = false;
-        videoEl.srcObject = null;
-        videoEl.src = "";
-        startCanvasSceneStream(item, false);
-        if (statusEl) {
-          statusEl.innerHTML = `Memutar video bergambar + narasi di aplikasi • <a href="https://www.youtube.com/embed/${esc(ytId)}" target="_blank" rel="noopener noreferrer" style="color:#fdba74; text-decoration:underline;">Buka Embed YouTube (${esc(ytId)})</a>`;
-        }
-        return;
-      }
-
-      startCanvasSceneStream(item, recordWebm);
-    };
-
-    window.replayCurrentVideoPreview = function replayCurrentVideoPreview() {
-      if (!currentPlayingItem) return;
-      startCanvasSceneStream(currentPlayingItem, false);
-    };
-
-    window.recordAndDownloadCurrentVideo = function recordAndDownloadCurrentVideo() {
-      if (!currentPlayingItem) return;
-      startCanvasSceneStream(currentPlayingItem, true);
-    };
-
-    window.closeVideoPlayerStage = function closeVideoPlayerStage() {
-      stopSceneStream();
-      const stageEl = document.getElementById("joyVideoStage");
-      if (stageEl) stageEl.classList.remove("open");
-    };
-
-    function buildVideoCardPreviewDataUri(title, badgeText) {
-      const safeTitle = String(title || "JOY VIDEO").slice(0, 28).replace(/[<>&"]/g, "");
-      const safeBadge = String(badgeText || "SHORT").slice(0, 12).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140"><rect width="320" height="140" rx="12" fill="#16325b"/><rect x="16" y="16" width="36" height="4" rx="2" fill="#e67e22"/><polygon points="274,24 294,35 274,46" fill="#e67e22"/><text x="16" y="42" fill="#fdba74" font-family="Arial,sans-serif" font-size="11" font-weight="700">${safeBadge} • VIDEO ENGINE</text><text x="16" y="72" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="800">${safeTitle}</text><text x="16" y="114" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="11">JOY VIDEO ENGINE • STORYBOARD</text></svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function buildVideoCoverDataUri(title, subtitle, formatType, durationStr) {
-      const safeTitle = String(title || "JOY VIDEO EPISODE").slice(0, 34).replace(/[<>&"]/g, "");
-      const safeSub = String(subtitle || "Automated Script, Scene Prompts & Voiceover Pack").slice(0, 56).replace(/[<>&"]/g, "");
-      const safeFmt = String(formatType || "SHORTS / REELS").toUpperCase().slice(0, 18).replace(/[<>&"]/g, "");
-      const safeDur = String(durationStr || "45s • 9:16").replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1060" viewBox="0 0 800 1060">
-        <defs>
-          <linearGradient id="vidGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f2342"/>
-            <stop offset="100%" stop-color="#16325b"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="1060" fill="url(#vidGrad)"/>
-        <rect x="44" y="44" width="712" height="972" rx="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-        <rect x="76" y="86" width="84" height="8" rx="4" fill="#e67e22"/>
-        <text x="76" y="132" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" letter-spacing="3">${safeFmt} • ${safeDur}</text>
-        <text x="76" y="230" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="800">${safeTitle}</text>
-        <text x="76" y="285" fill="#e2e8f0" font-family="Arial,Helvetica,sans-serif" font-size="20" font-style="italic">${safeSub}</text>
-        <rect x="76" y="340" width="648" height="340" rx="18" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-        <text x="108" y="395" fill="#e67e22" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="800" letter-spacing="2">VIDEO PRODUCTION PACKAGE:</text>
-        <text x="108" y="445" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• 3-Second Hook &amp; Full Voiceover Script</text>
-        <text x="108" y="492" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Scene-by-Scene Visual &amp; B-Roll Prompts</text>
-        <text x="108" y="539" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Pacing, Caption &amp; Transition Cues</text>
-        <text x="108" y="586" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="20">• Title, Description &amp; Publish Checklist</text>
-        <text x="108" y="633" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">Spec: ${safeDur} • Ready for Video AI / Editor</text>
-        <rect x="76" y="880" width="648" height="86" rx="14" fill="#e67e22"/>
-        <text x="108" y="932" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="800" letter-spacing="2">JOY VIDEO ENGINE</text>
-        <text x="515" y="932" fill="#fff7ed" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700">MASTER CUT</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function buildVideoThumbDataUri(title, subtitle, formatType) {
-      const safeTitle = String(title || "JOY VIDEO").slice(0, 34).replace(/[<>&"]/g, "");
-      const safeSub = String(subtitle || "Hook • Scene Prompts • Voiceover Rundown").slice(0, 54).replace(/[<>&"]/g, "");
-      const safeFmt = String(formatType || "VIDEO").toUpperCase().slice(0, 16).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-        <rect width="1280" height="720" fill="#16325b"/>
-        <rect x="36" y="36" width="1208" height="648" rx="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
-        <rect x="76" y="84" width="76" height="8" rx="4" fill="#e67e22"/>
-        <polygon points="1135,78 1185,108 1135,138" fill="#e67e22"/>
-        <text x="76" y="132" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" letter-spacing="3">${safeFmt} • VIDEO THUMBNAIL</text>
-        <text x="76" y="232" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="800">${safeTitle}</text>
-        <text x="76" y="294" fill="#e2e8f0" font-family="Arial,Helvetica,sans-serif" font-size="25" font-style="italic">${safeSub}</text>
-        <rect x="76" y="352" width="1128" height="190" rx="16" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
-        <text x="110" y="412" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24">✓ Full Video Script, Voiceover &amp; Scene Breakdown</text>
-        <text x="110" y="458" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="24">✓ Cover &amp; 1280x720 Thumbnail Included</text>
-        <text x="110" y="504" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700">✓ Video Prompt Sakti for AI Video &amp; Captioning</text>
-        <text x="76" y="626" fill="#e67e22" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="800" letter-spacing="3">JOY VIDEO ENGINE</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    function buildPublishUrl(slugPart) {
-      const clean = String(slugPart || "video")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "vid001";
-      return `https://youtube.com/results?search_query=${encodeURIComponent(clean)}`;
-    }
-
-    const DEFAULTS = {
-      pending: [
-        {
-          id: "pnd-1",
-          title: "3-Shot Faceless B-Roll Formula (Under 30s)",
-          type: "shorts",
-          status: "IDEA READY"
-        },
-        {
-          id: "pnd-2",
-          title: "AI 3D Room Makeover Before & After Breakdown",
-          type: "reels",
-          status: "SCRIPTING"
-        }
-      ],
-      pipeline: [
-        {
-          id: "pip-1",
-          title: "How to Batch 7 Faceless Videos in 60 Minutes",
-          type: "shorts",
-          target: "45s • 9:16 • VO + B-Roll",
-          status: "RENDERING"
-        },
-        {
-          id: "pip-2",
-          title: "AI Interior 3D Lighting & Camera Motion Guide",
-          type: "youtube",
-          target: "90s • 16:9 • Scenes 1-6",
-          status: "RENDERING"
-        },
-        {
-          id: "pip-3",
-          title: "Stop Sounding Robotic in Cold Outreach Videos",
-          type: "tiktok",
-          target: "35s • 9:16 • Hook + CTA",
-          status: "PUBLISHED"
-        }
-      ],
-      worklog: [
-        {
-          id: "wrk-1",
-          mode: "Auto Video Job",
-          product_name: "How to Batch 7 Faceless Videos in 60 Minutes",
-          qty: 6,
-          progress: "85%"
-        },
-        {
-          id: "wrk-2",
-          mode: "Auto Video Job",
-          product_name: "AI Interior 3D Lighting & Camera Motion Guide",
-          qty: 5,
-          progress: "65%"
-        },
-        {
-          id: "wrk-3",
-          mode: "Request Video",
-          product_name: "Stop Sounding Robotic in Cold Outreach Videos",
-          qty: 4,
-          progress: "100%"
-        }
-      ],
-      public: [
-        {
-          id: "pub-1",
-          title: "How to Batch 7 Faceless Videos in 60 Minutes",
-          type: "shorts",
-          summary: "45-second faceless video workflow showing wide, detail, and motion B-roll batching with voiceover & caption cues.",
-          highlights: [
-            "0-3s hook: why batching beats daily filming",
-            "Scenes 1-5: camera angles, movement & lighting notes",
-            "Voiceover script + on-screen caption timing"
-          ],
-          gumroad_url: "https://youtube.com/results?search_query=batch+faceless+videos+60+minutes"
-        },
-        {
-          id: "pub-2",
-          title: "AI Interior 3D Lighting & Camera Motion Guide",
-          type: "youtube",
-          summary: "Structured video breakdown on turning 3D room concepts into smooth camera pans, warm lighting, and clean visual pacing.",
-          highlights: [
-            "Hook + problem setup in first 8 seconds",
-            "Scene prompts for architectural walkthrough & close-ups",
-            "Pacing, sound design & end-screen CTA"
-          ],
-          gumroad_url: "https://youtube.com/results?search_query=ai+interior+3d+lighting+camera+motion"
-        }
-      ],
-      assets: [
-        {
-          id: "ast-1",
-          title: "How to Batch 7 Faceless Videos in 60 Minutes",
-          type: "shorts",
-          format: "Script + Scene Prompts + Thumb",
-          created_date: "08/12/2026",
-          qa_score: "9.5/10",
-          price: "45s • 9:16",
-          approved: true,
-          published_gumroad: true,
-          gumroad_url: "https://youtube.com/results?search_query=batch+faceless+videos+60+minutes",
-          image: buildVideoCardPreviewDataUri("Batch 7 Faceless Videos", "SHORTS"),
-          summary: "45-second faceless video workflow showing wide, detail, and motion B-roll batching with voiceover & caption cues.",
-          highlights: [
-            "0-3s hook: why batching beats daily filming",
-            "Scenes 1-5: camera angles, movement & lighting notes",
-            "Voiceover script + on-screen caption timing"
-          ]
-        },
-        {
-          id: "ast-2",
-          title: "AI Interior 3D Lighting & Camera Motion Guide",
-          type: "youtube",
-          format: "Script + Scene Prompts + Thumb",
-          created_date: "08/12/2026",
-          qa_score: "9.5/10",
-          price: "90s • 16:9",
-          approved: true,
-          published_gumroad: true,
-          gumroad_url: "https://youtube.com/results?search_query=ai+interior+3d+lighting+camera+motion",
-          image: buildVideoCardPreviewDataUri("AI Interior 3D Video", "YOUTUBE"),
-          summary: "Structured video breakdown on turning 3D room concepts into smooth camera pans, warm lighting, and clean visual pacing.",
-          highlights: [
-            "Hook + problem setup in first 8 seconds",
-            "Scene prompts for architectural walkthrough & close-ups",
-            "Pacing, sound design & end-screen CTA"
-          ]
-        },
-        {
-          id: "ast-3",
-          title: "Stop Sounding Robotic in Cold Outreach Videos",
-          type: "tiktok",
-          format: "Script + Scene Prompts + Thumb",
-          created_date: "08/12/2026",
-          qa_score: "9/10",
-          price: "35s • 9:16",
-          approved: false,
-          published_gumroad: false,
-          gumroad_url: "https://youtube.com/results?search_query=cold+outreach+video+script",
-          image: buildVideoCardPreviewDataUri("Cold Outreach Video", "TIKTOK"),
-          summary: "35-second conversational video script & shot plan for natural, human-sounding client outreach and hooks.",
-          highlights: [
-            "Natural spoken hook without sales clichés",
-            "3 quick visual beats & emphasis words",
-            "Clear soft CTA for comments or profile link"
-          ]
-        }
-      ]
-    };
-
-    function loadArrayFromStorage(storageKey, fallbackList) {
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-      return JSON.parse(JSON.stringify(fallbackList));
-    }
-
-    function saveArrayToStorage(storageKey, list) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(Array.isArray(list) ? list : []));
-      } catch (_) {}
-    }
-
-    window.pendingProducts = loadArrayFromStorage(STORAGE_KEYS.pending, DEFAULTS.pending);
-    window.pipelineQueue = loadArrayFromStorage(STORAGE_KEYS.pipeline, DEFAULTS.pipeline);
-    window.workLogs = loadArrayFromStorage(STORAGE_KEYS.worklog, DEFAULTS.worklog);
-    window.publicProducts = loadArrayFromStorage(STORAGE_KEYS.public, DEFAULTS.public);
-    window.ownerProductAssets = loadArrayFromStorage(STORAGE_KEYS.assets, DEFAULTS.assets);
-
-    function savePending(list) {
-      window.pendingProducts = Array.isArray(list) ? list : [];
-      saveArrayToStorage(STORAGE_KEYS.pending, window.pendingProducts);
-    }
-
-    function savePipeline(list) {
-      window.pipelineQueue = Array.isArray(list) ? list : [];
-      saveArrayToStorage(STORAGE_KEYS.pipeline, window.pipelineQueue);
-    }
-
-    function saveWorkLogs(list) {
-      window.workLogs = Array.isArray(list) ? list : [];
-      saveArrayToStorage(STORAGE_KEYS.worklog, window.workLogs);
-    }
-
-    function savePublicProducts(list) {
-      window.publicProducts = Array.isArray(list) ? list : [];
-      saveArrayToStorage(STORAGE_KEYS.public, window.publicProducts);
-    }
-
-    function saveOwnerAssets(list) {
-      window.ownerProductAssets = Array.isArray(list) ? list : [];
-      saveArrayToStorage(STORAGE_KEYS.assets, window.ownerProductAssets);
-    }
-
-    const AUTO_WORK_PRODUCTS = [
-      { title: "How to Batch 7 Faceless Videos in 60 Minutes", type: "shorts", qty: 6, progress: "85%" },
-      { title: "AI Interior 3D Lighting & Camera Motion Guide", type: "youtube", qty: 5, progress: "65%" },
-      { title: "Stop Sounding Robotic in Cold Outreach Videos", type: "tiktok", qty: 4, progress: "50%" },
-      { title: "3-Shot Faceless B-Roll Formula (Under 30s)", type: "reels", qty: 3, progress: "30%" }
-    ];
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function slugifyFilename(title) {
-      return String(title || "joy-video")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "joy-video";
-    }
-
-    // ==================== VIDEO PROMPT SAKTI ====================
-    function buildPromptSaktiPack(item) {
-      const title = item.title || "JOY VIDEO ENGINE Episode";
-      const formatType = String(item.type || "shorts").toLowerCase();
-      const spec = item.price || "45s • 9:16";
-      const channelUrl = item.gumroad_url || buildPublishUrl(title);
-      const highlights = Array.isArray(item.highlights) && item.highlights.length
-        ? item.highlights
-        : [
-            "0-3s attention hook & clear visual setup",
-            "Scene-by-scene AI video / B-roll prompts",
-            "Voiceover narration, captioning & CTA"
-          ];
-
-      const slugWords = title
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]+/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-
-      const primaryKw = slugWords.slice(0, 4).join(" ") || "video production guide";
-      const searchTags = [
-        primaryKw,
-        `${formatType} video`,
-        "ai video prompt",
-        "video script",
-        "faceless video",
-        "b-roll shots",
-        "voiceover narration",
-        "short form content",
-        "joy video engine",
-        "viral hook"
-      ];
-
-      const seoTitle = `${title} — ${formatType.toUpperCase()} Script, Scene Prompts & Voiceover (${spec})`;
-      const seoMetaDesc = `Video production pack for ${title} (${spec}) by JOY VIDEO ENGINE. Includes ${highlights.join(", ")}.`;
-
-      const hooks = [
-        `[0-3s Hook] Stop guessing what to film for ${primaryKw} (${spec}) — follow this exact 3-beat visual flow: ${highlights[0]}`,
-        `[0-3s Hook] Turn "${primaryKw}" into a clean ${formatType} video with structured scenes & voiceover: ${highlights[1]}`,
-        `[0-3s Hook] Want faster video output without losing quality? Use this ${spec} breakdown → ${channelUrl}`
-      ];
-
-      const masterPromptSakti = [
-        `VIDEO PROMPT SAKTI — ${title.toUpperCase()}`,
-        `Engine: JOY VIDEO ENGINE | Format: ${formatType.toUpperCase()} (${spec}) | Ref: ${channelUrl}`,
-        `Concept Summary: ${item.summary || ""}`,
-        `Scene & Script Beats: ${highlights.join(" | ")}`,
-        `Task: Generate (1) a 0-3s spoken hook & full voiceover script with timestamps, (2) 5 numbered visual/AI-video scene prompts (camera angle, lighting, motion, aspect ratio), (3) on-screen text/caption cues, and (4) video title, description & 10 hashtags for "${primaryKw}".`
-      ].join("\n");
-
-      return { primaryKw, seoTitle, seoMetaDesc, searchTags, hooks, masterPromptSakti };
-    }
-
-    window.copyPromptSakti = async function copyPromptSakti(sourceType, itemId) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      const pack = buildPromptSaktiPack(item);
-      const formatted = [
-        `=== VIDEO PROMPT SAKTI: ${item.title} ===`,
-        `Video Title: ${pack.seoTitle}`,
-        `Description: ${pack.seoMetaDesc}`,
-        `Tags / Hashtags: ${pack.searchTags.join(", ")}`,
-        ``,
-        `--- HOOKS & OPENING LINES ---`,
-        ...pack.hooks.map((h, i) => `${i + 1}. ${h}`),
-        ``,
-        `--- MASTER VIDEO PROMPT SAKTI ---`,
-        pack.masterPromptSakti
-      ].join("\n");
-
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(formatted);
-        }
-      } catch (_) {}
-
-      const previewEl = document.getElementById("assetTabDetailPreview");
-      if (previewEl) {
-        previewEl.style.display = "block";
-        previewEl.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="color:var(--navy); font-size:13px;">Video Prompt Sakti (Tersalin ke Clipboard): ${esc(item.title)}</strong>
-            <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('assetTabDetailPreview').style.display='none'">Tutup</button>
-          </div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Video Title:</div>
-          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.seoTitle)}</div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Video Tags (10):</div>
-          <div style="background:#fff; border:1px solid var(--border); border-radius:7px; padding:7px; margin-bottom:6px;">${esc(pack.searchTags.join(" • "))}</div>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Opening Hooks:</div>
-          <ul style="margin:0 0 6px 16px; color:var(--text);">
-            ${pack.hooks.map((h) => `<li>${esc(h)}</li>`).join("")}
-          </ul>
-          <div style="font-size:11px; color:var(--navy); font-weight:700; margin-bottom:4px;">Master Video Prompt Sakti:</div>
-          <pre style="white-space:pre-wrap; background:#fff; border:1px solid var(--border); border-radius:7px; padding:8px; font-size:11px; color:var(--text);">${esc(pack.masterPromptSakti)}</pre>
-        `;
-      }
-    };
-
-    // ==================== SCRIPT PDF, COVER & THUMBNAIL EXPORTERS ====================
-    function downloadSvgAsPng(svgDataUri, filename) {
-      const img = new Image();
-      img.onload = function () {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.width || 1280;
-        canvas.height = img.height || 720;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        canvas.toBlob(function (blob) {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1200);
-        }, "image/png");
-      };
-      img.src = svgDataUri;
-    }
-
-    function escapePdfText(str) {
-      return String(str || "")
-        .replace(/[^ -~]/g, "-")
-        .replace(/\\/g, "\\\\")
-        .replace(/\(/g, "\\(")
-        .replace(/\)/g, "\\)");
-    }
-
-    function wrapPdfLines(text, maxChars) {
-      const words = String(text || "").split(/\s+/);
-      const lines = [];
-      let current = "";
-      words.forEach((w) => {
-        if (!w) return;
-        if ((current + " " + w).trim().length <= maxChars) {
-          current = (current + " " + w).trim();
-        } else {
-          if (current) lines.push(current);
-          current = w;
-        }
-      });
-      if (current) lines.push(current);
-      return lines;
-    }
-
-    function buildDetailedMultiPagePdfBlob(item) {
-      const title = item.title || "JOY VIDEO ENGINE Script & Rundown";
-      const formatType = String(item.type || "SHORTS").toUpperCase();
-      const spec = item.price || "45s • 9:16";
-      const dateStr = item.created_date || new Date().toLocaleDateString("en-GB");
-      const summary = item.summary || "Complete video production rundown, voiceover narration, and visual scene prompts.";
-      const highlights = Array.isArray(item.highlights) && item.highlights.length
-        ? item.highlights
-        : [
-            "0-3s hook & visual opening frame",
-            "Scene-by-scene visual & AI video prompts",
-            "Voiceover narration, captions & CTA"
-          ];
-      const pack = buildPromptSaktiPack(item);
-
-      const pagesContent = [
-        [
-          "q 0.086 0.196 0.357 rg 0 0 595 842 re f Q",
-          "q 0.902 0.494 0.133 rg 48 765 72 6 re f Q",
-          `BT /F2 12 Tf 0.992 0.729 0.455 rg 48 742 Td (${escapePdfText(formatType + " • VIDEO PRODUCTION RUNDOWN")}) Tj ET`,
-          ...wrapPdfLines(title, 34).map((ln, idx) =>
-            `BT /F2 24 Tf 1 1 1 rg 48 ${690 - idx * 32} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          ...wrapPdfLines(summary, 66).map((ln, idx) =>
-            `BT /F1 12 Tf 0.886 0.910 0.941 rg 48 ${580 - idx * 18} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          "q 0.125 0.255 0.447 rg 48 250 499 250 re f Q",
-          "q 0.902 0.494 0.133 rg 48 496 499 4 re f Q",
-          `BT /F2 12 Tf 0.992 0.729 0.455 rg 68 468 Td (VIDEO PACKAGE SPECIFICATION) Tj ET`,
-          `BT /F1 11 Tf 1 1 1 rg 68 442 Td (• Page 1: Title Card & Video Spec Overview) Tj ET`,
-          `BT /F1 11 Tf 1 1 1 rg 68 418 Td (• Page 2: Hook, Core Beats & Scene Architecture) Tj ET`,
-          `BT /F1 11 Tf 1 1 1 rg 68 394 Td (• Page 3: AI Video Prompts, Voiceover & Caption SOP) Tj ET`,
-          `BT /F1 11 Tf 1 1 1 rg 68 370 Td (• Page 4: Render Pipeline, Upload & QA Checklist) Tj ET`,
-          `BT /F2 11 Tf 0.992 0.729 0.455 rg 68 332 Td (${escapePdfText("Date: " + dateStr + "  |  Spec: " + spec)}) Tj ET`,
-          `BT /F1 10 Tf 0.80 0.85 0.92 rg 68 292 Td (${escapePdfText("Cover & Thumbnail Included • Channel Ref: " + (item.gumroad_url || "https://youtube.com"))}) Tj ET`,
-          "q 0.902 0.494 0.133 rg 48 64 499 54 re f Q",
-          `BT /F2 15 Tf 1 1 1 rg 68 85 Td (JOY VIDEO ENGINE — MASTER SCRIPT & SCENE SHEET) Tj ET`
-        ].join("\n"),
-        [
-          "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
-          `BT /F2 14 Tf 1 1 1 rg 48 806 Td (SCENE & SCRIPT ARCHITECTURE) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 746 Td (1.1 Video Concept & Viewer Retention Goal) Tj ET`,
-          ...wrapPdfLines(
-            `${title} is structured for fast video production (${spec}). Every beat pairs a clear visual shot with concise voiceover narration and readable on-screen captions.`,
-            82
-          ).map((ln, idx) => `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 48 ${724 - idx * 16} Td (${escapePdfText(ln)}) Tj ET`),
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 636 Td (1.2 Key Video Beats & Highlights) Tj ET`,
-          ...highlights.flatMap((h, hIdx) =>
-            wrapPdfLines(`Beat ${hIdx + 1}: ${h} — Match visual motion and emphasis to keep pacing tight.`, 80).map(
-              (ln, lIdx) => `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 ${612 - hIdx * 44 - lIdx * 15} Td (${escapePdfText(ln)}) Tj ET`
-            )
-          ),
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 456 Td (1.3 5-Step Video Production Flow) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 432 Td (Step 1 — Hook Lock (0-3s): Open with a sharp problem, contrast, or visual payoff.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 410 Td (Step 2 — Scene Prompts: Generate or film clean shots matching each script beat.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 388 Td (Step 3 — Voiceover Pass: Record or synthesize clear, natural pacing without filler.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 366 Td (Step 4 — Edit & Captions: Sync cuts, highlight key words, and add subtle audio cues.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 344 Td (Step 5 — Publish & Track: Export thumbnail, post title/tags, and review retention.) Tj ET`,
-          `BT /F1 9.5 Tf 0.4 0.45 0.52 rg 48 42 Td (JOY VIDEO ENGINE • Page 2 of 4 • ${escapePdfText(title)}) Tj ET`
-        ].join("\n"),
-        [
-          "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
-          `BT /F2 14 Tf 1 1 1 rg 48 806 Td (AI VIDEO PROMPTS, VOICEOVER & CAPTION SOP) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 746 Td (2.1 Ready-to-Use Prompts for Video & Script) Tj ET`,
-          ...wrapPdfLines(`Prompt A (Scene Visuals): Generate ${spec} visual scenes for ${title} focusing on ${pack.primaryKw}, clean lighting, and smooth camera motion.`, 82).map(
-            (ln, idx) => `BT /F1 10 Tf 0.1 0.12 0.16 rg 56 ${722 - idx * 15} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          ...wrapPdfLines(`Prompt B (Voiceover Script): Write a tight, natural narration script for ${title} (${spec}) with clear pause markers.`, 82).map(
-            (ln, idx) => `BT /F1 10 Tf 0.1 0.12 0.16 rg 56 ${674 - idx * 15} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          ...wrapPdfLines(`Prompt C (Titles & Hooks): Create 5 high-CTR titles and 3 opening hooks for ${title} targeting ${pack.primaryKw}.`, 82).map(
-            (ln, idx) => `BT /F1 10 Tf 0.1 0.12 0.16 rg 56 ${626 - idx * 15} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 564 Td (2.2 Batch Studio Routine) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 540 Td (• Block 1 (20m): Lock hooks, titles, and scene prompts for the batch.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 518 Td (• Block 2 (30m): Generate/capture scenes and voiceover tracks.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 496 Td (• Block 3 (20m): Assemble timeline, captions, cover, and thumbnail.) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 446 Td (2.3 Video Performance Metrics) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 422 Td (• 3-Second Hold Rate: % of viewers staying past the opening hook.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 400 Td (• Average Percentage Viewed: Overall watch completion ratio.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 378 Td (• Shares / Saves / Clicks: Signals of strong practical value.) Tj ET`,
-          `BT /F1 9.5 Tf 0.4 0.45 0.52 rg 48 42 Td (JOY VIDEO ENGINE • Page 3 of 4 • ${escapePdfText(title)}) Tj ET`
-        ].join("\n"),
-        [
-          "q 0.086 0.196 0.357 rg 0 782 595 60 re f Q",
-          `BT /F2 14 Tf 1 1 1 rg 48 806 Td (RENDER PIPELINE, UPLOAD & QA CHECKLIST) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 746 Td (3.1 Weekly Video Cadence) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 722 Td (• Day 1-2: Queue video ideas in Box 2 and move approved concepts to Render Queue.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 700 Td (• Day 3-4: Run Video Studio jobs, generate scene prompts, and export assets.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 678 Td (• Day 5-6: Review in Video Vault, approve finished cuts, and publish.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 656 Td (• Day 7: Audit top-performing videos and queue follow-up episodes.) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 606 Td (3.2 Packaging & Metadata Rules) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 582 Td (• Title Formula: Clear topic + concrete outcome or format cue.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 560 Td (• Thumbnail Rule: High-contrast focal text, clean visual hierarchy, no clutter.) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 538 Td (${escapePdfText("• Format Target: " + spec + " with clear audio levels and captions.")}) Tj ET`,
-          `BT /F2 12 Tf 0.086 0.196 0.357 rg 48 488 Td (3.3 Pre-Publish Quality Checklist) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 464 Td ([X] Opening hook tested and voiceover audio clear) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 442 Td ([X] Cover PNG & Thumbnail PNG exported and verified) Tj ET`,
-          `BT /F1 10.5 Tf 0.1 0.12 0.16 rg 56 420 Td ([X] Approved in Video Vault and published to target channel) Tj ET`,
-          `BT /F2 11 Tf 0.086 0.196 0.357 rg 48 378 Td (3.4 Video Tags & Keywords) Tj ET`,
-          ...wrapPdfLines("Tags: " + pack.searchTags.join(", "), 84).map(
-            (ln, idx) => `BT /F1 9.5 Tf 0.1 0.12 0.16 rg 56 ${356 - idx * 14} Td (${escapePdfText(ln)}) Tj ET`
-          ),
-          `BT /F1 9.5 Tf 0.4 0.45 0.52 rg 48 42 Td (JOY VIDEO ENGINE • Page 4 of 4 • Master Video Pack) Tj ET`
-        ].join("\n")
-      ];
-
-      const objects = [];
-      const addObj = (body) => {
-        objects.push(body);
-        return objects.length;
-      };
-
-      const catalogId = addObj("");
-      const pagesId = addObj("");
-      const fontRegularId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
-      const fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
-
-      const pageIds = [];
-      pagesContent.forEach((streamText) => {
-        const contentId = addObj(`<< /Length ${streamText.length} >>\nstream\n${streamText}\nendstream`);
-        const pageId = addObj(
-          `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`
-        );
-        pageIds.push(pageId);
-      });
-
-      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
-      objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
-
-      let pdf = "%PDF-1.4\n";
-      const offsets = [0];
-      objects.forEach((objBody, idx) => {
-        offsets.push(pdf.length);
-        pdf += `${idx + 1} 0 obj\n${objBody}\nendobj\n`;
-      });
-
-      const xrefPos = pdf.length;
-      pdf += `xref\n0 ${objects.length + 1}\n`;
-      pdf += "0000000000 65535 f \n";
-      for (let i = 1; i <= objects.length; i++) {
-        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-      }
-      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-
-      return new Blob([pdf], { type: "application/pdf" });
-    }
-
-    window.downloadCompleteProductPdf = function downloadCompleteProductPdf(sourceType, itemId) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      const blob = buildDetailedMultiPagePdfBlob(item);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slugifyFilename(item.title)}-video-script.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1200);
-    };
-
-    window.downloadCompleteProductCover = function downloadCompleteProductCover(sourceType, itemId) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      const coverUri = item.cover_image || buildVideoCoverDataUri(item.title, item.summary, item.type, item.price || "45s • 9:16");
-      downloadSvgAsPng(coverUri, `${slugifyFilename(item.title)}-cover.png`);
-    };
-
-    window.downloadCompleteProductThumbnail = function downloadCompleteProductThumbnail(sourceType, itemId) {
-      const list = sourceType === "public" ? (window.publicProducts || []) : (window.ownerProductAssets || []);
-      const item = list.find((x) => String(x.id) === String(itemId));
-      if (!item) return;
-
-      const thumbUri = item.thumbnail_image || buildVideoThumbDataUri(item.title, item.summary, item.type);
-      downloadSvgAsPng(thumbUri, `${slugifyFilename(item.title)}-thumbnail.png`);
-    };
-
-    window.downloadFullProductBundle = function downloadFullProductBundle(sourceType, itemId) {
-      downloadCompleteProductPdf(sourceType, itemId);
-      setTimeout(() => downloadCompleteProductCover(sourceType, itemId), 250);
-      setTimeout(() => downloadCompleteProductThumbnail(sourceType, itemId), 500);
-    };
-
-    // ==================== SECTIONS REGISTRY ====================
-    const SECTIONS = {
-      pending: {
-        title: "Video Ideas",
-        getList: () => window.pendingProducts,
-        setList: savePending,
-        render: renderPendingPanel
-      },
-      pipeline: {
-        title: "Render Queue",
-        getList: () => window.pipelineQueue,
-        setList: savePipeline,
-        render: renderPipelinePanel
-      },
-      worklog: {
-        title: "Video Studio",
-        getList: () => window.workLogs,
-        setList: saveWorkLogs,
-        render: renderWorkLogPanel
-      },
-      orders: {
-        title: "Video Vault",
-        getList: () => window.ownerProductAssets,
-        setList: saveOwnerAssets,
-        render: renderOrdersPanel
-      },
-      public: {
-        title: "Published Videos",
-        getList: () => window.publicProducts,
-        setList: savePublicProducts,
-        render: renderPublicPanel
-      }
-    };
-
-    // ==================== STATUS & NAVIGATION ====================
-    function syncProductionAndNotifDot() {
-      const dot = document.getElementById("liveActivityDot");
-      if (!dot) return;
-
-      const hasProduction = Array.isArray(window.pipelineQueue) && window.pipelineQueue.some((item) => {
-        const st = String(item?.status || "").toUpperCase();
-        return st && !["PUBLISHED", "COMPLETED", "DONE", "PAID"].includes(st);
-      });
-
-      const hasPendingWork = Array.isArray(window.pendingProducts) && window.pendingProducts.length > 0;
-      const hasNotifFlag = Boolean(
-        window.hasNewNotification ||
-        window.productionActive ||
-        (typeof window.unreadNotifications === "number" && window.unreadNotifications > 0)
-      );
-
-      const isActive = Boolean(hasProduction || hasPendingWork || hasNotifFlag || isOptimizingBusy || isDeletingBusy);
-      dot.classList.toggle("active", isActive);
-    }
-
-    window.setProductionOrNotificationState = function setProductionOrNotificationState(active) {
-      window.productionActive = Boolean(active);
-      window.hasNewNotification = Boolean(active);
-      syncProductionAndNotifDot();
-    };
-
-    function updateDashboardCounters() {
-      const pCount = (window.pendingProducts || []).length;
-      const qCount = (window.pipelineQueue || []).length;
-      const wCount = (window.workLogs || []).length;
-      const aCount = (window.ownerProductAssets || []).length;
-      const pubCount = (window.publicProducts || []).length;
-
-      const elPending = document.getElementById("count-pending");
-      const elPipeline = document.getElementById("count-pipeline");
-      const elWorklog = document.getElementById("count-worklog");
-      const elOrders = document.getElementById("count-orders");
-      const elPubInline = document.getElementById("count-public-inline");
-
-      if (elPending) elPending.textContent = `${pCount} ideas • Click to open`;
-      if (elPipeline) elPipeline.textContent = `${qCount} queued • Click to open`;
-      if (elWorklog) elWorklog.textContent = `${wCount} jobs • Click to open`;
-      if (elOrders) elOrders.textContent = `${aCount} videos • Click to open`;
-      if (elPubInline) elPubInline.textContent = `${pubCount} ${pubCount === 1 ? "video" : "videos"}`;
-
-      syncProductionAndNotifDot();
-    }
-
-    function setActiveStatCard(cardKey) {
-      document.querySelectorAll("[data-stat-card]").forEach((card) => {
-        card.classList.toggle("active", card.dataset.statCard === cardKey);
-      });
-    }
-
-    function switchTopTab(tabName) {
-      document.querySelectorAll(".nav-tab").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-
-      document.getElementById("view-ops").style.display = tabName === "ops" ? "flex" : "none";
-      document.getElementById("view-public").classList.toggle("active", tabName === "public");
-      document.getElementById("view-worklog").classList.toggle("active", tabName === "worklog");
-      document.getElementById("view-orders").classList.toggle("active", tabName === "orders");
-
-      if (tabName === "worklog") setActiveStatCard("worklog");
-      if (tabName === "orders") {
-        setActiveStatCard("orders");
-        renderOrdersPanel();
-      }
-      if (tabName === "ops") {
-        const pendingOpen = document.getElementById("panel-pending")?.classList.contains("active");
-        const pipelineOpen = document.getElementById("panel-pipeline")?.classList.contains("active");
-        if (pendingOpen && !pipelineOpen) setActiveStatCard("pending");
-        else setActiveStatCard("pipeline");
-      }
-    }
-
-    function openBoxPanel(boxKey) {
-      switchTopTab("ops");
-      document.getElementById("panel-pending").classList.toggle("active", boxKey === "pending");
-      document.getElementById("panel-pipeline").classList.toggle("active", boxKey === "pipeline");
-      setActiveStatCard(boxKey);
-    }
-
-    function closeBoxPanel(boxKey) {
-      const el = document.getElementById(`panel-${boxKey}`);
-      if (el) el.classList.remove("active");
-      const otherKey = boxKey === "pending" ? "pipeline" : "pending";
-      const otherEl = document.getElementById(`panel-${otherKey}`);
-      if (otherEl && otherEl.classList.contains("active")) {
-        setActiveStatCard(otherKey);
-      }
-    }
-
-    // ==================== RENDER PANELS ====================
-    function renderPendingPanel() {
-      const container = document.getElementById("list-pending");
-      const list = window.pendingProducts || [];
-      if (!container) return;
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">No video ideas in queue.</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      const table = document.createElement("table");
-      table.innerHTML = `<thead><tr><th>Video Idea</th><th>Format</th><th>Status</th><th>Action</th></tr></thead>`;
-      const tbody = document.createElement("tbody");
-
-      list.forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${esc(item.title || item.name || "Untitled Video")}</td>
-          <td>${esc(item.type || "shorts")}</td>
-          <td>${esc(item.status || "IDEA READY")}</td>
-          <td><button type="button" class="btn btn-delete" onclick="deleteSingleSectionItem('pending', '${esc(item.id)}')">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      table.appendChild(tbody);
-      frag.appendChild(table);
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    function renderPipelinePanel() {
-      const container = document.getElementById("list-pipeline");
-      const list = window.pipelineQueue || [];
-      if (!container) return;
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">Render queue is empty.</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      const table = document.createElement("table");
-      table.innerHTML = `<thead><tr><th>Video Title</th><th>Format</th><th>Spec</th><th>Render Status</th><th>Action</th></tr></thead>`;
-      const tbody = document.createElement("tbody");
-
-      list.forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${esc(item.title || "Untitled Video")}</td>
-          <td>${esc(item.type || "shorts")}</td>
-          <td>${esc(item.target || "-")}</td>
-          <td>${esc(item.status || "QUEUED")}</td>
-          <td><button type="button" class="btn btn-delete" onclick="deleteSingleSectionItem('pipeline', '${esc(item.id)}')">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      table.appendChild(tbody);
-      frag.appendChild(table);
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    function getFilteredPublicProducts() {
-      const list = window.publicProducts || [];
-      if (!publicSearchQuery) return list;
-      return list.filter((item) => {
-        const hay = [
-          item.title,
-          item.name,
-          item.type,
-          item.category,
-          item.summary,
-          ...(Array.isArray(item.highlights) ? item.highlights : [])
-        ]
-          .join(" ")
-          .toLowerCase();
-        return hay.includes(publicSearchQuery);
-      });
-    }
-
-    function renderPublicPanel() {
-      const container = document.getElementById("list-public");
-      const list = getFilteredPublicProducts();
-      if (!container) return;
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">No published videos found.</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      const grid = document.createElement("div");
-      grid.className = "public-cards";
-
-      list.forEach((item) => {
-        const bulletsArr = Array.isArray(item.highlights) && item.highlights.length
-          ? item.highlights.slice(0, 3)
-          : [
-              "0-3s hook & clear opening frame",
-              "Scene-by-scene visual & AI video prompts",
-              "Voiceover narration, captions & CTA"
-            ];
-
-        const bulletsHtml = bulletsArr.map((b) => `<li>${esc(b)}</li>`).join("");
-
-        const card = document.createElement("article");
-        card.className = "pub-card";
-        card.innerHTML = `
-          <div>
-            <div class="pub-accent-bar"></div>
-            <div class="pub-meta-top">
-              <span>${esc(item.type || item.category || "VIDEO")}</span>
-              <span>PUBLISHED</span>
-            </div>
-            <h3 class="pub-title">${esc(item.title || item.name || "Untitled Video")}</h3>
-            <p class="pub-summary">${esc(item.summary || "Automated video pack by JOY VIDEO ENGINE.")}</p>
-            <ul class="pub-bullets">${bulletsHtml}</ul>
-          </div>
-          <div class="pub-footer">
-            <span class="pub-brand-tag">JOY VIDEO ENGINE</span>
-            <div class="pub-actions" style="flex-wrap:wrap;">
-              <button type="button" class="gumroad-btn" style="border:none; cursor:pointer;" onclick="playVideoInApp('public', '${esc(item.id)}', false)">Putar Video</button>
-              <button type="button" class="btn btn-copy-data" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductPdf('public', '${esc(item.id)}')">Script PDF</button>
-              <button type="button" class="btn" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductCover('public', '${esc(item.id)}')">Cover</button>
-              <button type="button" class="btn" style="padding:5px 7px; font-size:11px;" onclick="downloadCompleteProductThumbnail('public', '${esc(item.id)}')">Thumb</button>
-              <button type="button" class="btn btn-orange" style="padding:5px 7px; font-size:11px;" onclick="copyPromptSakti('public', '${esc(item.id)}')">Video Prompt</button>
-              <button type="button" class="btn btn-delete" style="padding:5px 7px; font-size:11px;" onclick="deleteSingleSectionItem('public', '${esc(item.id)}')">Delete</button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      frag.appendChild(grid);
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    window.addAutoWorkingItem = function addAutoWorkingItem() {
-      const existingTitles = new Set((window.workLogs || []).map((w) => String(w.product_name || w.message || "").toLowerCase()));
-      let picked = null;
-      for (let i = 0; i < AUTO_WORK_PRODUCTS.length; i++) {
-        const cand = AUTO_WORK_PRODUCTS[(autoWorkCursor + i) % AUTO_WORK_PRODUCTS.length];
-        if (!existingTitles.has(cand.title.toLowerCase())) {
-          picked = cand;
-          autoWorkCursor = (autoWorkCursor + i + 1) % AUTO_WORK_PRODUCTS.length;
-          break;
-        }
-      }
-      if (!picked) {
-        const base = AUTO_WORK_PRODUCTS[autoWorkCursor % AUTO_WORK_PRODUCTS.length];
-        autoWorkCursor = (autoWorkCursor + 1) % AUTO_WORK_PRODUCTS.length;
-        picked = {
-          title: `${base.title} #${(window.workLogs || []).length + 1}`,
-          type: base.type,
-          qty: base.qty,
-          progress: "30%"
-        };
-      }
-
-      const nextItem = {
-        id: `wrk-${Date.now().toString(36)}`,
-        mode: "Auto Video Job",
-        product_name: picked.title,
-        qty: picked.qty,
-        progress: picked.progress
-      };
-
-      saveWorkLogs([...(window.workLogs || []), nextItem]);
-      renderWorkLogPanel();
-      updateDashboardCounters();
-    };
-
-    window.addRequestWorkingItem = function addRequestWorkingItem(evt) {
-      if (evt) evt.preventDefault();
-      const titleEl = document.getElementById("workingRequestTitle");
-      const qtyEl = document.getElementById("workingRequestQty");
-      const progEl = document.getElementById("workingRequestProgress");
-
-      const title = String(titleEl?.value || "").trim();
-      const qty = Math.max(1, parseInt(qtyEl?.value || "1", 10) || 1);
-      const progress = String(progEl?.value || "25%").trim() || "25%";
-      if (!title) return;
-
-      const nextItem = {
-        id: `wrk-${Date.now().toString(36)}`,
-        mode: "Request Video",
-        product_name: title,
-        qty,
-        progress
-      };
-
-      saveWorkLogs([...(window.workLogs || []), nextItem]);
-      if (titleEl) titleEl.value = "";
-      if (qtyEl) qtyEl.value = "1";
-      if (progEl) progEl.value = "25%";
-
-      renderWorkLogPanel();
-      updateDashboardCounters();
-    };
-
-    function renderWorkLogPanel() {
-      const container = document.getElementById("list-worklog");
-      const list = window.workLogs || [];
-      if (!container) return;
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">Belum ada job video aktif di Video Studio.</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      const table = document.createElement("table");
-      table.innerHTML = `<thead><tr><th>Auto Video Job / Request</th><th>Scenes</th><th>Render %</th><th>Action</th></tr></thead>`;
-      const tbody = document.createElement("tbody");
-
-      list.forEach((item) => {
-        const modeLabel = item.mode || item.type || "Auto Video Job";
-        const productTitle = item.product_name || item.title || item.message || "Video";
-        const qtyVal = item.qty ?? 1;
-        const progVal = item.progress || item.status || "0%";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>
-            <div style="font-size:11px; font-weight:800; color:var(--orange); text-transform:uppercase;">${esc(modeLabel)}</div>
-            <div style="font-weight:700; color:var(--navy);">${esc(productTitle)}</div>
-          </td>
-          <td>${esc(qtyVal)}</td>
-          <td>${esc(progVal)}</td>
-          <td><button type="button" class="btn btn-delete" onclick="deleteSingleSectionItem('worklog', '${esc(item.id)}')">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      table.appendChild(tbody);
-      frag.appendChild(table);
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    // ==================== VIDEO VAULT TAB & MODAL ====================
-    window.verifyAssetTabPin = function verifyAssetTabPin() {
-      const inputEl = document.getElementById("assetTabPinInput");
-      const errEl = document.getElementById("assetTabPinError");
-      const entered = String(inputEl?.value || "").trim();
-      const currentPin = getStoredSupabasePin();
-
-      if (!entered) {
-        if (errEl) {
-          errEl.style.color = "var(--danger-text)";
-          errEl.textContent = "PIN wajib diisi.";
-        }
-        return;
-      }
-
-      if (entered !== currentPin) {
-        if (errEl) {
-          errEl.style.color = "var(--danger-text)";
-          errEl.textContent = "PIN salah. Coba lagi.";
-        }
-        if (inputEl) inputEl.select();
-        return;
-      }
-
-      isAssetTabUnlocked = true;
-      if (errEl) errEl.textContent = "";
-      if (inputEl) inputEl.value = "";
-      syncAssetTabVisibility();
-      renderOrdersPanel();
-    };
-
-    window.lockAssetTab = function lockAssetTab() {
-      isAssetTabUnlocked = false;
-      const previewEl = document.getElementById("assetTabDetailPreview");
-      if (previewEl) previewEl.style.display = "none";
-      syncAssetTabVisibility();
-    };
-
-    function syncAssetTabVisibility() {
-      const gateEl = document.getElementById("assetTabPinGate");
-      const contentEl = document.getElementById("assetTabUnlockedContent");
-      const actionsEl = document.getElementById("assetTabOwnerActions");
-      const errEl = document.getElementById("assetTabPinError");
-
-      if (gateEl) gateEl.style.display = isAssetTabUnlocked ? "none" : "flex";
-      if (contentEl) contentEl.style.display = isAssetTabUnlocked ? "flex" : "none";
-      if (actionsEl) actionsEl.style.display = isAssetTabUnlocked ? "flex" : "none";
-      if (!isAssetTabUnlocked && errEl) errEl.textContent = "";
-    }
-
-    window.viewAssetTabDetail = function viewAssetTabDetail(assetId) {
-      const previewEl = document.getElementById("assetTabDetailPreview");
-      const asset = (window.ownerProductAssets || []).find((a) => String(a.id) === String(assetId));
-      if (!previewEl || !asset) return;
-
-      const highlightsHtml = Array.isArray(asset.highlights) && asset.highlights.length
-        ? `<ul style="margin:6px 0 0 16px;">${asset.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`
-        : "";
-
-      const fullCover = asset.cover_image || buildVideoCoverDataUri(asset.title, asset.summary, asset.type, asset.price || "45s • 9:16");
-      const fullThumb = asset.thumbnail_image || buildVideoThumbDataUri(asset.title, asset.summary, asset.type);
-      previewEl.style.display = "block";
-      previewEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <strong style="color:var(--navy); font-size:13px;">${esc(asset.title)} — Storyboard Cover, Thumbnail &amp; Script</strong>
-          <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('assetTabDetailPreview').style.display='none'">Tutup</button>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-bottom:8px;">
-          <div>
-            <div style="font-size:10px; font-weight:700; color:var(--navy); margin-bottom:3px;">Cover (800x1060)</div>
-            <img src="${esc(fullCover)}" alt="Cover" style="width:100%; height:150px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-          </div>
-          <div>
-            <div style="font-size:10px; font-weight:700; color:var(--navy); margin-bottom:3px;">Thumbnail (1280x720)</div>
-            <img src="${esc(fullThumb)}" alt="Thumbnail" style="width:100%; height:150px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
-          </div>
-        </div>
-        <div style="color:var(--muted);">${esc(asset.summary || "Paket video tersimpan di Video Vault.")}</div>
-        ${highlightsHtml}
-      `;
-    };
-
-    window.deleteAssetTabItem = function deleteAssetTabItem(assetId) {
-      const list = window.ownerProductAssets || [];
-      const target = list.find((a) => String(a.id) === String(assetId));
-      if (!target) return;
-      if (!confirm(`Hapus paket video "${target.title || "video ini"}"?`)) return;
-
-      const nextList = list.filter((a) => String(a.id) !== String(assetId));
-      saveOwnerAssets(nextList);
-      removeApprovedAssetFromPublic(assetId);
-
-      const previewEl = document.getElementById("assetTabDetailPreview");
-      if (previewEl) previewEl.style.display = "none";
-
-      renderOrdersPanel();
-      renderPublicPanel();
-      updateDashboardCounters();
-    };
-
-    function syncApprovedAssetToPublic(asset) {
-      const pubList = Array.isArray(window.publicProducts) ? window.publicProducts : [];
-      const syncedId = `pub-asset-${asset.id}`;
-      const watchLink = asset.gumroad_url || buildPublishUrl(asset.title);
-
-      const publicCardItem = {
-        id: syncedId,
-        source_asset_id: asset.id,
-        title: asset.title || "Untitled Video",
-        type: asset.type || "shorts",
-        summary: `${asset.summary || "Automated video pack by JOY VIDEO ENGINE."} (${asset.price || "45s • 9:16"})`,
-        highlights: Array.isArray(asset.highlights) && asset.highlights.length
-          ? asset.highlights.slice(0, 3)
-          : ["Approved for Publish", "Synced to Published Videos", "JOY VIDEO ENGINE"],
-        gumroad_url: watchLink
-      };
-
-      const existingIdx = pubList.findIndex(
-        (p) => String(p.id) === syncedId || String(p.source_asset_id) === String(asset.id)
-      );
-      if (existingIdx >= 0) {
-        pubList[existingIdx] = publicCardItem;
-        savePublicProducts([...pubList]);
-      } else {
-        savePublicProducts([...pubList, publicCardItem]);
-      }
-    }
-
-    function removeApprovedAssetFromPublic(assetId) {
-      const syncedId = `pub-asset-${assetId}`;
-      const filtered = (window.publicProducts || []).filter(
-        (p) => String(p.id) !== syncedId && String(p.source_asset_id) !== String(assetId)
-      );
-      savePublicProducts(filtered);
-    }
-
-    window.approveAndPublishAsset = function approveAndPublishAsset(assetId) {
-      const list = window.ownerProductAssets || [];
-      const idx = list.findIndex((a) => String(a.id) === String(assetId));
-      if (idx < 0) return;
-
-      const updated = {
-        ...list[idx],
-        approved: true,
-        published_gumroad: true,
-        gumroad_url: list[idx].gumroad_url || buildPublishUrl(list[idx].title)
-      };
-
-      const nextList = [...list];
-      nextList[idx] = updated;
-      saveOwnerAssets(nextList);
-
-      syncApprovedAssetToPublic(updated);
-      renderOrdersPanel();
-      renderPublicPanel();
-      updateDashboardCounters();
-      setTransferStatus("orders", `Disetujui & masuk ke Published Videos: ${updated.title}`);
-    };
-
-    window.unapproveOwnerAsset = function unapproveOwnerAsset(assetId) {
-      const list = window.ownerProductAssets || [];
-      const idx = list.findIndex((a) => String(a.id) === String(assetId));
-      if (idx < 0) return;
-
-      const updated = {
-        ...list[idx],
-        approved: false,
-        published_gumroad: false
-      };
-
-      const nextList = [...list];
-      nextList[idx] = updated;
-      saveOwnerAssets(nextList);
-
-      removeApprovedAssetFromPublic(assetId);
-      renderOrdersPanel();
-      renderPublicPanel();
-      updateDashboardCounters();
-      setTransferStatus("orders", `Approval dibatalkan & dihapus dari Published Videos: ${updated.title}`);
-    };
-
-    function renderOrdersPanel() {
-      const container = document.getElementById("list-orders");
-      if (!container) return;
-
-      syncAssetTabVisibility();
-      if (!isAssetTabUnlocked) return;
-
-      const list = window.ownerProductAssets || [];
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">Belum ada paket video di Video Vault.</div>`;
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      const grid = document.createElement("div");
-      grid.className = "public-cards";
-
-      list.forEach((asset) => {
-        const thumb = asset.image || buildVideoCardPreviewDataUri(asset.title, asset.type || "VIDEO");
-        const bullets = Array.isArray(asset.highlights) && asset.highlights.length
-          ? asset.highlights.slice(0, 3)
-          : ["Skrip & scene siap produksi", "Format terstruktur JOY VIDEO ENGINE", "Akses khusus owner"];
-
-        const isApproved = Boolean(asset.approved);
-        const statusBadge = isApproved
-          ? `<span class="pill orange">Approved • Published Videos</span>`
-          : `<span class="pill">Menunggu Approve Owner</span>`;
-
-        const approvalBtnHtml = isApproved
-          ? `<button type="button" class="btn" style="padding:5px 8px; font-size:11px;" onclick="unapproveOwnerAsset('${esc(asset.id)}')">Batal Publish</button>`
-          : `<button type="button" class="btn btn-orange" style="padding:5px 8px; font-size:11px;" onclick="approveAndPublishAsset('${esc(asset.id)}')">Approve &amp; Publish</button>`;
-
-        const card = document.createElement("article");
-        card.className = "pub-card";
-        card.innerHTML = `
-          <div>
-            <img
-              src="${esc(thumb)}"
-              alt="${esc(asset.title || "Video")}"
-              style="width:100%; height:132px; object-fit:cover; border-radius:9px; border:1px solid rgba(255,255,255,0.2); margin-bottom:10px;"
-            />
-            <div class="pub-meta-top">
-              <span>${esc(asset.type || "VIDEO")}</span>
-              <span>${esc(asset.price || "45s • 9:16")}</span>
-            </div>
-            <h3 class="pub-title">${esc(asset.title || "Untitled Video")}</h3>
-            <div style="font-size:11px; color:#cbd5e1; margin-bottom:6px;">
-              Dibuat ${esc(asset.created_date || "08/12/2026")} • QA ${esc(asset.qa_score || "9/10")}
-            </div>
-            <div style="margin-bottom:8px;">${statusBadge}</div>
-            <p class="pub-summary">${esc(asset.summary || "Paket video tersimpan di Video Vault.")}</p>
-            <ul class="pub-bullets">${bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-          </div>
-          <div class="pub-footer" style="flex-wrap:wrap;">
-            <div class="pub-actions" style="flex-wrap:wrap; width:100%; justify-content:space-between;">
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button type="button" class="gumroad-btn" style="border:none; cursor:pointer; padding:5px 8px; font-size:11px;" onclick="playVideoInApp('asset', '${esc(asset.id)}', false)">Putar Video</button>
-                ${approvalBtnHtml}
-                <button type="button" class="btn" style="padding:5px 8px; font-size:11px;" onclick="viewAssetTabDetail('${esc(asset.id)}')">Lihat</button>
-                <button type="button" class="btn btn-copy-data" style="padding:5px 8px; font-size:11px;" onclick="downloadCompleteProductPdf('asset', '${esc(asset.id)}')">Script PDF</button>
-                <button type="button" class="btn" style="padding:5px 8px; font-size:11px;" onclick="downloadCompleteProductCover('asset', '${esc(asset.id)}')">Cover</button>
-                <button type="button" class="btn" style="padding:5px 8px; font-size:11px;" onclick="downloadCompleteProductThumbnail('asset', '${esc(asset.id)}')">Thumbnail</button>
-                <button type="button" class="btn btn-move-data" style="padding:5px 8px; font-size:11px;" onclick="downloadFullProductBundle('asset', '${esc(asset.id)}')">Paket Lengkap</button>
-                <button type="button" class="btn btn-orange" style="padding:5px 8px; font-size:11px;" onclick="copyPromptSakti('asset', '${esc(asset.id)}')">Video Prompt</button>
-              </div>
-              <button type="button" class="btn btn-delete" style="padding:5px 8px; font-size:11px;" onclick="deleteAssetTabItem('${esc(asset.id)}')">Hapus</button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      frag.appendChild(grid);
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    function renderAllSections() {
-      renderPendingPanel();
-      renderPipelinePanel();
-      renderPublicPanel();
-      renderWorkLogPanel();
-      renderOrdersPanel();
-    }
-
-    // ==================== DELETE & SEARCH ====================
-    window.deleteSingleSectionItem = function deleteSingleSectionItem(sectionKey, id) {
-      const cfg = SECTIONS[sectionKey];
-      if (!cfg || isDeletingBusy) return;
-
-      const list = cfg.getList();
-      const target = list.find((item) => String(item.id) === String(id));
-      if (!target) return;
-
-      const label = esc(target.title || target.name || target.product_name || target.order_code || target.message || "this item");
-      if (!confirm(`Delete "${label}" from ${cfg.title}?`)) return;
-
-      isDeletingBusy = true;
-      syncProductionAndNotifDot();
-      try {
-        cfg.setList(list.filter((item) => String(item.id) !== String(id)));
-
-        requestAnimationFrame(() => {
-          cfg.render();
-          updateDashboardCounters();
-        });
-      } catch (err) {
-        console.error(`[Delete:${sectionKey}] Failed:`, err);
-        alert(`Failed to delete item from ${cfg.title}.`);
-      } finally {
-        isDeletingBusy = false;
-        syncProductionAndNotifDot();
-      }
-    };
-
-    window.deleteAllSectionItems = function deleteAllSectionItems(sectionKey) {
-      if (sectionKey === "public") {
-        alert("Bulk delete is disabled on Published Videos.");
-        return;
-      }
-
-      const cfg = SECTIONS[sectionKey];
-      if (!cfg || isDeletingBusy) return;
-
-      const list = cfg.getList();
-      if (!list.length) {
-        alert(`${cfg.title} is already empty.`);
-        return;
-      }
-
-      if (!confirm(`Delete all (${list.length}) items in ${cfg.title}?`)) return;
-
-      const btn = document.querySelector(`[data-delete-all="${sectionKey}"]`);
-      isDeletingBusy = true;
-      syncProductionAndNotifDot();
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Deleting...";
-      }
-
-      try {
-        cfg.setList([]);
-
-        requestAnimationFrame(() => {
-          cfg.render();
-          updateDashboardCounters();
-        });
-      } catch (err) {
-        console.error(`[DeleteAll:${sectionKey}] Failed:`, err);
-        alert(`Failed to delete all items in ${cfg.title}.`);
-      } finally {
-        isDeletingBusy = false;
-        syncProductionAndNotifDot();
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Delete All";
-        }
-      }
-    };
-
-    window.onPublicSearchInput = function onPublicSearchInput(val) {
-      const clearBtn = document.getElementById("btnClearPublicSearch");
-      if (clearBtn) {
-        clearBtn.classList.toggle("show", Boolean(val && val.length > 0));
-      }
-      clearTimeout(publicSearchTimer);
-      publicSearchTimer = setTimeout(() => {
-        publicSearchQuery = String(val || "").trim().toLowerCase();
-        requestAnimationFrame(renderPublicPanel);
-      }, 150);
-    };
-
-    window.clearPublicSearch = function clearPublicSearch() {
-      const input = document.getElementById("publicSearchInput");
-      const clearBtn = document.getElementById("btnClearPublicSearch");
-      clearTimeout(publicSearchTimer);
-      publicSearchQuery = "";
-
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
-      if (clearBtn) {
-        clearBtn.classList.remove("show");
-      }
-      requestAnimationFrame(renderPublicPanel);
-    };
-
-    // ==================== AUTO OPTIMIZATION ====================
-    function setAutoOptText(msg) {
-      const badge = document.getElementById("autoOptBadge");
-      if (badge) badge.textContent = msg;
-    }
-
-    window.runHourlyAutoOptimization = function runHourlyAutoOptimization() {
-      if (isOptimizingBusy || isDeletingBusy) return;
-      isOptimizingBusy = true;
-      syncProductionAndNotifDot();
-      setAutoOptText("auto render 1h: running (60m cycle)");
-
-      try {
-        if (Array.isArray(window.workLogs) && window.workLogs.length > MAX_WORKLOG_ITEMS) {
-          saveWorkLogs(window.workLogs.slice(-MAX_WORKLOG_ITEMS));
-          renderWorkLogPanel();
-        }
-
-        if (Array.isArray(window.pipelineQueue)) {
-          savePipeline(window.pipelineQueue.filter((item) => item && (item.id || item.title)));
-        }
-
-        requestAnimationFrame(() => {
-          updateDashboardCounters();
-        });
-
-        const hhmm = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setAutoOptText(`auto render 1h ready • ${hhmm} (60m)`);
-      } catch (err) {
-        console.error("[Auto-Render 1h] Error:", err);
-        setAutoOptText("auto render 1h ready • retry scheduled");
-      } finally {
-        isOptimizingBusy = false;
-        syncProductionAndNotifDot();
-      }
-    };
-
-    // ==================== PIN & VAULT MODAL ====================
-    function getStoredSupabasePin() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.pin);
-        return saved && saved.length >= 4 ? saved : DEFAULT_SUPABASE_PIN;
-      } catch (_) {
-        return DEFAULT_SUPABASE_PIN;
-      }
-    }
-
-    function setStoredSupabasePin(nextPin) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.pin, nextPin);
-      } catch (_) {}
-    }
-
-    function triggerJsonDownload(filename, payloadObj) {
-      try {
-        const blob = new Blob([JSON.stringify(payloadObj, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch (err) {
-        console.error("[DownloadAsset] Error:", err);
-      }
-    }
-
-    window.viewOwnerAsset = function viewOwnerAsset(assetId) {
-      const previewEl = document.getElementById("ownerAssetDetailPreview");
-      const asset = (window.ownerProductAssets || []).find((a) => String(a.id) === String(assetId));
-      if (!previewEl || !asset) return;
-
-      const highlightsHtml = Array.isArray(asset.highlights) && asset.highlights.length
-        ? `<ul style="margin:6px 0 0 16px;">${asset.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`
-        : "";
-
-      previewEl.style.display = "block";
-      previewEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="color:var(--navy); font-size:12px;">${esc(asset.title)}</strong>
-          <button type="button" class="btn" style="padding:2px 7px; font-size:10px;" onclick="document.getElementById('ownerAssetDetailPreview').style.display='none'">Tutup</button>
-        </div>
-        <div style="color:var(--muted); margin-top:4px;">${esc(asset.summary || "")}</div>
-        ${highlightsHtml}
-      `;
-    };
-
-    window.downloadOwnerAsset = function downloadOwnerAsset(assetId) {
-      const asset = (window.ownerProductAssets || []).find((a) => String(a.id) === String(assetId));
-      if (!asset) return;
-      triggerJsonDownload(`${slugifyFilename(asset.title)}-video.json`, asset);
-    };
-
-    window.downloadAllOwnerAssets = function downloadAllOwnerAssets() {
-      const list = window.ownerProductAssets || [];
-      if (!list.length) {
-        alert("Belum ada paket video tersimpan.");
-        return;
-      }
-      triggerJsonDownload("joy-video-engine-vault.json", list);
-    };
-
-    window.deleteOwnerAsset = function deleteOwnerAsset(assetId) {
-      const list = window.ownerProductAssets || [];
-      const target = list.find((a) => String(a.id) === String(assetId));
-      if (!target) return;
-      if (!confirm(`Hapus paket video "${target.title || "video ini"}" secara permanen?`)) return;
-
-      const nextList = list.filter((a) => String(a.id) !== String(assetId));
-      saveOwnerAssets(nextList);
-      removeApprovedAssetFromPublic(assetId);
-
-      const previewEl = document.getElementById("ownerAssetDetailPreview");
-      if (previewEl) previewEl.style.display = "none";
-
-      renderSupabaseAssets();
-      renderOrdersPanel();
-      renderPublicPanel();
-      updateDashboardCounters();
-    };
-
-    function renderSupabaseAssets() {
-      const box = document.getElementById("supabaseAssetsList");
-      if (!box) return;
-
-      const assets = window.ownerProductAssets || [];
-      if (!assets.length) {
-        box.innerHTML = `<div style="font-size:11px; color:var(--muted); padding:6px 2px;">Belum ada paket video di vault owner.</div>`;
-        return;
-      }
-
-      box.innerHTML = assets
-        .map(
-          (a) => `
-          <div class="asset-item" style="flex-direction:column; align-items:stretch; gap:6px;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <span class="asset-key">${esc(a.title || "Untitled Video")}</span>
-              <span class="asset-val">${esc(a.type || "video")}</span>
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:6px;">
-              <button type="button" class="btn" style="padding:4px 8px; font-size:11px;" onclick="viewOwnerAsset('${esc(a.id)}')">Lihat</button>
-              <button type="button" class="btn btn-copy-data" style="padding:4px 8px; font-size:11px;" onclick="downloadOwnerAsset('${esc(a.id)}')">Unduh</button>
-              <button type="button" class="btn btn-delete" style="padding:4px 8px; font-size:11px;" onclick="deleteOwnerAsset('${esc(a.id)}')">Hapus</button>
-            </div>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    function showPinLockScreen(message = "") {
-      const unlockEl = document.getElementById("pinStepUnlock");
-      const unlockedEl = document.getElementById("pinStepUnlocked");
-      const inputEl = document.getElementById("supabasePinInput");
-      const errEl = document.getElementById("supabasePinError");
-
-      if (unlockEl) unlockEl.style.display = "flex";
-      if (unlockedEl) unlockedEl.style.display = "none";
-      if (errEl) errEl.textContent = message;
-      if (inputEl) {
-        inputEl.value = "";
-        setTimeout(() => inputEl.focus(), 40);
-      }
-    }
-
-    window.openSupabasePinModal = function openSupabasePinModal() {
-      const modal = document.getElementById("supabasePinModal");
-      if (!modal) return;
-      modal.classList.add("open");
-      showPinLockScreen("");
-    };
-
-    window.closeSupabasePinModal = function closeSupabasePinModal() {
-      const modal = document.getElementById("supabasePinModal");
-      if (!modal) return;
-      modal.classList.remove("open");
-      showPinLockScreen("");
-    };
-
-    window.lockSupabasePinModal = function lockSupabasePinModal() {
-      showPinLockScreen("Terkunci kembali.");
-    };
-
-    window.verifySupabasePin = function verifySupabasePin() {
-      const inputEl = document.getElementById("supabasePinInput");
-      const errEl = document.getElementById("supabasePinError");
-      const entered = String(inputEl?.value || "").trim();
-      const currentPin = getStoredSupabasePin();
-
-      if (!entered) {
-        if (errEl) errEl.textContent = "PIN wajib diisi.";
-        return;
-      }
-
-      if (entered !== currentPin) {
-        if (errEl) errEl.textContent = "PIN salah. Coba lagi.";
-        if (inputEl) inputEl.select();
-        return;
-      }
-
-      if (errEl) errEl.textContent = "";
-      document.getElementById("pinStepUnlock").style.display = "none";
-      document.getElementById("pinStepUnlocked").style.display = "flex";
-      document.getElementById("changePinStatus").textContent = "";
-      renderSupabaseAssets();
-    };
-
-    window.changeSupabasePin = function changeSupabasePin(evt) {
-      if (evt) evt.preventDefault();
-      const oldEl = document.getElementById("oldPinInput");
-      const newEl = document.getElementById("newPinInput");
-      const confEl = document.getElementById("confirmPinInput");
-      const statusEl = document.getElementById("changePinStatus");
-
-      const oldPin = String(oldEl?.value || "").trim();
-      const newPin = String(newEl?.value || "").trim();
-      const confPin = String(confEl?.value || "").trim();
-      const currentPin = getStoredSupabasePin();
-
-      if (oldPin !== currentPin) {
-        if (statusEl) {
-          statusEl.style.color = "var(--danger-text)";
-          statusEl.textContent = "PIN lama tidak sesuai.";
-        }
-        return;
-      }
-
-      if (newPin.length < 4) {
-        if (statusEl) {
-          statusEl.style.color = "var(--danger-text)";
-          statusEl.textContent = "PIN baru minimal 4 karakter.";
-        }
-        return;
-      }
-
-      if (newPin !== confPin) {
-        if (statusEl) {
-          statusEl.style.color = "var(--danger-text)";
-          statusEl.textContent = "Konfirmasi PIN baru tidak cocok.";
-        }
-        return;
-      }
-
-      setStoredSupabasePin(newPin);
-      if (oldEl) oldEl.value = "";
-      if (newEl) newEl.value = "";
-      if (confEl) confEl.value = "";
-
-      if (statusEl) {
-        statusEl.style.color = "#15803d";
-        statusEl.textContent = "PIN berhasil diganti.";
-      }
-    };
-
-    window.resetForgotPin = function resetForgotPin(context = "modal") {
-      if (!confirm("Reset PIN ke PIN awal? Lanjutkan?")) return;
-      setStoredSupabasePin(DEFAULT_SUPABASE_PIN);
-      setAppSessionUnlocked(false);
-
-      if (context === "asset") {
-        isAssetTabUnlocked = false;
-        syncAssetTabVisibility();
-        const assetInput = document.getElementById("assetTabPinInput");
-        const assetErr = document.getElementById("assetTabPinError");
-        if (assetInput) {
-          assetInput.value = "";
-          assetInput.focus();
-        }
-        if (assetErr) {
-          assetErr.style.color = "#15803d";
-          assetErr.textContent = "PIN telah direset ke PIN awal.";
-        }
-        return;
-      }
-
-      if (context === "app") {
-        const appInput = document.getElementById("appEntryPinInput");
-        const appErr = document.getElementById("appEntryPinError");
-        if (appInput) {
-          appInput.value = "";
-          appInput.focus();
-        }
-        if (appErr) {
-          appErr.style.color = "#15803d";
-          appErr.textContent = "PIN telah direset ke PIN awal.";
-        }
-        return;
-      }
-
-      const modalInput = document.getElementById("supabasePinInput");
-      const modalErr = document.getElementById("supabasePinError");
-      if (modalInput) {
-        modalInput.value = "";
-        modalInput.focus();
-      }
-      if (modalErr) {
-        modalErr.style.color = "#15803d";
-        modalErr.textContent = "PIN telah direset ke PIN awal.";
-      }
-    };
-
-    window.verifyAppEntryPin = function verifyAppEntryPin() {
-      const inputEl = document.getElementById("appEntryPinInput");
-      const errEl = document.getElementById("appEntryPinError");
-      const gateEl = document.getElementById("appEntryGate");
-      const entered = String(inputEl?.value || "").trim();
-      const currentPin = getStoredSupabasePin();
-
-      if (!entered) {
-        if (errEl) {
-          errEl.style.color = "var(--danger-text)";
-          errEl.textContent = "PIN wajib diisi.";
-        }
-        return;
-      }
-
-      if (entered !== currentPin) {
-        if (errEl) {
-          errEl.style.color = "var(--danger-text)";
-          errEl.textContent = "PIN salah. Coba lagi.";
-        }
-        if (inputEl) inputEl.select();
-        return;
-      }
-
-      if (errEl) errEl.textContent = "";
-      if (inputEl) inputEl.value = "";
-      setAppSessionUnlocked(true);
-      if (gateEl) gateEl.classList.add("unlocked");
-    };
-
-    function setAppSessionUnlocked(unlocked) {
-      try {
-        if (unlocked) {
-          sessionStorage.setItem(STORAGE_KEYS.session, "1");
-        } else {
-          sessionStorage.removeItem(STORAGE_KEYS.session);
-        }
-      } catch (_) {}
-    }
-
-    function isAppSessionUnlocked() {
-      try {
-        return sessionStorage.getItem(STORAGE_KEYS.session) === "1";
-      } catch (_) {
-        return false;
-      }
-    }
-
-    (function initAppEntryGate() {
-      const gateEl = document.getElementById("appEntryGate");
-      const inputEl = document.getElementById("appEntryPinInput");
-      if (isAppSessionUnlocked()) {
-        if (gateEl) gateEl.classList.add("unlocked");
-        return;
-      }
-      if (gateEl) gateEl.classList.remove("unlocked");
-      if (inputEl) {
-        setTimeout(() => inputEl.focus(), 50);
-      }
-    })();
-
-    // ==================== COPY & MOVE DATA ====================
-    function setTransferStatus(sourceKey, msg) {
-      const el = document.getElementById(`transferStatus-${sourceKey}`);
-      if (el) {
-        el.textContent = msg;
-      }
-    }
-
-    function normalizeTransferredItem(item, sourceKey, targetKey, index) {
-      const baseTitle = item?.title || item?.name || item?.product_name || item?.product_title || item?.order_code || item?.message || `Video ${index + 1}`;
-      const uniqueSuffix = `${Date.now().toString(36)}-${index + 1}`;
-      const itemType = item?.type || item?.category || "shorts";
-      const itemSummary = item?.summary || `Video pack transferred from ${SECTIONS[sourceKey]?.title || sourceKey}.`;
-      const itemHighlights = Array.isArray(item?.highlights) && item.highlights.length
-        ? item.highlights.slice(0, 3)
-        : [
-            `Source: ${SECTIONS[sourceKey]?.title || sourceKey}`,
-            "Hook, scene prompts & voiceover notes",
-            "JOY VIDEO ENGINE"
-          ];
-
-      if (targetKey === "worklog") {
-        return {
-          id: `wrk-${uniqueSuffix}`,
-          mode: `Queue (${SECTIONS[sourceKey]?.title || sourceKey})`,
-          product_name: baseTitle,
-          qty: Math.max(1, parseInt(item?.qty || "1", 10) || 1),
-          progress: item?.progress || "25%"
-        };
-      }
-
-      if (targetKey === "orders") {
-        return {
-          id: `ast-${uniqueSuffix}`,
-          title: baseTitle,
-          type: itemType,
-          format: item?.format || "Script + Scene Prompts + Thumb",
-          created_date: item?.created_date || new Date().toLocaleDateString("en-GB"),
-          qa_score: item?.qa_score || "9/10",
-          price: item?.price || "45s • 9:16",
-          approved: false,
-          published_gumroad: false,
-          gumroad_url: item?.gumroad_url || item?.url || buildPublishUrl(baseTitle),
-          image: item?.image || buildVideoCardPreviewDataUri(baseTitle, itemType.toUpperCase()),
-          summary: itemSummary,
-          highlights: itemHighlights
-        };
-      }
-
-      if (targetKey === "public") {
-        return {
-          id: `pub-${uniqueSuffix}`,
-          title: baseTitle,
-          type: itemType,
-          summary: itemSummary,
-          highlights: itemHighlights,
-          gumroad_url: item?.gumroad_url || item?.url || ""
-        };
-      }
-
-      if (targetKey === "pipeline") {
-        return {
-          id: `pip-${uniqueSuffix}`,
-          title: baseTitle,
-          type: itemType,
-          target: item?.target || `From ${SECTIONS[sourceKey]?.title || sourceKey}`,
-          status: item?.status || "QUEUED"
-        };
-      }
-
-      return {
-        id: `pnd-${uniqueSuffix}`,
-        title: baseTitle,
-        type: itemType,
-        status: item?.status || "IDEA READY"
-      };
-    }
-
-    async function persistTransferredItems(targetKey, normalizedItems) {
-      if (targetKey === "orders" && Array.isArray(normalizedItems) && normalizedItems.length > 0) {
-        const existing = window.ownerProductAssets || [];
-        saveOwnerAssets([...existing, ...normalizedItems]);
-      }
-    }
-
-    window.copySectionData = async function copySectionData(sourceKey) {
-      const sel = document.getElementById(`transferTarget-${sourceKey}`);
-      const targetKey = sel?.value;
-      const srcCfg = SECTIONS[sourceKey];
-      const dstCfg = SECTIONS[targetKey];
-
-      if (!srcCfg || !dstCfg || sourceKey === targetKey || isDeletingBusy) return;
-
-      const sourceList = srcCfg.getList();
-      if (!Array.isArray(sourceList) || !sourceList.length) {
-        setTransferStatus(sourceKey, "Tidak ada data untuk disalin.");
-        return;
-      }
-
-      const textSnapshot = JSON.stringify(sourceList, null, 2);
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(textSnapshot);
-        }
-      } catch (_) {}
-
-      const copiedItems = sourceList.map((item, idx) =>
-        normalizeTransferredItem(item, sourceKey, targetKey, idx)
-      );
-
-      isDeletingBusy = true;
-      syncProductionAndNotifDot();
-      try {
-        await persistTransferredItems(targetKey, copiedItems);
-        dstCfg.setList([...dstCfg.getList(), ...copiedItems]);
-
-        requestAnimationFrame(() => {
-          dstCfg.render();
-          updateDashboardCounters();
-        });
-        setTransferStatus(sourceKey, `Tersalin ${copiedItems.length} data ke ${dstCfg.title}.`);
-      } catch (err) {
-        console.error("[CopyData] Error:", err);
-        setTransferStatus(sourceKey, "Gagal menyalin data.");
-      } finally {
-        isDeletingBusy = false;
-        syncProductionAndNotifDot();
-      }
-    };
-
-    window.moveSectionData = async function moveSectionData(sourceKey) {
-      const sel = document.getElementById(`transferTarget-${sourceKey}`);
-      const targetKey = sel?.value;
-      const srcCfg = SECTIONS[sourceKey];
-      const dstCfg = SECTIONS[targetKey];
-
-      if (!srcCfg || !dstCfg || sourceKey === targetKey || isDeletingBusy) return;
-
-      const sourceList = srcCfg.getList();
-      if (!Array.isArray(sourceList) || !sourceList.length) {
-        setTransferStatus(sourceKey, "Tidak ada data untuk dipindahkan.");
-        return;
-      }
-
-      if (!confirm(`Pindahkan ${sourceList.length} data dari ${srcCfg.title} ke ${dstCfg.title}?`)) {
-        return;
-      }
-
-      const movedItems = sourceList.map((item, idx) =>
-        normalizeTransferredItem(item, sourceKey, targetKey, idx)
-      );
-
-      isDeletingBusy = true;
-      syncProductionAndNotifDot();
-      try {
-        await persistTransferredItems(targetKey, movedItems);
-        dstCfg.setList([...dstCfg.getList(), ...movedItems]);
-        srcCfg.setList([]);
-
-        requestAnimationFrame(() => {
-          srcCfg.render();
-          dstCfg.render();
-          updateDashboardCounters();
-        });
-        setTransferStatus(sourceKey, `Dipindahkan ${movedItems.length} data ke ${dstCfg.title}.`);
-      } catch (err) {
-        console.error("[MoveData] Error:", err);
-        setTransferStatus(sourceKey, "Gagal memindahkan data.");
-      } finally {
-        isDeletingBusy = false;
-        syncProductionAndNotifDot();
-      }
-    };
-
-    renderAllSections();
-    updateDashboardCounters();
-    setAutoOptText("auto render 1h ready • 60m");
-
-    setInterval(() => {
-      runHourlyAutoOptimization();
-    }, ONE_HOUR_MS);
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("[SW] Registration failed:", err);
-        });
-      });
-    }
-  </script>
-
-  <div id="supabasePinModal" class="pin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
-    <div class="pin-modal" style="max-width:520px; max-height:88vh; overflow-y:auto;">
-      <div class="pin-modal-head">
-        <h2 id="pinModalTitle" class="pin-modal-title">Kunci &amp; PIN Video Vault</h2>
-        <button type="button" class="btn" onclick="closeSupabasePinModal()">Close</button>
-      </div>
-
-      <div id="pinStepUnlock" style="display:flex; flex-direction:column; gap:10px;">
-        <p style="font-size:12px; color:var(--muted);">
-          Khusus owner: masukkan PIN untuk melihat, mengunduh, dan menghapus paket video di vault, atau mengganti PIN.
-        </p>
-        <input
-          id="supabasePinInput"
-          type="password"
-          inputmode="numeric"
-          maxlength="12"
-          class="pin-field"
-          placeholder="Masukkan PIN..."
-          onkeydown="if(event.key==='Enter') verifySupabasePin();"
-        />
-        <div id="supabasePinError" class="pin-error"></div>
-        <div class="pin-actions" style="justify-content:space-between;">
-          <button type="button" class="btn" onclick="resetForgotPin('modal')">Lupa PIN?</button>
-          <button type="button" class="btn btn-orange" onclick="verifySupabasePin()">Unlock</button>
-        </div>
-      </div>
-
-      <div id="pinStepUnlocked" style="display:none; flex-direction:column; gap:12px;">
-        <div class="asset-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span style="font-weight:800; color:var(--navy); font-size:12px;">Paket Video / Vault Owner</span>
-            <button type="button" class="btn" style="padding:4px 8px; font-size:11px;" onclick="downloadAllOwnerAssets()">Unduh Semua (.json)</button>
-          </div>
-          <div id="ownerAssetDetailPreview" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:9px; font-size:11px; color:var(--text);"></div>
-          <div id="supabaseAssetsList" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-
-        <form class="pin-divider" onsubmit="changeSupabasePin(event)">
-          <div style="font-weight:800; color:var(--navy); font-size:12px;">Ganti PIN</div>
-          <input
-            id="oldPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="12"
-            class="pin-field"
-            placeholder="PIN lama..."
-            required
-          />
-          <input
-            id="newPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="12"
-            class="pin-field"
-            placeholder="PIN baru (min. 4 digit)..."
-            required
-          />
-          <input
-            id="confirmPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="12"
-            class="pin-field"
-            placeholder="Ulangi PIN baru..."
-            required
-          />
-          <div id="changePinStatus" class="pin-error"></div>
-          <div class="pin-actions">
-            <button type="button" class="btn" onclick="lockSupabasePinModal()">Lock</button>
-            <button type="submit" class="btn btn-orange">Simpan PIN Baru</button>
-          </div>
-        </form>
+  <div class="c">
+    <h2>Tinjau Hasil</h2>
+    <div class="ac" id="tabs"></div>
+    <div id="list"></div>
+    <button onclick="unduhSemua()">Unduh Semua yang Disetujui</button>
+  </div>
+
+  <div class="c">
+    <h2>Pengaturan (sekali saja)</h2>
+    <label>Kunci API Gemini (gratis di aistudio.google.com)</label>
+    <input id="sKey" type="password" placeholder="Tempel kunci API">
+    <div class="ac" style="flex-wrap:nowrap">
+      <div style="flex:1"><label>Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
+      <div style="flex:1"><label>Suara</label>
+        <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
       </div>
     </div>
+    <label>Model naskah</label><input id="sModel" value="gemini-2.5-flash">
+    <label>Model suara</label><input id="sTts" value="gemini-2.5-flash-preview-tts">
+    <button onclick="simpanSet()">Simpan Pengaturan</button>
+    <div id="sst" class="st"></div>
   </div>
+
+  <div class="c">
+    <h2>Catatan penting</h2>
+    <ol>
+      <li>Mesin berjalan di dalam aplikasi ini. Kalau layar mati atau aplikasi ditutup, mesin berhenti dan melanjutkan saat dibuka lagi.</li>
+      <li>Tema dimulai dari psikologi sehari-hari. Kalau topiknya mulai habis, mesin pindah sendiri ke tema serupa (bias kognitif, kebiasaan, komunikasi, dan lainnya).</li>
+      <li>Kuota gratis Google untuk suara AI terbatas. Kalau habis, video tetap dibuat tapi tanpa suara dan diberi tanda. Kuota biasanya pulih keesokan hari.</li>
+      <li>Periksa tiap video sebelum diposting. Anda yang bertanggung jawab atas isinya.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={g(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(_){return d}},s(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const W=720,H=1280;
+const cv=$('cv'),ctx=cv.getContext('2d');
+const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+
+// ================= GAMBAR (ilustrasi adegan) =================
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function person(c,x,y,s,col,mood,bob){
+  y+=bob;
+  c.fillStyle=col;rr(c,x-58*s,y-175*s,116*s,175*s,44*s);c.fill();
+  c.fillStyle='#f1c9a5';c.beginPath();c.arc(x,y-218*s,48*s,0,7);c.fill();
+  c.fillStyle='#2b1d14';c.beginPath();c.arc(x,y-226*s,50*s,Math.PI,0);c.fill();
+  c.beginPath();c.arc(x-17*s,y-214*s,5*s,0,7);c.arc(x+17*s,y-214*s,5*s,0,7);c.fill();
+  c.strokeStyle='#2b1d14';c.lineWidth=Math.max(2,4*s);c.beginPath();
+  if(mood==='sad')c.arc(x,y-182*s,16*s,Math.PI*1.15,Math.PI*1.85);
+  else if(mood==='happy')c.arc(x,y-200*s,18*s,Math.PI*.15,Math.PI*.85);
+  else if(mood==='think'){c.moveTo(x-12*s,y-194*s);c.lineTo(x+14*s,y-198*s)}
+  else{c.moveTo(x-14*s,y-194*s);c.lineTo(x+14*s,y-194*s)}
+  c.stroke();
+}
+function spiral(c,x,y,t,col){
+  c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.beginPath();
+  for(let a=0;a<18;a+=.2){const r=a*5+Math.sin(t*2)*3,px=x+Math.cos(a+t*1.5)*r,py=y+Math.sin(a+t*1.5)*r;a?c.lineTo(px,py):c.moveTo(px,py)}
+  c.stroke();
+}
+function emoji(c,ch,x,y,size,a){c.globalAlpha=a;c.font=size+'px '+EMO;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y);c.globalAlpha=1}
+function wrapLines(c,text,maxW){
+  const words=text.split(/\s+/).filter(Boolean),lines=[];let cur=[],w=0,i=0;
+  const sp=c.measureText(' ').width;
+  words.forEach(wd=>{const ww=c.measureText(wd).width;
+    if(cur.length&&w+sp+ww>maxW){lines.push(cur);cur=[];w=0}
+    cur.push({wd,w:ww,i:i++});w+=(cur.length>1?sp:0)+ww});
+  if(cur.length)lines.push(cur);return {lines,n:i,sp};
+}
+function drawFrame(V,idx,p,t){
+  const c=ctx,sc=V.scenes[idx],th=V.th;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,th.a);g.addColorStop(1,th.b);c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++){
+    const x=(i*97+t*10*(i%2?1:-1)+W*10)%W,y=H-((t*(14+i*3)+i*160)%H);
+    c.globalAlpha=.08;c.fillStyle=i%2?'#fff':th.acc;c.beginPath();c.arc(x,y,20+(i%3)*14,0,7);c.fill();
+  }
+  c.globalAlpha=1;
+  const bob=Math.sin(t*2)*6,feet=930;
+  if(sc.v==='spot'){
+    c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(300,330);c.lineTo(420,330);c.lineTo(600,feet+10);c.lineTo(120,feet+10);c.closePath();c.fill();
+  }
+  if(sc.v==='crowd'){
+    [[110,'👍'],[210,'🙂'],[510,'🙂'],[610,'👍']].forEach(([x,e],i)=>{
+      person(c,x,feet-10,.7,'#64748b','flat',Math.sin(t*2+i)*4);
+      emoji(c,e,x,feet-230,56,.9);
+    });
+  }
+  if(sc.v==='split'){
+    person(c,190,feet,1.05,'#64748b','happy',bob);emoji(c,'✨',190,feet-300,70,1);
+    person(c,530,feet,1.05,th.body,'sad',bob);emoji(c,'⚖️',360,600,90,1);
+  }else{
+    const s=sc.v==='icon'?.9:(sc.v==='crowd'?1.3:1.5);
+    person(c,360,feet,s,th.body,sc.mood,bob);
+  }
+  if(sc.v==='swirl')spiral(c,360,430,t,th.acc);
+  if(sc.v==='icon')emoji(c,sc.icon||'💡',360,560+Math.sin(t*2.2)*12,250,1);
+  const pos=[[120,520],[600,570],[140,780],[590,810]];
+  (sc.emo||[]).forEach((e,i)=>{const q=pos[i%4];emoji(c,e,q[0],q[1]+Math.sin(t*1.8+i*1.7)*14,86,Math.min(1,p*6+.3))});
+  // progres adegan
+  const n=V.scenes.length,bw=(W-80)/n;
+  for(let i=0;i<n;i++){c.fillStyle='rgba(255,255,255,.25)';c.fillRect(40+i*bw+2,44,bw-4,6);
+    c.fillStyle=th.acc;c.fillRect(40+i*bw+2,44,(bw-4)*(i<idx?1:i===idx?p:0),6)}
+  // teks judul
+  c.textAlign='center';c.textBaseline='alphabetic';
+  c.globalAlpha=Math.min(1,p*8+.15);c.fillStyle='#fff';c.font='bold 54px Arial, sans-serif';
+  const cl=wrapLines(c,sc.cap,620);
+  cl.lines.forEach((ln,li)=>{
+    const txt=ln.map(x=>x.wd).join(' ');c.fillText(txt,W/2,150+li*66);
+  });
+  c.globalAlpha=1;
+  // subtitle bertahap
+  c.fillStyle='rgba(0,0,0,.55)';rr(c,36,1000,648,236,22);c.fill();
+  c.font='600 30px Arial, sans-serif';c.textAlign='left';
+  const sw=wrapLines(c,sc.t,590),k=Math.floor(sw.n*p+.01);
+  sw.lines.slice(0,5).forEach((ln,li)=>{
+    let x=66;
+    ln.forEach(o=>{c.fillStyle=o.i<k?'#fff':'rgba(255,255,255,.3)';c.fillText(o.wd,x,1050+li*40);x+=o.w+sw.sp});
+  });
+  c.fillStyle=th.acc;c.font='bold 20px Arial, sans-serif';c.textAlign='center';c.fillText(V.brand||'JOY STUDIO',W/2,1262);
+}
+
+// ================= UTIL & DATA =================
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const slug=s=>String(s||'video').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'video';
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const PAL=[{a:'#1b2a4a',b:'#0f1830',acc:'#e67e22',body:'#e67e22'},{a:'#2a1f4d',b:'#120d2b',acc:'#a78bfa',body:'#8b5cf6'},{a:'#0f3a40',b:'#08202a',acc:'#2dd4bf',body:'#14b8a6'},{a:'#3b1f2a',b:'#1f0f17',acc:'#fb7185',body:'#f43f5e'},{a:'#1f3a1f',b:'#0f200f',acc:'#a3e635',body:'#84cc16'},{a:'#3a2f12',b:'#1f1a08',acc:'#fbbf24',body:'#f59e0b'}];
+const VOK=['solo','crowd','swirl','icon','split','spot'],MOK=['sad','flat','happy','think'];
+const CATS=[
+ 'psikologi sehari-hari (emosi, pikiran, hubungan, kebiasaan)',
+ 'bias kognitif dan cara otak mengambil keputusan',
+ 'kebiasaan dan produktivitas berbasis sains perilaku',
+ 'komunikasi dan hubungan antar manusia',
+ 'ketahanan mental dan pengelolaan stres sehari-hari',
+ 'psikologi uang dan perilaku konsumen',
+ 'motivasi dan pengembangan diri',
+ 'filosofi hidup praktis dan stoikisme'
+];
+const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+let items=[],urls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
+try{used=JSON.parse(LS.g('js_used','[]'))||[]}catch(_){used=[]}
+
+// ---------- penyimpanan video (IndexedDB) ----------
+let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('joy_studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('v',mode);const r=fn(t.objectStore('v'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const putV=v=>tx('readwrite',s=>s.put(v));
+const delV=id=>tx('readwrite',s=>s.delete(id));
+const allV=()=>tx('readonly',s=>s.getAll());
+
+// ---------- pengaturan ----------
+function simpanSet(){
+  LS.s('js_key',$('sKey').value.trim());LS.s('js_target',$('sTarget').value||'12');LS.s('js_voice',$('sVoice').value);
+  LS.s('js_model',$('sModel').value.trim()||'gemini-2.5-flash');LS.s('js_tts',$('sTts').value.trim()||'gemini-2.5-flash-preview-tts');
+  $('sst').textContent='Tersimpan.';renderStats();
+}
+function loadSet(){
+  $('sKey').value=LS.g('js_key','');$('sTarget').value=LS.g('js_target','12');$('sVoice').value=LS.g('js_voice','Kore');
+  $('sModel').value=LS.g('js_model','gemini-2.5-flash');$('sTts').value=LS.g('js_tts','gemini-2.5-flash-preview-tts');
+}
+const target=()=>Math.max(1,+LS.g('js_target','12')||12);
+function madeToday(){try{const m=JSON.parse(LS.g('js_made','{}'));return m.day===today()?m.n:0}catch(_){return 0}}
+function incMade(){LS.s('js_made',JSON.stringify({day:today(),n:madeToday()+1}))}
+function setSt(t,err){const e=$('mst');e.textContent=t;e.style.color=err?'#be123c':''}
+function setProg(f){$('bar').style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%'}
+function renderStats(){
+  $('stT').textContent=madeToday()+'/'+target();
+  $('stR').textContent=items.filter(i=>i.status!=='approved').length;
+  $('stA').textContent=items.filter(i=>i.status==='approved').length;
+}
+
+// ================= NASKAH (AI) =================
+async function gemini(model,body){
+  const key=LS.g('js_key','');
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error('Gagal ('+r.status+'): '+m)}
+  return r.json();
+}
+async function askScript(prompt){
+  const j=await gemini(LS.g('js_model','gemini-2.5-flash'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9}});
+  const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+  const o=JSON.parse(txt.replace(/```json|```/g,'').trim());
+  return Array.isArray(o)?o[0]:o;
+}
+const SKEMA='{"judul":string,"scenes":[{"cap":teks layar maksimal 6 kata,"t":narasi,"v":"solo"|"crowd"|"swirl"|"icon"|"split"|"spot","mood":"sad"|"flat"|"happy"|"think","emo":[2 emoji],"icon":1 emoji}]}';
+const ATURAN='Aturan: isi harus akurat dan berdasar konsep yang dikenal; jangan mendiagnosis; jangan klaim berlebihan atau menjanjikan kesembuhan; bahasa hangat dan sederhana; untuk topik berat sarankan bicara dengan psikolog atau orang terpercaya. Tiap video 7 adegan: adegan 1 pembuka yang membuat penasaran, adegan 2-6 isi, adegan 7 penutup dengan ajakan menyimpan atau membagikan. Narasi tiap adegan 15-30 kata.';
+const em=s=>Array.from(String(s||'')).slice(0,2).join('');
+function clean(o){
+  if(!o||!Array.isArray(o.scenes))return null;
+  const scenes=o.scenes.slice(0,8).map(s=>({cap:String(s.cap||'').slice(0,60),t:String(s.t||'').slice(0,320),v:VOK.includes(s.v)?s.v:'solo',mood:MOK.includes(s.mood)?s.mood:'flat',icon:em(s.icon)||'💡',emo:Array.isArray(s.emo)&&s.emo.length?s.emo.slice(0,3).map(em):['💭']})).filter(s=>s.t);
+  if(scenes.length<3)return null;
+  scenes.forEach(s=>{if(!s.cap)s.cap=s.t.split(' ').slice(0,5).join(' ')});
+  return {judul:String(o.judul||'Video baru').slice(0,70),scenes};
+}
+async function newScript(){
+  let ci=(+LS.g('js_cat','0'))%CATS.length;
+  for(let hop=0;hop<CATS.length;hop++){
+    const cat=CATS[ci];
+    const avoid=used.filter(u=>u.c===ci).slice(-80).map(u=>u.t).join('; ')||'belum ada';
+    for(let t=0;t<2;t++){
+      const p=`Kamu penulis konten edukasi populer berbahasa Indonesia untuk video pendek vertikal. Buat 1 video tentang topik dari kategori: ${cat}. Hindari topik/judul yang sudah dipakai: ${avoid}. ${t?'Judul sebelumnya sudah pernah dipakai, pilih topik yang benar-benar baru. ':''}${ATURAN} Balas HANYA JSON: ${SKEMA}`;
+      let sc=null;try{sc=clean(await askScript(p))}catch(e){if(/429|quota|RESOURCE|API key|403/i.test(e.message))throw e}
+      if(sc&&!used.some(u=>norm(u.t)===norm(sc.judul))){sc.cat=cat;sc.ci=ci;return sc}
+    }
+    ci=(ci+1)%CATS.length;LS.s('js_cat',String(ci));
+    setSt('Topik kategori itu mulai habis, pindah ke tema serupa: '+CATS[ci]);
+  }
+  throw new Error('Semua kategori sudah terpakai. Hubungi Claude untuk menambah tema baru.');
+}
+async function reviseScript(item){
+  const old={judul:item.nama,scenes:item.script.scenes.map(s=>({cap:s.cap,t:s.t,v:s.v,mood:s.mood,emo:s.emo,icon:s.icon}))};
+  const p=`Perbaiki naskah video berikut sesuai catatan pemilik. Catatan: "${item.note}". Naskah lama (JSON): ${JSON.stringify(old)}. ${ATURAN} Balas HANYA JSON: ${SKEMA}`;
+  const sc=clean(await askScript(p));
+  if(!sc)throw new Error('Hasil revisi tidak terbaca.');
+  return sc;
+}
+
+// ================= SUARA (AI) =================
+async function genAudio(text){
+  const j=await gemini(LS.g('js_tts','gemini-2.5-flash-preview-tts'),{
+    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
+  });
+  const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
+  if(!part)throw new Error('Suara AI tidak mengembalikan audio.');
+  const rate=+((/rate=(\d+)/.exec(part.inlineData.mimeType||'')||[])[1])||24000;
+  const bin=atob(part.inlineData.data),n=Math.floor(bin.length/2);
+  const buf=AC.createBuffer(1,n,rate),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
+  return buf;
+}
+
+// ================= RENDER VIDEO =================
+function renderVideo(sc,buf){
+  const V={th:sc.th,scenes:sc.scenes,brand:'JOY • EDUKASI SEHARI-HARI'};
+  const lens=sc.scenes.map(s=>s.t.length),sum=lens.reduce((a,b)=>a+b,0);
+  const audioDur=buf?buf.duration:sum*0.068,lead=0.4,tail=1.0,total=lead+audioDur+tail;
+  const bounds=[];let acc=lead;
+  sc.scenes.forEach((s,i)=>{const d=audioDur*lens[i]/sum;bounds.push([acc,acc+d]);acc+=d});
+  bounds[0][0]=0;bounds[bounds.length-1][1]=total;
+  const tracks=[...cv.captureStream(30).getVideoTracks()];
+  let src=null;
+  if(buf){const dest=AC.createMediaStreamDestination();src=AC.createBufferSource();src.buffer=buf;src.connect(dest);tracks.push(...dest.stream.getAudioTracks())}
+  const mt=MIMES.find(m=>typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported(m))||'';
+  if(typeof MediaRecorder==='undefined')return Promise.reject(new Error('Perekaman video tidak didukung di browser ini.'));
+  const rec=new MediaRecorder(new MediaStream(tracks),mt?{mimeType:mt,videoBitsPerSecond:2500000}:undefined);
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  return new Promise((res,rej)=>{
+    let hid=false;
+    const vc=()=>{if(document.hidden)hid=true};
+    document.addEventListener('visibilitychange',vc);
+    rec.onstop=()=>{document.removeEventListener('visibilitychange',vc);hid?rej(new Error('HIDDEN')):res({blob:new Blob(chunks,{type:(mt||'video/webm').split(';')[0]}),mime:(mt||'video/webm').split(';')[0]})};
+    rec.start(1000);
+    const t0=performance.now();
+    if(src)src.start(AC.currentTime+lead);
+    function fr(now){
+      const t=(now-t0)/1000;
+      let idx=bounds.findIndex(b=>t<b[1]);if(idx<0)idx=bounds.length-1;
+      const b=bounds[idx],p=Math.max(0,Math.min(1,(t-b[0])/Math.max(.1,(b[1]-b[0])*0.92)));
+      drawFrame(V,idx,p,t);setProg(t/total);
+      if(t<total)requestAnimationFrame(fr);
+      else{try{src&&src.stop()}catch(_){};setTimeout(()=>rec.stop(),300)}
+    }
+    requestAnimationFrame(fr);
+  });
+}
+
+// ================= PEKERJAAN OTOMATIS =================
+function nextJob(){
+  const rev=items.find(i=>i.status==='revisi');
+  if(rev)return {type:'rev',item:rev};
+  if(madeToday()<target())return {type:'new'};
+  return null;
+}
+async function runJob(job){
+  let sc,item;
+  if(job.type==='rev'){
+    item=job.item;setSt('Merevisi: '+item.nama+'...');
+    sc=await reviseScript(item);sc.th=item.script.th;sc.cat=item.script.cat;sc.ci=item.script.ci;
+  }else{
+    setSt('Menulis naskah baru ('+(madeToday()+1)+' dari '+target()+')...');
+    sc=await newScript();sc.th=PAL[madeToday()%PAL.length];
+  }
+  setSt('Membuat suara AI...');setProg(0);
+  let buf=null,silent=false;
+  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'))}catch(e){silent=true;setSt('Suara AI gagal ('+e.message.slice(0,80)+'). Video dibuat tanpa suara.',true);await sleep(2500)}
+  let r=null;
+  for(let t=0;t<4&&!r;t++){
+    try{setSt('Merender video, jangan tutup aplikasi...');r=await renderVideo(sc,buf)}
+    catch(e){
+      if(e.message!=='HIDDEN')throw e;
+      setSt('Layar sempat tertutup. Menunggu aplikasi terbuka lagi...',true);
+      while(document.hidden)await sleep(1000);await sleep(800);
+    }
+  }
+  if(!r)throw new Error('Render gagal berulang karena layar tertutup.');
+  if(job.type==='rev'){
+    item.script=sc;item.nama=sc.judul;item.status='review';item.note='';item.rev=(item.rev||0)+1;
+  }else{
+    item={id:'v'+Date.now().toString(36),nama:sc.judul,cat:sc.cat,script:sc,status:'review',rev:0,note:'',created:Date.now()};
+    used.push({t:sc.judul,c:sc.ci});LS.s('js_used',JSON.stringify(used.slice(-400)));
+    incMade();items.unshift(item);
+  }
+  item.blob=r.blob;item.mime=r.mime;item.silent=silent;
+  if(urls[item.id]){URL.revokeObjectURL(urls[item.id]);delete urls[item.id]}
+  await putV(item);
+  setProg(1);renderAll();
+  setSt('Selesai: '+item.nama+'. Silakan tinjau di bawah.');
+}
+async function loop(){
+  if(running)return;running=true;
+  while(auto){
+    const job=nextJob();
+    if(!job){setSt('Target hari ini tercapai ('+madeToday()+'/'+target()+'). Menunggu revisi atau hari berikutnya.');renderStats();await sleep(30000);continue}
+    try{await runJob(job);errRun=0}
+    catch(e){
+      errRun++;const m=e.message||'Galat';
+      setSt('Gagal: '+m+(errRun>=6?' Mesin dihentikan.':' Mencoba lagi sebentar lagi.'),true);
+      if(errRun>=6){matikan();break}
+      await sleep(/429|quota|RESOURCE/i.test(m)?65000:20000);
+    }
+  }
+  running=false;
+}
+async function nyalakan(){
+  if(auto)return;
+  if(!LS.g('js_key','')){setSt('Isi dan simpan kunci API dulu di Pengaturan.',true);return}
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  try{await AC.resume()}catch(_){}
+  try{wake=await navigator.wakeLock.request('screen')}catch(_){}
+  auto=true;errRun=0;$('btnAuto').textContent='Matikan Mesin';setSt('Mesin menyala...');loop();
+}
+function matikan(){
+  auto=false;try{wake&&wake.release()}catch(_){};wake=null;
+  $('btnAuto').textContent='Nyalakan Mesin Otomatis';setSt('Mesin dimatikan (pekerjaan yang sedang jalan diselesaikan dulu).');
+}
+function toggleAuto(){auto?matikan():nyalakan()}
+document.addEventListener('visibilitychange',async()=>{
+  if(auto&&!document.hidden&&!wake){try{wake=await navigator.wakeLock.request('screen')}catch(_){}}
+});
+
+// ================= TINJAU: SETUJUI / REVISI / UNDUH =================
+function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]}
+function setFil(f){fil=f;renderAll()}
+function renderTabs(){
+  const r=items.filter(i=>i.status!=='approved').length,a=items.filter(i=>i.status==='approved').length;
+  $('tabs').innerHTML=[['review','Perlu ditinjau ('+r+')'],['approved','Disetujui ('+a+')'],['all','Semua ('+items.length+')']].map(([k,l])=>`<button class="${fil===k?'on':''}" onclick="setFil('${k}')">${l}</button>`).join('');
+}
+function renderList(){
+  const playing=[...document.querySelectorAll('#list video')].some(v=>!v.paused&&!v.ended);
+  if(playing){setTimeout(renderList,3000);return}
+  const l=items.filter(i=>fil==='all'||(fil==='approved'?i.status==='approved':i.status!=='approved'));
+  $('list').innerHTML=l.length?l.map(it=>{
+    const bd=it.status==='approved'?'<span class="bd ok">DISETUJUI</span>':it.status==='revisi'?'<span class="bd rv">MENUNGGU REVISI</span>':'<span class="bd">PERLU DITINJAU</span>';
+    return `<div class="it"><div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''}</div>
+      <h3>${esc(it.nama)}</h3>
+      <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; revisi ke-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
+      <video src="${urlOf(it)}" controls playsinline preload="metadata"></video>
+      <div class="ac">
+        ${it.status==='approved'?'':`<button class="g" onclick="setujui('${it.id}')">Setujui</button><button onclick="revisi('${it.id}')">Revisi</button>`}
+        <button onclick="unduh('${it.id}')">Unduh</button>
+        <button class="d" onclick="hapus('${it.id}')">Hapus</button>
+      </div></div>`}).join(''):'<div class="st">Belum ada video di bagian ini.</div>';
+}
+function renderAll(){renderStats();renderTabs();renderList()}
+async function setujui(id){const it=items.find(x=>x.id===id);if(!it)return;it.status='approved';await putV(it);renderAll()}
+async function revisi(id){
+  const n=prompt('Tulis catatan revisi. Contoh: lebih singkat, bahasa lebih santai, ganti topik, ubah pembukaan.');
+  if(!n||!n.trim())return;
+  const it=items.find(x=>x.id===id);if(!it)return;
+  it.status='revisi';it.note=n.trim().slice(0,200);await putV(it);renderAll();
+  if(!auto)setSt('Revisi masuk antrean. Nyalakan mesin untuk memprosesnya.');
+}
+function unduh(id){
+  const it=items.find(x=>x.id===id);if(!it||!it.blob)return;
+  const ext=(it.mime||'').includes('mp4')?'mp4':'webm';
+  const a=document.createElement('a');a.href=urlOf(it);a.download=slug(it.nama)+'.'+ext;document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+async function unduhSemua(){
+  const l=items.filter(x=>x.status==='approved');
+  if(!l.length){setSt('Belum ada video yang disetujui.',true);return}
+  for(const x of l){unduh(x.id);await sleep(1300)}
+}
+async function hapus(id){
+  if(!confirm('Hapus video ini?'))return;
+  if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}
+  items=items.filter(x=>x.id!==id);await delV(id);renderAll();
+}
+
+// ================= MULAI =================
+(async function init(){
+  loadSet();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  try{items=(await allV())||[];items.sort((a,b)=>(b.created||0)-(a.created||0))}catch(_){items=[]}
+  renderAll();
+})();
+</script>
 </body>
 </html>
