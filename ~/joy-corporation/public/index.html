@@ -1,0 +1,75 @@
+<script src="/guard-recovery.js"></script>
+<script>
+  (function () {
+    function bindSafeTrigger(selectorOrText, actionName, targetFnName) {
+      const buttons = Array.from(document.querySelectorAll("button, [role='button']"));
+      const matched = buttons.filter((el) => {
+        const txt = (el.textContent || "").trim().toLowerCase();
+        return txt.includes(String(selectorOrText).toLowerCase());
+      });
+
+      matched.forEach((btn) => {
+        if (btn.dataset.joyGuardedBound === "1") return;
+        btn.dataset.joyGuardedBound = "1";
+
+        btn.addEventListener(
+          "click",
+          async (ev) => {
+            if (!window.JoyGuardRecovery) return;
+            const check = window.JoyGuardRecovery.canRun(actionName, 1800);
+            if (!check.allowed) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              return;
+            }
+            window.JoyGuardRecovery.reset();
+            if (targetFnName && typeof window[targetFnName] === "function") {
+              await window[targetFnName]();
+            }
+          },
+          true
+        );
+      });
+    }
+
+    function wrapGlobalFunction(fnName, actionName) {
+      const original = window[fnName];
+      if (typeof original !== "function" || original._joyWrapped) return;
+
+      const wrapped = async function (...args) {
+        if (!window.JoyGuardRecovery) {
+          return await original.apply(this, args);
+        }
+        window.JoyGuardRecovery.reset();
+        const check = window.JoyGuardRecovery.canRun(actionName, 1800);
+        if (!check.allowed) {
+          return { ok: false, skipped: true, reason: "COOLDOWN_ACTIVE" };
+        }
+        return await original.apply(this, args);
+      };
+
+      wrapped._joyWrapped = true;
+      window[fnName] = wrapped;
+    }
+
+    function initJoyProductionBridge() {
+      if (window.JoyGuardRecovery) {
+        window.JoyGuardRecovery.reset();
+      }
+      wrapGlobalFunction("StartEngine", "StartEngine");
+      wrapGlobalFunction("startEngine", "StartEngine");
+      wrapGlobalFunction("BatchFullVideo", "BatchFullVideo");
+      wrapGlobalFunction("batchFullVideo", "BatchFullVideo");
+
+      bindSafeTrigger("setujui", "ApproveProduction", null);
+      bindSafeTrigger("startengine", "StartEngine", "StartEngine");
+      bindSafeTrigger("batchfullvideo", "BatchFullVideo", "BatchFullVideo");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initJoyProductionBridge);
+    } else {
+      initJoyProductionBridge();
+    }
+  })();
+</script>
