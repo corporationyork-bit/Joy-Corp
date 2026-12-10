@@ -66,7 +66,12 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 .qr-wrap canvas{width:190px;height:190px;image-rendering:pixelated;background:#fff;border-radius:8px;padding:6px;border:1px solid #e2e8f0}
 .sub-box{border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fcfdff}
 .sub-box h4{font-size:13.5px;color:var(--navy)}
-
+.sec-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none}
+.sec-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid var(--bd);background:#f1f5f9;color:#334155}
+.sec-toggle .dot{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}
+.sec-toggle.is-on{background:#dcfce7;border-color:#86efac;color:#166534}
+.sec-toggle.is-on .dot{background:#16a34a}
+.sec-body.is-hidden{display:none}
 </style>
 </head>
 <body>
@@ -111,78 +116,121 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       <button type="button" onclick="closeAgencyRulesModal()">Tutup</button>
     </div>
 
-    <div class="sub-box">
-      <h4>Peraturan Agency (v4.0)</h4>
-      <ol>
-        <li><b>Gerbang Persetujuan Wajib:</b> Setiap video/draft harus melewati keputusan Anda (Setujui, Tolak, atau Revisi) sebelum masuk daftar disetujui.</li>
-        <li><b>Mode Standby Otomatis:</b> Saat target harian tercapai, mesin beralih ke mode standby tanpa menghapus hasil atau menghentikan pemantauan revisi/hari baru.</li>
-        <li><b>Optimasi Rutin Tiap 1 Jam:</b> Merapikan URL/log lama dan memverifikasi penyimpanan secara berkala tanpa menghapus video, riwayat persetujuan, atau kunci API.</li>
-        <li><b>Keamanan Berlapis &amp; Audit Valid:</b> Mencatat keputusan/anomali ke jurnal audit dan menaikkan level proteksi saat terdeteksi upaya paksa atau aksi berulang terlalu cepat.</li>
-        <li><b>Fakta &amp; Jujur Data:</b> Balasan AI serta ekspor laporan merujuk pada data tersimpan yang ada tanpa mengarang angka.</li>
-      </ol>
-    </div>
-
-    <div class="sub-box">
-      <h4>1. API Key</h4>
-      <label for="mGemKey">Kunci API Gemini</label>
-      <input id="mGemKey" type="password" placeholder="Tempel kunci API Gemini" autocomplete="off">
-      <label for="mGroqKey">Kunci API Groq</label>
-      <input id="mGroqKey" type="password" placeholder="Tempel kunci API Groq (gsk_...)" autocomplete="off">
-      <div class="ac">
-        <button type="button" class="p" onclick="saveApiFromRules()">Simpan API Key</button>
+    <div class="sub-box" data-sec-id="rules_text">
+      <div class="sec-hd" onclick="toggleRulesSection('rules_text')">
+        <h4>Peraturan Agency (v4.0)</h4>
+        <span class="sec-toggle is-on" id="secBadge_rules_text"><span class="dot"></span><span class="lbl">menyala</span></span>
       </div>
-      <div id="mApiStatus" class="st"></div>
+      <div class="sec-body" id="secBody_rules_text">
+        <ol>
+          <li><b>Gerbang Persetujuan Wajib:</b> Setiap video/draft harus melewati keputusan Anda (Setujui, Tolak, atau Revisi) sebelum masuk daftar disetujui.</li>
+          <li><b>Mode Standby Otomatis:</b> Saat target harian tercapai, mesin beralih ke mode standby tanpa menghapus hasil atau menghentikan pemantauan revisi/hari baru.</li>
+          <li><b>Optimasi Rutin Tiap 1 Jam:</b> Merapikan URL/log lama dan memverifikasi penyimpanan secara berkala tanpa menghapus video, riwayat persetujuan, atau kunci API.</li>
+          <li><b>Keamanan Berlapis &amp; Audit Valid:</b> Mencatat keputusan/anomali ke jurnal audit dan menaikkan level proteksi saat terdeteksi upaya paksa atau aksi berulang terlalu cepat.</li>
+          <li><b>Fakta &amp; Jujur Data:</b> Balasan AI serta ekspor laporan merujuk pada data tersimpan yang ada tanpa mengarang angka.</li>
+        </ol>
+      </div>
     </div>
 
-    <div class="sub-box">
-      <h4>Pengaturan Lanjutan (Multi-Lapisan)</h4>
-      <div class="ac" style="flex-wrap:nowrap">
-        <div style="flex:1"><label for="sTarget">Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
-        <div style="flex:1"><label for="sVoice">Suara</label>
-          <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
+    <div class="sub-box" data-sec-id="api_key">
+      <div class="sec-hd" onclick="toggleRulesSection('api_key')">
+        <h4>1. API Key</h4>
+        <span class="sec-toggle is-on" id="secBadge_api_key"><span class="dot"></span><span class="lbl">menyala</span></span>
+      </div>
+      <div class="sec-body" id="secBody_api_key" style="display:flex;flex-direction:column;gap:8px">
+        <label for="mGemKey">Kunci API Gemini</label>
+        <input id="mGemKey" type="password" placeholder="Tempel kunci API Gemini" autocomplete="off">
+        <label for="mGroqKey">Kunci API Groq</label>
+        <input id="mGroqKey" type="password" placeholder="Tempel kunci API Groq (gsk_...)" autocomplete="off">
+        <div class="ac">
+          <button type="button" class="p" onclick="saveApiFromRules()">Simpan API Key</button>
+        </div>
+        <div id="mApiStatus" class="st"></div>
+      </div>
+    </div>
+
+    <div class="sub-box" data-sec-id="settings_adv">
+      <div class="sec-hd" onclick="toggleRulesSection('settings_adv')">
+        <h4>Pengaturan Lanjutan (Multi-Lapisan)</h4>
+        <span class="sec-toggle is-on" id="secBadge_settings_adv"><span class="dot"></span><span class="lbl">menyala</span></span>
+      </div>
+      <div class="sec-body" id="secBody_settings_adv" style="display:flex;flex-direction:column;gap:8px">
+        <div class="ac" style="flex-wrap:nowrap">
+          <div style="flex:1"><label for="sTarget">Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
+          <div style="flex:1"><label for="sVoice">Suara</label>
+            <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
+          </div>
+        </div>
+        <label for="sModel">Model naskah (kosongkan = otomatis)</label><input id="sModel" placeholder="otomatis (gemini-3.5-flash-lite)">
+        <label for="sTts">Model suara (kosongkan = otomatis)</label><input id="sTts" placeholder="otomatis">
+        <div class="ac">
+          <button type="button" id="btnSaveSet" onclick="simpanSet()">Simpan Pengaturan</button>
+          <button type="button" class="p" id="btnTestKey" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
+        </div>
+        <div id="sst" class="st"></div>
+      </div>
+    </div>
+
+    <div class="sub-box" data-sec-id="optimasi">
+      <div class="sec-hd" onclick="toggleRulesSection('optimasi')">
+        <h4>Optimasi Rutin</h4>
+        <span class="sec-toggle is-on" id="secBadge_optimasi"><span class="dot"></span><span class="lbl">menyala</span></span>
+      </div>
+      <div class="sec-body" id="secBody_optimasi" style="display:flex;flex-direction:column;gap:8px">
+        <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
+        <div class="ac">
+          <button type="button" id="btnHourlyOpt" onclick="runHourlyOptimization(true)">Optimasi Rutin Sekarang</button>
         </div>
       </div>
-      <label for="sModel">Model naskah (kosongkan = otomatis)</label><input id="sModel" placeholder="otomatis (gemini-3.5-flash-lite)">
-      <label for="sTts">Model suara (kosongkan = otomatis)</label><input id="sTts" placeholder="otomatis">
-      <div class="ac">
-        <button type="button" id="btnSaveSet" onclick="simpanSet()">Simpan Pengaturan</button>
-        <button type="button" class="p" id="btnTestKey" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
-      </div>
-      <div id="sst" class="st"></div>
     </div>
 
-    <div class="sub-box">
-      <h4>2. Ganti PIN</h4>
-      <label for="mNewPin">PIN Baru (minimal 4 digit)</label>
-      <input id="mNewPin" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN baru" autocomplete="off">
-      <label for="mConfirmPin">Konfirmasi PIN Baru</label>
-      <input id="mConfirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN baru" autocomplete="off">
-      <div class="ac">
-        <button type="button" class="g" onclick="changePinFromRules()">Simpan PIN Baru</button>
+    <div class="sub-box" data-sec-id="ganti_pin">
+      <div class="sec-hd" onclick="toggleRulesSection('ganti_pin')">
+        <h4>2. Ganti PIN</h4>
+        <span class="sec-toggle is-on" id="secBadge_ganti_pin"><span class="dot"></span><span class="lbl">menyala</span></span>
       </div>
-      <div id="mPinStatus" class="st"></div>
+      <div class="sec-body" id="secBody_ganti_pin" style="display:flex;flex-direction:column;gap:8px">
+        <label for="mNewPin">PIN Baru (minimal 4 digit)</label>
+        <input id="mNewPin" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN baru" autocomplete="off">
+        <label for="mConfirmPin">Konfirmasi PIN Baru</label>
+        <input id="mConfirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN baru" autocomplete="off">
+        <div class="ac">
+          <button type="button" class="g" onclick="changePinFromRules()">Simpan PIN Baru</button>
+        </div>
+        <div id="mPinStatus" class="st"></div>
+      </div>
     </div>
 
-    <div class="sub-box">
-      <h4>3. Reset Aplikasi</h4>
-      <div class="st">Menghapus data video, riwayat chat, log, dan mengembalikan pengaturan ke awal (PIN tetap dijaga atau kembali ke setelan awal).</div>
-      <div class="ac">
-        <button type="button" class="d" onclick="resetApplicationData()">Reset Aplikasi Sekarang</button>
+    <div class="sub-box" data-sec-id="reset_app">
+      <div class="sec-hd" onclick="toggleRulesSection('reset_app')">
+        <h4>3. Reset Aplikasi</h4>
+        <span class="sec-toggle is-on" id="secBadge_reset_app"><span class="dot"></span><span class="lbl">menyala</span></span>
       </div>
-      <div id="mResetStatus" class="st"></div>
+      <div class="sec-body" id="secBody_reset_app" style="display:flex;flex-direction:column;gap:8px">
+        <div class="st">Menghapus data video, riwayat chat, log, dan mengembalikan pengaturan ke awal.</div>
+        <div class="ac">
+          <button type="button" class="d" onclick="resetApplicationData()">Reset Aplikasi Sekarang</button>
+        </div>
+        <div id="mResetStatus" class="st"></div>
+      </div>
     </div>
 
-    <div class="sub-box">
-      <h4>4. Barcode Aplikasi (Buka &amp; Unduh Aplikasi)</h4>
-      <div class="st">Pindai barcode di bawah untuk langsung membuka aplikasi dan memicu pengunduhan berkas/paket aplikasi.</div>
-      <div class="qr-wrap">
-        <canvas id="appBarcodeCanvas" width="220" height="220"></canvas>
-        <div id="barcodeTargetUrl" class="st" style="word-break:break-all;text-align:center"></div>
+    <div class="sub-box" data-sec-id="barcode_app">
+      <div class="sec-hd" onclick="toggleRulesSection('barcode_app')">
+        <h4>4. Barcode Aplikasi (Buka &amp; Unduh Aplikasi)</h4>
+        <span class="sec-toggle is-on" id="secBadge_barcode_app"><span class="dot"></span><span class="lbl">menyala</span></span>
       </div>
-      <div class="ac">
-        <button type="button" onclick="refreshBarcodeTarget()">Perbarui Barcode</button>
-        <button type="button" onclick="downloadBarcodePng()">Unduh Gambar Barcode</button>
-        <button type="button" class="p" onclick="triggerAppPackageDownload()">Unduh Aplikasi Sekarang</button>
+      <div class="sec-body" id="secBody_barcode_app" style="display:flex;flex-direction:column;gap:8px">
+        <div class="st">Pindai barcode di bawah untuk langsung membuka aplikasi dan memicu pengunduhan berkas/paket aplikasi.</div>
+        <div class="qr-wrap">
+          <canvas id="appBarcodeCanvas" width="220" height="220"></canvas>
+          <div id="barcodeTargetUrl" class="st" style="word-break:break-all;text-align:center"></div>
+        </div>
+        <div class="ac">
+          <button type="button" onclick="refreshBarcodeTarget()">Perbarui Barcode</button>
+          <button type="button" onclick="downloadBarcodePng()">Unduh Gambar Barcode</button>
+          <button type="button" class="p" onclick="triggerAppPackageDownload()">Unduh Aplikasi Sekarang</button>
+        </div>
       </div>
     </div>
   </div>
@@ -223,10 +271,8 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
     <div class="ac">
       <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
-      <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Buat 1 Video Lengkap</button>
-      <button type="button" id="btnHourlyOpt" onclick="runHourlyOptimization(true)">Optimasi Rutin Sekarang</button>
+      <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Video Lengkap (Judul, Deskripsi &amp; Thumbnail)</button>
     </div>
-    <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
   </div>
 
   <!-- Tahapan 2, 12: Gerbang Persetujuan Wajib (Setuju / Tolak / Revisi) & Paket Siap Posting -->
@@ -499,10 +545,8 @@ function renderAuditLog(){
 }
 
 function clearAuditLog(){
-  const keep=auditLog.filter(a=>a.approved===true||a.action==='EscalateLayer').slice(0,30);
-  auditLog=keep;
+  auditLog=[];
   LS.s('js_audit',JSON.stringify(auditLog));
-  recordAudit('Owner','CleanAudit','Membersihkan log lama dengan mempertahankan keputusan disetujui & eskalasi keamanan.',true);
   renderAuditLog();
 }
 
@@ -1249,20 +1293,30 @@ function generateThumbnailBlob(sc){
 
 async function buatSatuVideoLengkap(){
   if(running){setSt('Sedang memproses video, tunggu sebentar...',true);return}
-  escalateDefense('SingleFullVideo');
+  escalateDefense('BatchFullVideo');
   if($('sKey')&&$('sKey').value.trim())LS.s('js_key',$('sKey').value.trim());
   if($('sGroqKey')&&$('sGroqKey').value.trim())LS.s('js_groq_key',$('sGroqKey').value.trim());
   await simpanSet();
   if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
   running=true;
+  let dibuat=0;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     try{await AC.resume()}catch(_){}
-    await runJob({type:'new'});
-    setSt('1 video lengkap (Judul, Deskripsi, Video & Thumbnail) selesai dibuat. Silakan tinjau & setujui di bawah.');
+    while(madeToday()<target()){
+      await runJob({type:'new'});
+      dibuat++;
+      renderStats();
+      if(madeToday()<target())await sleep(1200);
+    }
+    if(dibuat===0){
+      setSt('Semua target video hari ini ('+madeToday()+'/'+target()+') sudah lengkap (Judul, Deskripsi, Video & Thumbnail).');
+    }else{
+      setSt(dibuat+' video lengkap (Judul, Deskripsi, Video & Thumbnail) selesai dibuat. Silakan tinjau & setujui di bawah.');
+    }
   }catch(e){
-    setSt('Gagal membuat 1 video lengkap: '+(e&&e.message?e.message:String(e)),true);
-    recordAudit('AgencyEngine','SingleFullError',e.message||String(e),false);
+    setSt('Gagal membuat video lengkap: '+(e&&e.message?e.message:String(e)),true);
+    recordAudit('AgencyEngine','BatchFullError',e.message||String(e),false);
   }finally{
     running=false;
     renderStats();
@@ -1695,6 +1749,7 @@ function openAgencyRulesModal(){
   if($('mApiStatus'))$('mApiStatus').textContent = '';
   if($('mPinStatus'))$('mPinStatus').textContent = '';
   if($('mResetStatus'))$('mResetStatus').textContent = '';
+  syncAllRulesSections();
   renderAppBarcode();
   const m = $('agencyRulesModal');
   if(m) m.classList.add('open');
@@ -1708,8 +1763,8 @@ function closeAgencyRulesModal(){
 async function saveApiFromRules(){
   const gemKey = ($('mGemKey')?$('mGemKey').value:'').trim();
   const groqKey = ($('mGroqKey')?$('mGroqKey').value:'').trim();
-  LS.s('js_key', gemKey);
-  LS.s('js_groq_key', groqKey);
+  if($('sKey'))$('sKey').value = gemKey;
+  if($('sGroqKey'))$('sGroqKey').value = groqKey;
   await simpanSet();
   if($('mApiStatus')){
     $('mApiStatus').style.color = '#15803d';
@@ -1889,6 +1944,34 @@ function handleAutoDownloadQueryParam(){
       }, 600);
     }
   }catch(_){}
+}
+
+
+const RULES_SECTIONS=['rules_text','api_key','settings_adv','optimasi','ganti_pin','reset_app','barcode_app'];
+function isRulesSecOpen(id){
+  return LS.g('js_rsec_'+id,'1')!=='0';
+}
+function applyRulesSecUI(id){
+  const open=isRulesSecOpen(id);
+  const body=$('secBody_'+id);
+  const badge=$('secBadge_'+id);
+  if(body){
+    if(open)body.classList.remove('is-hidden');
+    else body.classList.add('is-hidden');
+  }
+  if(badge){
+    badge.classList.toggle('is-on',open);
+    const lbl=badge.querySelector('.lbl');
+    if(lbl)lbl.textContent=open?'menyala':'mati';
+  }
+}
+function toggleRulesSection(id){
+  const nextOpen=!isRulesSecOpen(id);
+  LS.s('js_rsec_'+id,nextOpen?'1':'0');
+  applyRulesSecUI(id);
+}
+function syncAllRulesSections(){
+  RULES_SECTIONS.forEach(applyRulesSecUI);
 }
 
 // ================= MULAI =================
