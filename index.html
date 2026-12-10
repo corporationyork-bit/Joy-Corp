@@ -135,6 +135,23 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
 
     <div class="sub-box">
+      <h4>Pengaturan Lanjutan (Multi-Lapisan)</h4>
+      <div class="ac" style="flex-wrap:nowrap">
+        <div style="flex:1"><label for="sTarget">Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
+        <div style="flex:1"><label for="sVoice">Suara</label>
+          <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
+        </div>
+      </div>
+      <label for="sModel">Model naskah (kosongkan = otomatis)</label><input id="sModel" placeholder="otomatis (gemini-3.5-flash-lite)">
+      <label for="sTts">Model suara (kosongkan = otomatis)</label><input id="sTts" placeholder="otomatis">
+      <div class="ac">
+        <button type="button" id="btnSaveSet" onclick="simpanSet()">Simpan Pengaturan</button>
+        <button type="button" class="p" id="btnTestKey" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
+      </div>
+      <div id="sst" class="st"></div>
+    </div>
+
+    <div class="sub-box">
       <h4>2. Ganti PIN</h4>
       <label for="mNewPin">PIN Baru (minimal 4 digit)</label>
       <input id="mNewPin" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN baru" autocomplete="off">
@@ -266,26 +283,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar). Upaya paksa/anomali otomatis menaikkan level proteksi &amp; mencatat audit.</div>
     <div id="auditBox" class="audit-box"></div>
     <button type="button" id="btnClearAudit" class="d" onclick="clearAuditLog()">Bersihkan Log Lama</button>
-  </div>
-
-  <!-- Pengaturan API & Penyimpanan Tahan Refresh -->
-  <div class="c">
-    <h2>Pengaturan (Tersimpan Multi-Lapisan)</h2>
-    <label>Kunci API Gemini (gratis di aistudio.google.com)</label>
-    <input id="sKey" type="password" placeholder="Tempel kunci API Gemini" autocomplete="off">
-    <label>Kunci API Groq (opsional, cadangan openai/gpt-oss-120b)</label>
-    <input id="sGroqKey" type="password" placeholder="Tempel kunci API Groq (gsk_...)" autocomplete="off">
-    <div class="ac" style="flex-wrap:nowrap">
-      <div style="flex:1"><label>Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
-      <div style="flex:1"><label>Suara</label>
-        <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
-      </div>
-    </div>
-    <label>Model naskah (kosongkan = otomatis)</label><input id="sModel" placeholder="otomatis (gemini-3.5-flash-lite)">
-    <label>Model suara (kosongkan = otomatis)</label><input id="sTts" placeholder="otomatis">
-    <button type="button" id="btnSaveSet" onclick="simpanSet()">Simpan Pengaturan</button>
-    <button type="button" class="p" id="btnTestKey" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
-    <div id="sst" class="st"></div>
   </div>
 
   <!-- Catatan Transparan & Batasan Nyata -->
@@ -1711,8 +1708,8 @@ function closeAgencyRulesModal(){
 async function saveApiFromRules(){
   const gemKey = ($('mGemKey')?$('mGemKey').value:'').trim();
   const groqKey = ($('mGroqKey')?$('mGroqKey').value:'').trim();
-  if($('sKey'))$('sKey').value = gemKey;
-  if($('sGroqKey'))$('sGroqKey').value = groqKey;
+  LS.s('js_key', gemKey);
+  LS.s('js_groq_key', groqKey);
   await simpanSet();
   if($('mApiStatus')){
     $('mApiStatus').style.color = '#15803d';
