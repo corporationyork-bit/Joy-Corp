@@ -38,7 +38,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 <body>
 <div class="w">
   <div class="top">
-    <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v3</small></h1>
+    <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v3.3</small></h1>
     <p>Naskah, suara, gambar, dan video dibuat sendiri. Tugas Anda: tinjau, setujui atau revisi, lalu unduh.</p>
   </div>
 
@@ -197,7 +197,7 @@ const CATS=[
  'motivasi dan pengembangan diri',
  'filosofi hidup praktis dan stoikisme'
 ];
-const MIMES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+const MIMES=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
 let items=[],urls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
 try{used=JSON.parse(LS.g('js_used','[]'))||[]}catch(_){used=[]}
 
@@ -258,7 +258,7 @@ async function gemini(models,body){
     if(r.ok){gemini.used=model;return r.json()}
     let m='';try{m=(await r.json()).error.message}catch(_){}
     lastMsg='Gagal ('+r.status+') pada model '+model+': '+m;
-    if(r.status===404)continue;
+    if(r.status===404||r.status===503)continue;
     throw new Error(lastMsg);
   }
   throw new Error(lastMsg||'Tidak ada model yang tersedia.');
@@ -322,13 +322,23 @@ async function genAudio(text){
   return buf;
 }
 
+async function genAudioScenes(scenes){
+  const bufs=[];
+  for(const s of scenes){bufs.push(await genAudio(s.t));await sleep(1200)}
+  const rate=bufs[0].sampleRate,gap=Math.round(rate*0.25);
+  const n=bufs.reduce((a,b)=>a+b.length+gap,0);
+  const out=AC.createBuffer(1,n,rate),ch=out.getChannelData(0);
+  let o=0;const durs=[];
+  bufs.forEach(b=>{ch.set(b.getChannelData(0),o);o+=b.length+gap;durs.push(b.duration+0.25)});
+  return {buf:out,durs};
+}
 // ================= RENDER VIDEO =================
-function renderVideo(sc,buf){
+function renderVideo(sc,buf,durs){
   const V={th:sc.th,scenes:sc.scenes,brand:'JOY • EDUKASI SEHARI-HARI'};
   const lens=sc.scenes.map(s=>s.t.length),sum=lens.reduce((a,b)=>a+b,0);
-  const audioDur=buf?buf.duration:sum*0.068,lead=0.4,tail=1.0,total=lead+audioDur+tail;
+  const audioDur=durs?durs.reduce((a,b)=>a+b,0):(buf?buf.duration:sum*0.068),lead=0.4,tail=1.0,total=lead+audioDur+tail;
   const bounds=[];let acc=lead;
-  sc.scenes.forEach((s,i)=>{const d=audioDur*lens[i]/sum;bounds.push([acc,acc+d]);acc+=d});
+  sc.scenes.forEach((s,i)=>{const d=durs?durs[i]:audioDur*lens[i]/sum;bounds.push([acc,acc+d]);acc+=d});
   bounds[0][0]=0;bounds[bounds.length-1][1]=total;
   const tracks=[...cv.captureStream(30).getVideoTracks()];
   let src=null;
@@ -341,7 +351,7 @@ function renderVideo(sc,buf){
     let hid=false;
     const vc=()=>{if(document.hidden)hid=true};
     document.addEventListener('visibilitychange',vc);
-    rec.onstop=()=>{document.removeEventListener('visibilitychange',vc);hid?rej(new Error('HIDDEN')):res({blob:new Blob(chunks,{type:(mt||'video/webm').split(';')[0]}),mime:(mt||'video/webm').split(';')[0]})};
+    rec.onstop=()=>{document.removeEventListener('visibilitychange',vc);hid?rej(new Error('HIDDEN')):res({blob:new Blob(chunks,{type:(mt||'video/webm').split(';')[0]}),mime:(mt||'video/webm').split(';')[0],total})};
     rec.start(1000);
     const t0=performance.now();
     if(src)src.start(AC.currentTime+lead);
@@ -374,11 +384,14 @@ async function runJob(job){
     sc=await newScript();sc.th=PAL[madeToday()%PAL.length];
   }
   setSt('Membuat suara AI...');setProg(0);
-  let buf=null,silent=false;
-  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'))}catch(e){silent=true;setSt('Suara AI gagal ('+e.message.slice(0,80)+'). Video dibuat tanpa suara.',true);await sleep(2500)}
+  let buf=null,silent=false,durs=null;
+  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'));
+    const harap=sc.scenes.reduce((a,s)=>a+s.t.length,0)/15;
+    if(buf.duration<0.4*harap){setSt('Suara terpotong dari Google, membuat suara per adegan...');try{const r2=await genAudioScenes(sc.scenes);buf=r2.buf;durs=r2.durs}catch(e2){}}
+  }catch(e){silent=true;setSt('Suara AI gagal ('+e.message.slice(0,80)+'). Video dibuat tanpa suara.',true);await sleep(2500)}
   let r=null;
   for(let t=0;t<4&&!r;t++){
-    try{setSt('Merender video, jangan tutup aplikasi...');r=await renderVideo(sc,buf)}
+    try{setSt('Merender video, jangan tutup aplikasi...');r=await renderVideo(sc,buf,durs)}
     catch(e){
       if(e.message!=='HIDDEN')throw e;
       setSt('Layar sempat tertutup. Menunggu aplikasi terbuka lagi...',true);
@@ -393,7 +406,7 @@ async function runJob(job){
     used.push({t:sc.judul,c:sc.ci});LS.s('js_used',JSON.stringify(used.slice(-400)));
     incMade();items.unshift(item);
   }
-  item.blob=r.blob;item.mime=r.mime;item.silent=silent;
+  item.blob=r.blob;item.mime=r.mime;item.silent=silent;item.dur=r.total;item.adur=buf?buf.duration:0;
   if(urls[item.id]){URL.revokeObjectURL(urls[item.id]);delete urls[item.id]}
   await putV(item);
   setProg(1);renderAll();
@@ -432,6 +445,11 @@ document.addEventListener('visibilitychange',async()=>{
 });
 
 // ================= TINJAU: SETUJUI / REVISI / UNDUH =================
+function vidErr(el){
+  const d=document.createElement('div');d.className='st';d.style.color='#be123c';
+  d.textContent='Pemutar di HP ini gagal memutar video ini. Hapus video ini dan buat ulang, atau tekan Unduh lalu buka di VLC atau CapCut.';
+  el.replaceWith(d);
+}
 function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]}
 function setFil(f){fil=f;renderAll()}
 function renderTabs(){
@@ -446,8 +464,8 @@ function renderList(){
     const bd=it.status==='approved'?'<span class="bd ok">DISETUJUI</span>':it.status==='revisi'?'<span class="bd rv">MENUNGGU REVISI</span>':'<span class="bd">PERLU DITINJAU</span>';
     return `<div class="it"><div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''}</div>
       <h3>${esc(it.nama)}</h3>
-      <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; revisi ke-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
-      <video src="${urlOf(it)}" controls playsinline preload="metadata"></video>
+      <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; durasi ${Math.round(it.dur||0)} dtk (suara ${Math.round(it.adur||0)} dtk) &bull; format ${esc((it.mime||'?').replace('video/',''))} &bull; revisi ke-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
+      <video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>
       <div class="ac">
         ${it.status==='approved'?'':`<button class="g" onclick="setujui('${it.id}')">Setujui</button><button onclick="revisi('${it.id}')">Revisi</button>`}
         <button onclick="unduh('${it.id}')">Unduh</button>
