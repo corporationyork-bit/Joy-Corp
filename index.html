@@ -101,7 +101,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       <button onclick="queueScriptFromChat()">Jadikan Video dari Chat Terakhir</button>
       <button class="d" onclick="clearChat()">Hapus Chat</button>
     </div>
-    <div id="chatSt" class="st">Siap berdiskusi dengan Agency AI (Gemini + Groq fallback).</div>
+    <div id="chatSt" class="st">Siap berdiskusi dengan Agency AI (Gemini-3.5-flash-lite + Groq openai/gpt-oss-120b).</div>
   </div>
 
   <div class="c">
@@ -116,7 +116,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
         <select id="sVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option><option>Zephyr</option><option>Leda</option><option>Fenrir</option></select>
       </div>
     </div>
-    <label>Model naskah (kosongkan = otomatis, disarankan)</label><input id="sModel" placeholder="otomatis">
+    <label>Model naskah (kosongkan = otomatis, disarankan)</label><input id="sModel" placeholder="otomatis (Gemini-3.5-flash-lite)">
     <label>Model suara (kosongkan = otomatis, disarankan)</label><input id="sTts" placeholder="otomatis">
     <button onclick="simpanSet()">Simpan Pengaturan</button>
     <button class="p" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
@@ -137,7 +137,30 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 
 <script>
 const $=id=>document.getElementById(id);
-const LS={g(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(_){return d}},s(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+const memStore={};
+const LS={
+  g(k,d){
+    try{
+      const v=localStorage.getItem(k);
+      if(v!==null){memStore[k]=v;return v}
+    }catch(_){}
+    try{
+      const m=document.cookie.match(new RegExp('(?:^|; )'+encodeURIComponent(k)+'=([^;]*)'));
+      if(m){const dec=decodeURIComponent(m[1]);memStore[k]=dec;return dec}
+    }catch(_){}
+    return Object.prototype.hasOwnProperty.call(memStore,k)?memStore[k]:d;
+  },
+  s(k,v){
+    const val=String(v??'');
+    memStore[k]=val;
+    try{localStorage.setItem(k,val)}catch(_){}
+    try{
+      if(val.length<=3500){
+        document.cookie=encodeURIComponent(k)+'='+encodeURIComponent(val)+';max-age=31536000;path=/;SameSite=Lax';
+      }
+    }catch(_){}
+  }
+};
 const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
@@ -249,29 +272,92 @@ let liveActive=false,speechRec=null,liveSpeaking=false;
 try{used=JSON.parse(LS.g('js_used','[]'))||[]}catch(_){used=[]}
 try{chatHistory=JSON.parse(LS.g('js_chat','[]'))||[]}catch(_){chatHistory=[]}
 
-// ---------- penyimpanan video (IndexedDB) ----------
+// ---------- penyimpanan video & pengaturan (IndexedDB) ----------
 let dbp=null;
-const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('joy_studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
-async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('v',mode);const r=fn(t.objectStore('v'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
-const putV=v=>tx('readwrite',s=>s.put(v));
-const delV=id=>tx('readwrite',s=>s.delete(id));
-const allV=()=>tx('readonly',s=>s.getAll());
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{
+  const r=indexedDB.open('joy_studio',2);
+  r.onupgradeneeded=()=>{
+    const d=r.result;
+    if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('s'))d.createObjectStore('s',{keyPath:'k'});
+  };
+  r.onsuccess=()=>res(r.result);
+  r.onerror=()=>rej(r.error);
+}));
+async function txStore(storeName,mode,fn){
+  const d=await db();
+  return new Promise((res,rej)=>{
+    const t=d.transaction(storeName,mode);
+    const r=fn(t.objectStore(storeName));
+    t.oncomplete=()=>res(r&&r.result);
+    t.onerror=()=>rej(t.error);
+  });
+}
+const putV=v=>txStore('v','readwrite',s=>s.put(v));
+const delV=id=>txStore('v','readwrite',s=>s.delete(id));
+const allV=()=>txStore('v','readonly',s=>s.getAll());
+const putCfg=(k,v)=>txStore('s','readwrite',s=>s.put({k,v})).catch(()=>{});
+const getCfg=k=>txStore('s','readonly',s=>s.get(k)).then(row=>row?row.v:null).catch(()=>null);
+
+async function persistApiKeys(gemKey,groqKey,model2,tts2,targetVal,voiceVal){
+  LS.s('js_key',gemKey);
+  LS.s('js_groq_key',groqKey);
+  LS.s('js_model2',model2);
+  LS.s('js_tts2',tts2);
+  LS.s('js_target',targetVal);
+  LS.s('js_voice',voiceVal);
+  await Promise.all([
+    putCfg('js_key',gemKey),
+    putCfg('js_groq_key',groqKey),
+    putCfg('js_model2',model2),
+    putCfg('js_tts2',tts2),
+    putCfg('js_target',targetVal),
+    putCfg('js_voice',voiceVal)
+  ]);
+}
+
+async function hydrateSettingsFromDB(){
+  const pairs=[
+    ['js_key','sKey',''],
+    ['js_groq_key','sGroqKey',''],
+    ['js_model2','sModel',''],
+    ['js_tts2','sTts',''],
+    ['js_target','sTarget','12'],
+    ['js_voice','sVoice','Kore']
+  ];
+  for(const [k,elId,defVal] of pairs){
+    let val=LS.g(k,'');
+    if(!val){
+      const dbVal=await getCfg(k);
+      if(dbVal!==null&&dbVal!==undefined&&String(dbVal)!==''){
+        val=String(dbVal);
+        LS.s(k,val);
+      }else if(defVal){
+        val=defVal;
+      }
+    }
+    if($(elId))$(elId).value=val;
+  }
+}
 
 // ---------- pengaturan ----------
-function simpanSet(){
-  LS.s('js_key',$('sKey').value.trim());
-  LS.s('js_groq_key',$('sGroqKey').value.trim());
-  LS.s('js_target',$('sTarget').value||'12');
-  LS.s('js_voice',$('sVoice').value);
-  LS.s('js_model2',$('sModel').value.trim());
-  LS.s('js_tts2',$('sTts').value.trim());
-  $('sst').textContent='Tersimpan.';renderStats();
+async function simpanSet(){
+  const gemKey=$('sKey').value.trim();
+  const groqKey=$('sGroqKey').value.trim();
+  const targetVal=$('sTarget').value||'12';
+  const voiceVal=$('sVoice').value;
+  const model2=$('sModel').value.trim();
+  const tts2=$('sTts').value.trim();
+  await persistApiKeys(gemKey,groqKey,model2,tts2,targetVal,voiceVal);
+  $('sst').style.color='#15803d';
+  $('sst').textContent='Tersimpan (LocalStorage + IndexedDB).';
+  renderStats();
 }
 async function testKunci(){
-  simpanSet();
+  await simpanSet();
   const out=$('sst');out.style.color='';out.textContent='Menguji naskah...';
-  const hasGem=!!LS.g('js_key','');
-  const hasGroq=!!LS.g('js_groq_key','');
+  const hasGem=!!LS.g('js_key','').trim();
+  const hasGroq=!!LS.g('js_groq_key','').trim();
   if(!hasGem&&!hasGroq){out.style.color='#be123c';out.textContent='Kunci API Gemini maupun Groq masih kosong.';return}
   let textOk=false,textInfo='';
   if(hasGem){
@@ -529,10 +615,11 @@ ${d.text}`).join('
   const combinedPrompt=textParts.join('
 
 ');
-  const recent=chatHistory.slice(-8);
+  const recent=chatHistory.slice(-8).filter(m=>m.text&&!m.text.startsWith('Gagal membalas:'));
 
   const hasGem=!!LS.g('js_key','').trim();
   const hasGroq=!!LS.g('js_groq_key','').trim();
+  let gemErrMsg='';
 
   if(hasGem){
     try{
@@ -553,6 +640,7 @@ ${d.text}`).join('
       const out=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
       if(out)return {reply:out,via:'Gemini ('+gemini.used+')'};
     }catch(e){
+      gemErrMsg=e.message;
       if(!hasGroq)throw e;
       $('chatSt').textContent='Gemini sibuk/limit, beralih ke Groq ('+GROQ_MODEL+')...';
     }
@@ -566,7 +654,7 @@ ${d.text}`).join('
     const gOut=await callGroq(msgs,0.75);
     return {reply:gOut,via:'Groq ('+GROQ_MODEL+')'};
   }
-  throw new Error('Kunci API Gemini atau Groq belum diisi.');
+  throw new Error(gemErrMsg||'Kunci API Gemini atau Groq belum diisi. Isi dan klik "Simpan Pengaturan".');
 }
 async function speakReply(text){
   if($('agVoiceReply').value!=='on')return;
@@ -613,7 +701,10 @@ async function sendChat(overrideText=null,fromVoice=false){
     attachments=[];$('agFiles').value='';$('attInfo').textContent='Belum ada file terlampir.';
     await speakReply(reply);
   }catch(e){
-    $('chatSt').textContent='Gagal membalas: '+e.message;
+    const errText='Gagal membalas: '+e.message;
+    chatHistory.push({role:'assistant',text:errText,divisi:role,ts:Date.now()});
+    saveChat();renderChat();
+    $('chatSt').textContent=errText;
   }
 }
 function toggleLiveVoice(){
@@ -657,7 +748,7 @@ function toggleLiveVoice(){
 }
 async function queueScriptFromChat(){
   const lastUser=[...chatHistory].reverse().find(m=>m.role==='user'&&m.text);
-  const lastAi=[...chatHistory].reverse().find(m=>m.role==='assistant'&&m.text);
+  const lastAi=[...chatHistory].reverse().find(m=>m.role==='assistant'&&m.text&&!m.text.startsWith('Gagal membalas:'));
   const seed=(lastUser?lastUser.text:'')+(lastAi?'
 Ringkasan ide: '+lastAi.text.slice(0,300):'');
   if(!seed.trim()){$('chatSt').textContent='Belum ada materi chat untuk dijadikan video.';return}
@@ -845,6 +936,7 @@ async function hapus(id){
 // ================= MULAI =================
 (async function init(){
   loadSet();
+  await hydrateSettingsFromDB();
   renderChat();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   try{items=(await allV())||[];items.sort((a,b)=>(b.created||0)-(a.created||0))}catch(_){items=[]}
