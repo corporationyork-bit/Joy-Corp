@@ -571,8 +571,7 @@ async function reviseScript(item){
 // ================= SUARA (AI) =================
 async function genAudio(text){
   const j=await gemini(modelList('tts'),{
-    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:
-'+text}]}],
+    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
   });
   const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
@@ -642,16 +641,11 @@ async function askAgencyAI(userText,fromVoice=false){
   const textParts=[];
   const docFiles=attachments.filter(a=>!a.isImg);
   if(docFiles.length){
-    textParts.push('Isi file terlampir:
-'+docFiles.map(d=>`--- FILE: ${d.name} ---
-${d.text}`).join('
-
-'));
+    textParts.push('Isi file terlampir:\n'+docFiles.map(d=>`--- FILE: ${d.name} ---
+${d.text}`).join('\n\n'));
   }
   textParts.push(userText||'Tolong analisis file yang saya lampirkan dan beri saran tindakan.');
-  const combinedPrompt=textParts.join('
-
-');
+  const combinedPrompt=textParts.join('\n\n');
   const recent=chatHistory.slice(-8).filter(m=>m.text&&!m.text.startsWith('Gagal membalas:'));
 
   const hasGem=!!LS.g('js_key','').trim();
@@ -788,8 +782,7 @@ function toggleLiveVoice(){
 async function queueScriptFromChat(){
   const lastUser=[...chatHistory].reverse().find(m=>m.role==='user'&&m.text);
   const lastAi=[...chatHistory].reverse().find(m=>m.role==='assistant'&&m.text&&!m.text.startsWith('Gagal membalas:'));
-  const seed=(lastUser?lastUser.text:'')+(lastAi?'
-Ringkasan ide: '+lastAi.text.slice(0,300):'');
+  const seed=(lastUser?lastUser.text:'')+(lastAi?'\nRingkasan ide: '+lastAi.text.slice(0,300):'');
   if(!seed.trim()){$('chatSt').textContent='Belum ada materi chat untuk dijadikan video.';return}
   $('chatSt').textContent='Menyusun naskah 7 adegan dari chat...';
   try{
@@ -858,9 +851,7 @@ async function runJob(job){
   }
   setSt('Membuat suara AI...');setProg(0);
   let buf=null,silent=false,durs=null;
-  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('
-
-'));
+  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'));
     const harap=sc.scenes.reduce((a,s)=>a+s.t.length,0)/15;
     if(buf.duration<0.4*harap){setSt('Suara terpotong dari Google, membuat suara per adegan...');try{const r2=await genAudioScenes(sc.scenes);buf=r2.buf;durs=r2.durs}catch(e2){}}
   }catch(e){silent=true;setSt('Suara AI gagal ('+e.message.slice(0,80)+'). Video dibuat tanpa suara.',true);await sleep(2500)}
@@ -904,11 +895,18 @@ async function loop(){
 }
 async function nyalakan(){
   if(auto)return;
+  if($('sKey')&&$('sKey').value.trim())LS.s('js_key',$('sKey').value.trim());
+  if($('sGroqKey')&&$('sGroqKey').value.trim())LS.s('js_groq_key',$('sGroqKey').value.trim());
+  await simpanSet();
   if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
-  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-  try{await AC.resume()}catch(_){}
-  try{wake=await navigator.wakeLock.request('screen')}catch(_){}
-  auto=true;errRun=0;$('btnAuto').textContent='Matikan Mesin';setSt('Mesin menyala...');loop();
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    try{await AC.resume()}catch(_){}
+    try{if(navigator.wakeLock&&navigator.wakeLock.request)wake=await navigator.wakeLock.request('screen')}catch(_){}
+    auto=true;errRun=0;$('btnAuto').textContent='Matikan Mesin';setSt('Mesin menyala...');loop();
+  }catch(e){
+    setSt('Gagal menyalakan mesin: '+(e&&e.message?e.message:String(e)),true);
+  }
 }
 function matikan(){
   auto=false;try{wake&&wake.release()}catch(_){};wake=null;
@@ -972,8 +970,26 @@ async function hapus(id){
   items=items.filter(x=>x.id!==id);await delV(id);renderAll();
 }
 
+function bindEvents(){
+  if($('btnSaveSet'))$('btnSaveSet').addEventListener('click',e=>{e.preventDefault();simpanSet()});
+  if($('btnTestKey'))$('btnTestKey').addEventListener('click',e=>{e.preventDefault();testKunci()});
+  if($('btnAuto'))$('btnAuto').addEventListener('click',e=>{e.preventDefault();toggleAuto()});
+  if($('btnSendChat'))$('btnSendChat').addEventListener('click',e=>{e.preventDefault();sendChat()});
+  if($('btnLive'))$('btnLive').addEventListener('click',e=>{e.preventDefault();toggleLiveVoice()});
+  if($('btnQueueChat'))$('btnQueueChat').addEventListener('click',e=>{e.preventDefault();queueScriptFromChat()});
+  if($('btnClearChat'))$('btnClearChat').addEventListener('click',e=>{e.preventDefault();clearChat()});
+  ['sKey','sGroqKey','sTarget','sVoice','sModel','sTts'].forEach(id=>{
+    const el=$(id);
+    if(el){
+      el.addEventListener('change',()=>{simpanSet()});
+      el.addEventListener('blur',()=>{simpanSet()});
+    }
+  });
+}
+
 // ================= MULAI =================
 (async function init(){
+  bindEvents();
   loadSet();
   await hydrateSettingsFromDB();
   try{
