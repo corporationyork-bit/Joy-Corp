@@ -112,6 +112,17 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
 
     <div class="sub-box">
+      <h4>Peraturan Agency (v4.0)</h4>
+      <ol>
+        <li><b>Gerbang Persetujuan Wajib:</b> Setiap video/draft harus melewati keputusan Anda (Setujui, Tolak, atau Revisi) sebelum masuk daftar disetujui.</li>
+        <li><b>Mode Standby Otomatis:</b> Saat target harian tercapai, mesin beralih ke mode standby tanpa menghapus hasil atau menghentikan pemantauan revisi/hari baru.</li>
+        <li><b>Optimasi Rutin Tiap 1 Jam:</b> Merapikan URL/log lama dan memverifikasi penyimpanan secara berkala tanpa menghapus video, riwayat persetujuan, atau kunci API.</li>
+        <li><b>Keamanan Berlapis &amp; Audit Valid:</b> Mencatat keputusan/anomali ke jurnal audit dan menaikkan level proteksi saat terdeteksi upaya paksa atau aksi berulang terlalu cepat.</li>
+        <li><b>Fakta &amp; Jujur Data:</b> Balasan AI serta ekspor laporan merujuk pada data tersimpan yang ada tanpa mengarang angka.</li>
+      </ol>
+    </div>
+
+    <div class="sub-box">
       <h4>1. API Key</h4>
       <label for="mGemKey">Kunci API Gemini</label>
       <input id="mGemKey" type="password" placeholder="Tempel kunci API Gemini" autocomplete="off">
@@ -163,8 +174,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 <div class="w">
   <div class="top">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <h1>JOY Studio Otomatis <span class="pill">v4.0 Agency</span></h1>
-      <button type="button" id="btnAgencyOpen" class="agency-btn" onclick="openAgencyRulesGate()">Agency</button>
+      <h1>JOY Studio Otomatis <button type="button" id="btnAgencyOpen" class="pill" style="border:none;cursor:pointer" onclick="openAgencyRulesGate()">v4.0 Agency</button></h1>
     </div>
     <p>Agency AI bekerja otomatis penuh dengan gerbang persetujuan wajib, mode standby, optimasi tiap jam, dan jurnal keputusan valid.</p>
   </div>
@@ -287,15 +297,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       <li>Pemeliharaan rutin berjalan tiap 1 jam tanpa menghapus video, riwayat persetujuan, atau kunci API.</li>
       <li>Keamanan berlapis mencatat anomali/upaya paksa dan memperketat validasi/rate-limit, namun tetap tunduk pada batas keamanan lingkungan browser.</li>
       <li>Semua angka statistik dan log pada chat/laporan diambil langsung dari data tersimpan yang ada—tidak mengarang data.</li>
-    </ol>
-    <hr style="border:none;border-top:1px solid var(--bd);margin:4px 0">
-    <h2>Peraturan Agency (v4.0)</h2>
-    <ol>
-      <li><b>Gerbang Persetujuan Wajib:</b> Setiap video/draft harus melewati keputusan Anda (Setujui, Tolak, atau Revisi) sebelum masuk daftar disetujui.</li>
-      <li><b>Mode Standby Otomatis:</b> Saat target harian tercapai, mesin beralih ke mode standby tanpa menghapus hasil atau menghentikan pemantauan revisi/hari baru.</li>
-      <li><b>Optimasi Rutin Tiap 1 Jam:</b> Merapikan URL/log lama dan memverifikasi penyimpanan secara berkala tanpa menghapus video, riwayat persetujuan, atau kunci API.</li>
-      <li><b>Keamanan Berlapis &amp; Audit Valid:</b> Mencatat keputusan/anomali ke jurnal audit dan menaikkan level proteksi saat terdeteksi upaya paksa atau aksi berulang terlalu cepat.</li>
-      <li><b>Fakta &amp; Jujur Data:</b> Balasan AI serta ekspor laporan merujuk pada data tersimpan yang ada tanpa mengarang angka.</li>
     </ol>
   </div>
 </div>
