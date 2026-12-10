@@ -34,7 +34,10 @@ button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--or)}
 .it{border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .it h3{font-size:14px;color:var(--navy)}
-.it video{width:100%;max-width:240px;aspect-ratio:9/16;background:#000;border-radius:10px;margin:0 auto;display:block}
+.it-media{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start}
+.it-media-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.it-media-col span{font-size:11px;font-weight:700;color:var(--mu)}
+.it video,.it img.thumb-prev{width:100%;max-width:190px;aspect-ratio:9/16;background:#000;border-radius:10px;display:block;object-fit:cover;border:1px solid var(--bd)}
 .bd{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:#fff7ed;color:#9a3412}
 .bd.ok{background:#dcfce7;color:#166534}.bd.rv{background:#e0e7ff;color:#3730a3}.bd.rj{background:#ffe4e6;color:#9f1239}
 .pub-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;padding:8px;font-size:12px;color:var(--tx)}
@@ -193,6 +196,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
     <div class="ac">
       <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
+      <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Buat 1 Video Lengkap</button>
       <button type="button" id="btnHourlyOpt" onclick="runHourlyOptimization(true)">Optimasi Rutin Sekarang</button>
     </div>
     <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
@@ -425,7 +429,7 @@ const GROQ_MODEL='openai/gpt-oss-120b';
 const MODEL_TEXT=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash','gemini-3.8-flash'];
 const MODEL_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
 
-let items=[],urls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
+let items=[],urls={},thumbUrls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
 let chatHistory=[],attachments=[],auditLog=[],playbook=[];
 let liveActive=false,speechRec=null,liveSpeaking=false;
 let lastActionTs=0,secLevel=1;
@@ -646,6 +650,10 @@ async function runHourlyOptimization(manual=false){
     const stillExists=items.some(it=>it.id===k);
     if(!stillExists){try{URL.revokeObjectURL(urls[k])}catch(_){}delete urls[k]}
   });
+  Object.keys(thumbUrls).forEach(k=>{
+    const stillExists=items.some(it=>it.id===k);
+    if(!stillExists){try{URL.revokeObjectURL(thumbUrls[k])}catch(_){}delete thumbUrls[k]}
+  });
   if(chatHistory.length>60){chatHistory=chatHistory.slice(-60);LS.s('js_chat',JSON.stringify(chatHistory));renderChat()}
   if(used.length>400){used=used.slice(-400);LS.s('js_used',JSON.stringify(used))}
   if(auditLog.length>200){auditLog=auditLog.slice(0,200);LS.s('js_audit',JSON.stringify(auditLog))}
@@ -783,7 +791,7 @@ function sceneCountForMode(mode){
   if(mode==='episode')return 10;
   return 7;
 }
-const SKEMA='{"judul":string,"caption":string,"scenes":[{"cap":teks layar maksimal 6 kata,"t":narasi,"v":"solo"|"crowd"|"swirl"|"icon"|"split"|"spot","mood":"sad"|"flat"|"happy"|"think","emo":[2 emoji],"icon":1 emoji}]}';
+const SKEMA='{"judul":string,"caption":string,"deskripsi":string,"scenes":[{"cap":teks layar maksimal 6 kata,"t":narasi,"v":"solo"|"crowd"|"swirl"|"icon"|"split"|"spot","mood":"sad"|"flat"|"happy"|"think","emo":[2 emoji],"icon":1 emoji}]}';
 const em=s=>Array.from(String(s||'')).slice(0,2).join('');
 function clean(o,minScenes=3,maxScenes=16){
   if(!o||!Array.isArray(o.scenes))return null;
@@ -792,7 +800,8 @@ function clean(o,minScenes=3,maxScenes=16){
   scenes.forEach(s=>{if(!s.cap)s.cap=s.t.split(' ').slice(0,5).join(' ')});
   const judul=String(o.judul||'Video baru').slice(0,70);
   const caption=String(o.caption||judul+' — edukasi praktis sehari-hari. #edukasi #psikologi #joystudio').slice(0,220);
-  return {judul,caption,scenes};
+  const deskripsi=String(o.deskripsi||(judul+'. Ringkasan singkat & poin utama: '+scenes.map(s=>s.cap).filter(Boolean).slice(0,3).join(' • ')+'. #edukasi #psikologi #joystudio')).slice(0,500);
+  return {judul,caption,deskripsi,scenes};
 }
 
 async function newScript(customTopic){
@@ -1110,7 +1119,7 @@ async function queueScriptFromChat(){
     const sc=await newScript(seed.trim());
     sc.th=PAL[madeToday()%PAL.length];
     const id='v'+Date.now().toString(36);
-    const item={id,nama:sc.judul,caption:sc.caption,cat:sc.cat,script:sc,status:'revisi',rev:0,note:'Draft dari Chat Agency AI (menunggu persetujuan)',created:Date.now()};
+    const item={id,nama:sc.judul,caption:sc.caption,deskripsi:sc.deskripsi,cat:sc.cat,script:sc,status:'revisi',rev:0,note:'Draft dari Chat Agency AI (menunggu persetujuan)',created:Date.now()};
     items.unshift(item);
     await putV(item);renderAll();
     recordAudit('AgencyAI','QueueDraftFromChat',sc.judul,null);
@@ -1155,6 +1164,120 @@ function renderVideo(sc,buf,durs){
   });
 }
 
+function generateThumbnailBlob(sc){
+  const tCanvas=document.createElement('canvas');
+  tCanvas.width=W;tCanvas.height=H;
+  const tCtx=tCanvas.getContext('2d');
+  const th=sc.th||PAL[0];
+  const sc0=(sc.scenes&&sc.scenes[0])||{cap:sc.judul||'JOY STUDIO',t:'',v:'spot',mood:'happy',emo:['✨','💡'],icon:'💡'};
+
+  const g=tCtx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,th.a);g.addColorStop(1,th.b);
+  tCtx.fillStyle=g;tCtx.fillRect(0,0,W,H);
+
+  // Dekorasi cahaya latar
+  tCtx.save();
+  tCtx.globalAlpha=0.18;
+  tCtx.fillStyle=th.acc;
+  tCtx.beginPath();tCtx.arc(W/2,520,290,0,Math.PI*2);tCtx.fill();
+  tCtx.globalAlpha=0.09;
+  tCtx.fillStyle='#ffffff';
+  tCtx.beginPath();tCtx.arc(140,260,120,0,Math.PI*2);tCtx.fill();
+  tCtx.beginPath();tCtx.arc(600,980,150,0,Math.PI*2);tCtx.fill();
+  tCtx.restore();
+
+  // Sorotan & karakter utama thumbnail
+  tCtx.fillStyle='rgba(255,255,255,.11)';
+  tCtx.beginPath();tCtx.moveTo(270,310);tCtx.lineTo(450,310);tCtx.lineTo(630,960);tCtx.lineTo(90,960);tCtx.closePath();tCtx.fill();
+  person(tCtx,360,940,1.62,th.body,sc0.mood==='sad'?'think':'happy',0);
+
+  // Emoji ekspresif sudut
+  const emList=(sc0.emo&&sc0.emo.length)?sc0.emo:['🔥','💡'];
+  emoji(tCtx,emList[0]||'🔥',125,530,98,1);
+  emoji(tCtx,emList[1]||sc0.icon||'💡',595,560,98,1);
+
+  // Badge kategori / format atas
+  const badgeText=('JOY • '+(sc.fmtMode||'SHORT')).toUpperCase();
+  tCtx.fillStyle=th.acc;
+  rr(tCtx,W/2-155,58,310,46,23);tCtx.fill();
+  tCtx.fillStyle='#ffffff';
+  tCtx.font='bold 22px Arial, sans-serif';
+  tCtx.textAlign='center';tCtx.textBaseline='middle';
+  tCtx.fillText(badgeText,W/2,81);
+
+  // Judul besar thumbnail (kontras tinggi)
+  const headline=(sc.judul||sc0.cap||'VIDEO EDUKASI').toUpperCase();
+  tCtx.font='900 58px Arial, sans-serif';
+  const wrapped=wrapLines(tCtx,headline,620);
+  const linesToDraw=wrapped.lines.slice(0,3);
+  const boxH=Math.max(150,linesToDraw.length*72+54);
+  tCtx.fillStyle='rgba(9,14,28,.78)';
+  rr(tCtx,38,132,644,boxH,24);tCtx.fill();
+  tCtx.strokeStyle=th.acc;tCtx.lineWidth=4;
+  rr(tCtx,38,132,644,boxH,24);tCtx.stroke();
+
+  tCtx.textAlign='center';tCtx.textBaseline='alphabetic';
+  linesToDraw.forEach((ln,li)=>{
+    const txt=ln.map(x=>x.wd).join(' ');
+    tCtx.fillStyle=li===0?th.acc:'#ffffff';
+    tCtx.fillText(txt,W/2,198+li*70);
+  });
+
+  // Sub-hook bawah
+  const subHook=(sc0.cap||headline).slice(0,48);
+  tCtx.fillStyle='rgba(0,0,0,.68)';
+  rr(tCtx,48,1035,624,132,20);tCtx.fill();
+  tCtx.fillStyle='#ffffff';
+  tCtx.font='bold 34px Arial, sans-serif';
+  tCtx.fillText(subHook,W/2,1108);
+
+  tCtx.fillStyle=th.acc;
+  tCtx.font='bold 22px Arial, sans-serif';
+  tCtx.fillText('SIMPAN & BAGIKAN • JOY STUDIO',W/2,1218);
+
+  return new Promise(res=>{
+    tCanvas.toBlob(b=>res(b),'image/png',0.95);
+  });
+}
+
+async function buatSatuVideoLengkap(){
+  if(running){setSt('Sedang memproses video, tunggu sebentar...',true);return}
+  escalateDefense('SingleFullVideo');
+  if($('sKey')&&$('sKey').value.trim())LS.s('js_key',$('sKey').value.trim());
+  if($('sGroqKey')&&$('sGroqKey').value.trim())LS.s('js_groq_key',$('sGroqKey').value.trim());
+  await simpanSet();
+  if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
+  running=true;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    try{await AC.resume()}catch(_){}
+    await runJob({type:'new'});
+    setSt('1 video lengkap (Judul, Deskripsi, Video & Thumbnail) selesai dibuat. Silakan tinjau & setujui di bawah.');
+  }catch(e){
+    setSt('Gagal membuat 1 video lengkap: '+(e&&e.message?e.message:String(e)),true);
+    recordAudit('AgencyEngine','SingleFullError',e.message||String(e),false);
+  }finally{
+    running=false;
+    renderStats();
+  }
+}
+
+async function unduhPaketLengkap(id){
+  const it=items.find(x=>x.id===id);if(!it)return;
+  if(it.blob)unduh(id);
+  await sleep(600);
+  await unduhThumb(id);
+  await sleep(600);
+  const descVal=it.deskripsi||(it.nama+'. Edukasi singkat & praktis untuk diterapkan sehari-hari. #edukasi #joystudio');
+  const capVal=it.caption||(it.nama+' — edukasi praktis. #edukasi #joystudio');
+  const metaTxt=['JUDUL:',it.nama,'','DESKRIPSI:',descVal,'','CAPTION:',capVal].join('\n');
+  const b=new Blob([metaTxt],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=slug(it.nama)+'-judul-deskripsi.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+
 function nextJob(){
   const rev=items.find(i=>i.status==='revisi');
   if(rev)return {type:'rev',item:rev};
@@ -1196,14 +1319,18 @@ async function runJob(job){
   }
   if(!r)throw new Error('Render gagal berulang karena layar tertutup.');
   if(job.type==='rev'){
-    item.script=sc;item.nama=sc.judul;item.caption=sc.caption;item.status='review';item.note='';item.rev=(item.rev||0)+1;
+    item.script=sc;item.nama=sc.judul;item.caption=sc.caption;item.deskripsi=sc.deskripsi;item.status='review';item.note='';item.rev=(item.rev||0)+1;
   }else{
-    item={id:'v'+Date.now().toString(36),nama:sc.judul,caption:sc.caption,cat:sc.cat,script:sc,status:'review',rev:0,note:'',created:Date.now()};
+    item={id:'v'+Date.now().toString(36),nama:sc.judul,caption:sc.caption,deskripsi:sc.deskripsi,cat:sc.cat,script:sc,status:'review',rev:0,note:'',created:Date.now()};
     used.push({t:sc.judul,c:sc.ci});LS.s('js_used',JSON.stringify(used.slice(-400)));
     incMade();items.unshift(item);
   }
-  item.blob=r.blob;item.mime=r.mime;item.silent=silent;item.dur=r.total;item.adur=buf?buf.duration:0;
+  setSt('Membuat thumbnail siap upload...');
+  let tBlob=null;
+  try{tBlob=await generateThumbnailBlob(sc)}catch(_){}
+  item.blob=r.blob;item.mime=r.mime;item.thumbBlob=tBlob;item.silent=silent;item.dur=r.total;item.adur=buf?buf.duration:0;
   if(urls[item.id]){URL.revokeObjectURL(urls[item.id]);delete urls[item.id]}
+  if(thumbUrls[item.id]){URL.revokeObjectURL(thumbUrls[item.id]);delete thumbUrls[item.id]}
   await putV(item);
   setProg(1);renderAll();
   recordAudit('AgencyEngine','DraftReadyForApproval','Menunggu persetujuan Anda: '+item.nama,null);
@@ -1270,6 +1397,10 @@ function vidErr(el){
   el.replaceWith(d);
 }
 function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]}
+function thumbUrlOf(it){
+  if(!thumbUrls[it.id]&&it.thumbBlob)thumbUrls[it.id]=URL.createObjectURL(it.thumbBlob);
+  return thumbUrls[it.id]||'';
+}
 function setFil(f){fil=f;renderAll()}
 
 function renderTabs(){
@@ -1299,15 +1430,26 @@ function renderList(){
     else if(it.status==='revisi')bd='<span class="bd rv">MENUNGGU REVISI</span>';
     else if(it.status==='rejected')bd='<span class="bd rj">DITOLAK</span>';
     const capTxt=esc(it.caption||(it.nama+' — edukasi praktis. #edukasi #joystudio'));
+    const descTxt=esc(it.deskripsi||(it.nama+'. Edukasi singkat & praktis untuk diterapkan sehari-hari. #edukasi #joystudio'));
+    const tUrl=thumbUrlOf(it);
     return `<div class="it">
-      <div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''}</div>
-      <h3>${esc(it.nama)}</h3>
+      <div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''} ${tUrl?'<span class="bd ok">THUMBNAIL SIAP</span>':''} <span class="bd ok">1 PAKET LENGKAP</span></div>
+      <div><span class="st"><b>Judul:</b></span> <h3>${esc(it.nama)}</h3></div>
       <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; durasi ${Math.round(it.dur||0)} dtk &bull; rev-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
-      <video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>
-      <div class="pub-box"><b>Paket Siap Posting:</b> ${capTxt}</div>
+      <div class="it-media">
+        <div class="it-media-col">
+          <video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>
+          <span>Video (9:16)</span>
+        </div>
+        ${tUrl?`<div class="it-media-col"><img class="thumb-prev" src="${tUrl}" alt="Thumbnail ${esc(it.nama)}"><span>Thumbnail PNG</span></div>`:''}
+      </div>
+      <div class="pub-box"><b>Deskripsi:</b> ${descTxt}</div>
+      <div class="pub-box"><b>Caption Singkat:</b> ${capTxt}</div>
       <div class="ac">
         ${it.status!=='approved'?`<button type="button" class="g" onclick="setujui('${it.id}')">Setujui</button><button type="button" class="d" onclick="tolak('${it.id}')">Tolak</button><button type="button" onclick="revisi('${it.id}')">Revisi</button>`:''}
-        <button type="button" onclick="unduh('${it.id}')">Unduh</button>
+        <button type="button" class="p" onclick="unduhPaketLengkap('${it.id}')">Unduh Video + Thumbnail + Teks</button>
+        <button type="button" onclick="unduh('${it.id}')">Unduh Video</button>
+        <button type="button" onclick="unduhThumb('${it.id}')">Unduh Thumbnail</button>
         <button type="button" class="d" onclick="hapus('${it.id}')">Hapus</button>
       </div>
     </div>`;
@@ -1356,16 +1498,37 @@ function unduh(id){
   const a=document.createElement('a');a.href=urlOf(it);a.download=slug(it.nama)+'.'+ext;document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 
+async function unduhThumb(id){
+  const it=items.find(x=>x.id===id);if(!it)return;
+  if(!it.thumbBlob&&it.script){
+    try{
+      it.thumbBlob=await generateThumbnailBlob(it.script);
+      await putV(it);
+      renderList();
+    }catch(_){}
+  }
+  if(!it.thumbBlob){setSt('Thumbnail belum tersedia untuk item ini.',true);return}
+  const u=thumbUrlOf(it);
+  const a=document.createElement('a');a.href=u;a.download=slug(it.nama)+'-thumbnail.png';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
 async function unduhSemua(){
   const l=items.filter(x=>x.status==='approved');
   if(!l.length){setSt('Belum ada video yang disetujui.',true);return}
-  for(const x of l){unduh(x.id);await sleep(1200)}
+  for(const x of l){
+    unduh(x.id);
+    await sleep(700);
+    await unduhThumb(x.id);
+    await sleep(900);
+  }
 }
 
 async function hapus(id){
   if(!confirm('Hapus item ini?'))return;
   const targetIt=items.find(x=>x.id===id);
   if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}
+  if(thumbUrls[id]){URL.revokeObjectURL(thumbUrls[id]);delete thumbUrls[id]}
   items=items.filter(x=>x.id!==id);
   await delV(id);
   recordAudit('Owner','DeleteItem',targetIt?targetIt.nama:id,true);
@@ -1574,7 +1737,9 @@ async function resetApplicationData(){
   if(!confirm('Reset seluruh data aplikasi (video, riwayat chat, log, dan pengaturan)?'))return;
   auto = false;
   Object.keys(urls).forEach(k=>{try{URL.revokeObjectURL(urls[k])}catch(_){}});
+  Object.keys(thumbUrls).forEach(k=>{try{URL.revokeObjectURL(thumbUrls[k])}catch(_){}});
   urls = {};
+  thumbUrls = {};
   items = [];
   used = [];
   chatHistory = [];
