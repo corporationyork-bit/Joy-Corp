@@ -56,7 +56,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <p>Agency AI bekerja otomatis penuh dengan gerbang persetujuan wajib, mode standby, optimasi tiap jam, dan jurnal keputusan valid.</p>
   </div>
 
-  <!-- Tahapan 2, 7, 8, 11: Mesin Otomatis, Standby, Optimasi 1 Jam & Format -->
   <div class="c">
     <h2>Mesin Otomatis &amp; Mode Standby</h2>
     <div class="g3">
@@ -88,7 +87,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
   </div>
 
-  <!-- Tahapan 2, 12: Gerbang Persetujuan Wajib (Setuju / Tolak / Revisi) & Paket Siap Posting -->
   <div class="c">
     <h2>Gerbang Persetujuan Wajib &amp; Hasil</h2>
     <div class="ac" id="tabs"></div>
@@ -99,7 +97,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
   </div>
 
-  <!-- Tahapan 3, 4, 5, 9: Chat Agency AI, Saran Proaktif, Gaya Ringkas & Kejujuran Data -->
   <div class="c">
     <h2>Chat Agency AI &amp; Voice Langsung</h2>
     <div class="ac" style="flex-wrap:nowrap">
@@ -136,7 +133,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="chatSt" class="st">Siap berdiskusi ringkas &amp; jujur berbasis data (Gemini-3.5-flash-lite + Groq openai/gpt-oss-120b).</div>
   </div>
 
-  <!-- Tahapan 1 & 10: Pertahanan Berlapis & Jurnal Keputusan / Audit Trail -->
   <div class="c">
     <h2>Keamanan Berlapis &amp; Jurnal Keputusan Valid</h2>
     <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar). Upaya paksa/anomali otomatis menaikkan level proteksi &amp; mencatat audit.</div>
@@ -144,7 +140,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <button type="button" id="btnClearAudit" class="d" onclick="clearAuditLog()">Bersihkan Log Lama</button>
   </div>
 
-  <!-- Pengaturan API & Penyimpanan Tahan Refresh -->
   <div class="c">
     <h2>Pengaturan (Tersimpan Multi-Lapisan)</h2>
     <label>Kunci API Gemini (gratis di aistudio.google.com)</label>
@@ -164,7 +159,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="sst" class="st"></div>
   </div>
 
-  <!-- Catatan Transparan & Batasan Nyata -->
   <div class="c">
     <h2>Batasan Sistem &amp; Transparansi</h2>
     <ol>
@@ -214,7 +208,6 @@ const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 
-// ================= GAMBAR (ILUSTRASI ADEGAN) =================
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function person(c,x,y,s,col,mood,bob){
   y+=bob;
@@ -292,7 +285,6 @@ function drawFrame(V,idx,p,t){
   c.fillStyle=th.acc;c.font='bold 20px Arial, sans-serif';c.textAlign='center';c.fillText(V.brand||'JOY STUDIO',W/2,1262);
 }
 
-// ================= UTIL, KONSTANTA & STATE =================
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -326,7 +318,6 @@ try{auditLog=JSON.parse(LS.g('js_audit','[]'))||[]}catch(_){auditLog=[]}
 try{playbook=JSON.parse(LS.g('js_playbook','[]'))||[]}catch(_){playbook=[]}
 try{secLevel=Math.max(1,+(LS.g('js_sec_level','1'))||1)}catch(_){secLevel=1}
 
-// ================= TAHAPAN 1 & 10: KEAMANAN BERLAPIS & JURNAL KEPUTUSAN =================
 function recordAudit(actor,action,detail,approvedFlag=null){
   const entry={
     id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
@@ -385,7 +376,6 @@ function clearAuditLog(){
   renderAuditLog();
 }
 
-// ================= PENYIMPANAN MULTI-LAPISAN (LS + IDB + CACHE API) =================
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined'){rej(new Error('IndexedDB tidak tersedia'));return}
@@ -528,9 +518,7 @@ function renderStats(){
   }
 }
 
-// ================= TAHAPAN 8: OPTIMASI RUTIN TIAP 1 JAM =================
 async function runHourlyOptimization(manual=false){
-  const beforeCount=items.length;
   const revoked=Object.keys(urls).length;
   Object.keys(urls).forEach(k=>{
     const stillExists=items.some(it=>it.id===k);
@@ -547,7 +535,6 @@ async function runHourlyOptimization(manual=false){
 }
 setInterval(()=>{runHourlyOptimization(false)},3600000);
 
-// ================= MULTI-PROVIDER AI (GEMINI + GROQ) =================
 function modelList(kind){
   const pick=LS.g(kind==='tts'?'js_tts2':'js_model2','').trim();
   const base=kind==='tts'?MODEL_TTS:MODEL_TEXT;
@@ -667,7 +654,6 @@ async function testKunci(){
   }
 }
 
-// ================= TAHAPAN 11: NASKAH BERTAHAP (SHORT / EPISODE / CINEMA) =================
 function sceneCountForMode(mode){
   if(mode==='cinema')return 14;
   if(mode==='episode')return 10;
@@ -721,11 +707,9 @@ async function reviseScript(item){
   return sc;
 }
 
-// ================= SUARA AI =================
 async function genAudio(text){
   const j=await gemini(modelList('tts'),{
-    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:
-'+text}]}],
+    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
   });
   const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
@@ -747,7 +731,6 @@ async function genAudioScenes(scenes){
   return {buf:out,durs};
 }
 
-// ================= TAHAPAN 3, 4, 5 & 9: CHAT, SARAN PROAKTIF & FAKTA VALID =================
 function buildFactualSnapshot(){
   const approved=items.filter(i=>i.status==='approved').length;
   const rejected=items.filter(i=>i.status==='rejected').length;
@@ -773,7 +756,7 @@ function buildFactualSnapshot(){
 }
 
 function isDataQuery(q){
-  return / (data|fakta|statistik|status|berapa|jumlah|log|audit|kuota|api|disetujui|ditolak|hasil) /i.test(String(q||''));
+  return /\b(data|fakta|statistik|status|berapa|jumlah|log|audit|kuota|api|disetujui|ditolak|hasil)\b/i.test(String(q||''));
 }
 
 function saveChat(){LS.s('js_chat',JSON.stringify(chatHistory.slice(-60)))}
@@ -847,16 +830,10 @@ async function askAgencyAI(userText,fromVoice=false){
   const textParts=[];
   const docFiles=attachments.filter(a=>!a.isImg);
   if(docFiles.length){
-    textParts.push('Isi file terlampir:
-'+docFiles.map(d=>`--- FILE: ${d.name} ---
-${d.text}`).join('
-
-'));
+    textParts.push('Isi file terlampir:\n'+docFiles.map(d=>`--- FILE: ${d.name} ---\n${d.text}`).join('\n\n'));
   }
   textParts.push(userText||'Analisis singkat file terlampir dan beri saran.');
-  const combinedPrompt=textParts.join('
-
-');
+  const combinedPrompt=textParts.join('\n\n');
   const recent=chatHistory.slice(-6).filter(m=>m.text&&!m.text.startsWith('Gagal membalas:'));
 
   const hasGem=!!LS.g('js_key','').trim();
@@ -944,8 +921,7 @@ async function sendChat(overrideText=null,fromVoice=false){
     let {reply,via,snap}=await askAgencyAI(txt,fromVoice);
     if(isDataQuery(txt)){
       const factLine=`[Fakta Valid: Hari ini ${snap.dibuatHariIni}/${snap.targetHarian}, Disetujui ${snap.disetujui}, Ditolak ${snap.ditolak}, Menunggu ${snap.menungguPersetujuan}, Mode ${snap.modeFormat}, SecLv ${snap.levelKeamanan}]`;
-      if(!reply.includes(String(snap.disetujui)))reply=reply+'
-'+factLine;
+      if(!reply.includes(String(snap.disetujui)))reply=reply+'\n'+factLine;
     }
     chatHistory.push({role:'assistant',text:reply,divisi:role,ts:Date.now()});
     saveChat();renderChat();
@@ -1001,8 +977,7 @@ function toggleLiveVoice(){
 async function queueScriptFromChat(){
   const lastUser=[...chatHistory].reverse().find(m=>m.role==='user'&&m.text);
   const lastAi=[...chatHistory].reverse().find(m=>m.role==='assistant'&&m.text&&!m.text.startsWith('Gagal membalas:'));
-  const seed=(lastUser?lastUser.text:'')+(lastAi?'
-Ringkasan ide: '+lastAi.text.slice(0,300):'');
+  const seed=(lastUser?lastUser.text:'')+(lastAi?'\nRingkasan ide: '+lastAi.text.slice(0,300):'');
   if(!seed.trim()){$('chatSt').textContent='Belum ada materi chat untuk dijadikan video.';return}
   $('chatSt').textContent='Menyusun naskah dari chat...';
   try{
@@ -1019,7 +994,6 @@ Ringkasan ide: '+lastAi.text.slice(0,300):'');
   }
 }
 
-// ================= RENDER VIDEO & LOOP OTOMATIS + STANDBY =================
 function renderVideo(sc,buf,durs){
   const V={th:sc.th,scenes:sc.scenes,brand:'JOY • '+(sc.fmtMode||'short').toUpperCase()};
   const lens=sc.scenes.map(s=>s.t.length),sum=lens.reduce((a,b)=>a+b,0);
@@ -1073,9 +1047,7 @@ async function runJob(job){
   setSt('Membuat suara AI...');setProg(0);
   let buf=null,silent=false,durs=null;
   try{
-    buf=await genAudio(sc.scenes.map(s=>s.t).join('
-
-'));
+    buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'));
     const harap=sc.scenes.reduce((a,s)=>a+s.t.length,0)/15;
     if(buf.duration<0.4*harap){
       setSt('Suara terpotong, membuat suara per adegan...');
@@ -1164,7 +1136,6 @@ document.addEventListener('visibilitychange',async()=>{
   if(auto&&!document.hidden&&!wake){try{wake=await navigator.wakeLock.request('screen')}catch(_){}}
 });
 
-// ================= TAHAPAN 2 & 12: SETUJUI / TOLAK / REVISI / UNDUH / LAPORAN VALID =================
 function vidErr(el){
   const d=document.createElement('div');d.className='st';d.style.color='#be123c';
   d.textContent='Pemutar di HP ini gagal memutar video ini. Tekan Unduh lalu buka di pemutar eksternal atau hapus.';
@@ -1314,7 +1285,6 @@ function bindEvents(){
   });
 }
 
-// ================= MULAI =================
 (async function init(){
   bindEvents();
   loadSet();
