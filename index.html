@@ -76,9 +76,9 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <label for="loginPinInput">PIN Aplikasi</label>
     <input id="loginPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN" autocomplete="off">
     <div id="loginPinErr" class="st" style="color:#be123c"></div>
-    <div class="ac">
-      <button type="button" id="btnLoginPin" class="p" style="flex:1" onclick="submitAppLoginPin()">Masuk</button>
-      
+    <div class="ac" style="flex-direction:column">
+      <button type="button" id="btnLoginPin" class="p" style="width:100%" onclick="submitAppLoginPin()">Masuk</button>
+      <button type="button" id="btnForgotPin" style="width:100%" onclick="resetPinToDefault()">Lupa PIN</button>
     </div>
   </div>
 </div>
@@ -1470,8 +1470,23 @@ function submitAppLoginPin(){
     unlockAppScreen();
   }else{
     escalateDefense('WrongAppPin');
-    if(err) err.textContent = 'PIN salah. Silakan coba lagi.';
+    if(err) err.textContent = 'PIN salah. Coba lagi atau tekan Lupa PIN.';
   }
+}
+
+async function resetPinToDefault(){
+  LS.s('js_app_pin', _D_PIN);
+  await putCfg('js_app_pin', _D_PIN);
+  const vault = (await readVaultCache()) || {};
+  vault.js_app_pin = _D_PIN;
+  await saveVaultCache(vault);
+  if($('loginPinInput'))$('loginPinInput').value = '';
+  if($('loginPinErr')){
+    $('loginPinErr').style.color = '#15803d';
+    $('loginPinErr').textContent = 'PIN telah dikembalikan ke PIN dasar. Silakan masukkan PIN dasar Anda untuk masuk.';
+    setTimeout(()=>{if($('loginPinErr'))$('loginPinErr').style.color='#be123c'}, 2500);
+  }
+  recordAudit('Owner','ForgotPinReset','PIN direset ke setelan dasar saat login.',true);
 }
 
 function openAgencyRulesGate(){
