@@ -71,7 +71,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 .sec-toggle .dot{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}
 .sec-toggle.is-on{background:#dcfce7;border-color:#86efac;color:#166534}
 .sec-toggle.is-on .dot{background:#16a34a}
-.sec-body.is-hidden{display:none}
+.sec-body.is-hidden{display:none !important}
 </style>
 </head>
 <body>
@@ -119,7 +119,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="rules_text">
       <div class="sec-hd" onclick="toggleRulesSection('rules_text')">
         <h4>Peraturan Agency (v4.0)</h4>
-        <span class="sec-toggle is-on" id="secBadge_rules_text"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_rules_text" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_rules_text">
         <ol>
@@ -135,7 +135,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="api_key">
       <div class="sec-hd" onclick="toggleRulesSection('api_key')">
         <h4>1. API Key</h4>
-        <span class="sec-toggle is-on" id="secBadge_api_key"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_api_key" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_api_key" style="display:flex;flex-direction:column;gap:8px">
         <label for="mGemKey">Kunci API Gemini</label>
@@ -152,7 +152,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="settings_adv">
       <div class="sec-hd" onclick="toggleRulesSection('settings_adv')">
         <h4>Pengaturan Lanjutan (Multi-Lapisan)</h4>
-        <span class="sec-toggle is-on" id="secBadge_settings_adv"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_settings_adv" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_settings_adv" style="display:flex;flex-direction:column;gap:8px">
         <div class="ac" style="flex-wrap:nowrap">
@@ -174,7 +174,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="optimasi">
       <div class="sec-hd" onclick="toggleRulesSection('optimasi')">
         <h4>Optimasi Rutin</h4>
-        <span class="sec-toggle is-on" id="secBadge_optimasi"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_optimasi" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_optimasi" style="display:flex;flex-direction:column;gap:8px">
         <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
@@ -187,7 +187,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="ganti_pin">
       <div class="sec-hd" onclick="toggleRulesSection('ganti_pin')">
         <h4>2. Ganti PIN</h4>
-        <span class="sec-toggle is-on" id="secBadge_ganti_pin"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_ganti_pin" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_ganti_pin" style="display:flex;flex-direction:column;gap:8px">
         <label for="mNewPin">PIN Baru (minimal 4 digit)</label>
@@ -204,7 +204,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="sub-box" data-sec-id="reset_app">
       <div class="sec-hd" onclick="toggleRulesSection('reset_app')">
         <h4>3. Reset Aplikasi</h4>
-        <span class="sec-toggle is-on" id="secBadge_reset_app"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_reset_app" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_reset_app" style="display:flex;flex-direction:column;gap:8px">
         <div class="st">Menghapus data video, riwayat chat, log, dan mengembalikan pengaturan ke awal.</div>
@@ -215,10 +215,37 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       </div>
     </div>
 
+    <div class="sub-box" data-sec-id="kontrol_mesin">
+      <div class="sec-hd" onclick="toggleRulesSection('kontrol_mesin')">
+        <h4>Kontrol Mesin &amp; Produksi</h4>
+        <span class="sec-toggle is-on" id="secBadge_kontrol_mesin" aria-label="toggle"><span class="dot"></span></span>
+      </div>
+      <div class="sec-body" id="secBody_kontrol_mesin" style="display:flex;flex-direction:column;gap:8px">
+        <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
+        <div class="ac">
+          <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
+          <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Video Lengkap (Judul, Deskripsi &amp; Thumbnail)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-box" data-sec-id="ekspor_hasil">
+      <div class="sec-hd" onclick="toggleRulesSection('ekspor_hasil')">
+        <h4>Unduh &amp; Laporan Hasil</h4>
+        <span class="sec-toggle is-on" id="secBadge_ekspor_hasil" aria-label="toggle"><span class="dot"></span></span>
+      </div>
+      <div class="sec-body" id="secBody_ekspor_hasil" style="display:flex;flex-direction:column;gap:8px">
+        <div class="ac">
+          <button type="button" onclick="unduhSemua()">Unduh Semua yang Disetujui</button>
+          <button type="button" onclick="exportValidReport()">Ekspor Laporan Valid (JSON)</button>
+        </div>
+      </div>
+    </div>
+
     <div class="sub-box" data-sec-id="barcode_app">
       <div class="sec-hd" onclick="toggleRulesSection('barcode_app')">
         <h4>4. Barcode Aplikasi (Buka &amp; Unduh Aplikasi)</h4>
-        <span class="sec-toggle is-on" id="secBadge_barcode_app"><span class="dot"></span><span class="lbl">menyala</span></span>
+        <span class="sec-toggle is-on" id="secBadge_barcode_app" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_barcode_app" style="display:flex;flex-direction:column;gap:8px">
         <div class="st">Pindai barcode di bawah untuk langsung membuka aplikasi dan memicu pengunduhan berkas/paket aplikasi.</div>
@@ -268,11 +295,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
     <canvas id="cv" class="cv" width="720" height="1280"></canvas>
     <div class="bar"><i id="bar"></i></div>
-    <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
-    <div class="ac">
-      <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
-      <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Video Lengkap (Judul, Deskripsi &amp; Thumbnail)</button>
-    </div>
   </div>
 
   <!-- Tahapan 2, 12: Gerbang Persetujuan Wajib (Setuju / Tolak / Revisi) & Paket Siap Posting -->
@@ -280,10 +302,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <h2>Gerbang Persetujuan Wajib &amp; Hasil</h2>
     <div class="ac" id="tabs"></div>
     <div id="list"></div>
-    <div class="ac">
-      <button type="button" onclick="unduhSemua()">Unduh Semua yang Disetujui</button>
-      <button type="button" onclick="exportValidReport()">Ekspor Laporan Valid (JSON)</button>
-    </div>
+
   </div>
 
   <!-- Tahapan 3, 4, 5, 9: Chat Agency AI, Saran Proaktif, Gaya Ringkas & Kejujuran Data -->
@@ -1947,7 +1966,7 @@ function handleAutoDownloadQueryParam(){
 }
 
 
-const RULES_SECTIONS=['rules_text','api_key','settings_adv','optimasi','ganti_pin','reset_app','barcode_app'];
+const RULES_SECTIONS=['rules_text','api_key','settings_adv','optimasi','kontrol_mesin','ekspor_hasil','ganti_pin','reset_app','barcode_app'];
 function isRulesSecOpen(id){
   return LS.g('js_rsec_'+id,'1')!=='0';
 }
@@ -1961,8 +1980,7 @@ function applyRulesSecUI(id){
   }
   if(badge){
     badge.classList.toggle('is-on',open);
-    const lbl=badge.querySelector('.lbl');
-    if(lbl)lbl.textContent=open?'menyala':'mati';
+
   }
 }
 function toggleRulesSection(id){
