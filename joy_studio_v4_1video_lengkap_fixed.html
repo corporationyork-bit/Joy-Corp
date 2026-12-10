@@ -1860,8 +1860,7 @@ function downloadBarcodePng(){
 }
 
 function triggerAppPackageDownload(){
-  const htmlSnapshot = '<!DOCTYPE html>
-' + document.documentElement.outerHTML;
+  const htmlSnapshot = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   const blob = new Blob([htmlSnapshot], {type:'text/html;charset=utf-8'});
   const u = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1891,6 +1890,12 @@ function handleAutoDownloadQueryParam(){
   lockAppScreen();
   if($('loginPinInput')){
     $('loginPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAppLoginPin()}});
+  }
+  if($('btnLoginPin')){
+    $('btnLoginPin').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();submitAppLoginPin()});
+  }
+  if($('btnForgotPin')){
+    $('btnForgotPin').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();resetPinToDefault()});
   }
   if($('rulesPinInput')){
     $('rulesPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyRulesPin()}});
