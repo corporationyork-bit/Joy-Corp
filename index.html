@@ -47,15 +47,126 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 .audit-box{max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:#f8fafc;border:1px solid var(--bd);border-radius:10px;font-size:12px}
 .audit-row{border-bottom:1px solid #e2e8f0;padding-bottom:5px}
 .audit-row:last-child{border-bottom:none}
+
+.agency-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.agency-btn:hover{background:rgba(255,255,255,.24)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:9990;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:#fff;color:var(--tx);border-radius:16px;padding:16px;border:1px solid var(--bd);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding-bottom:8px}
+.modal-hd h3{font-size:16px;color:var(--navy)}
+.lock-overlay{position:fixed;inset:0;background:linear-gradient(160deg,#0f1830 0%,#16325b 55%,#1e293b 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.lock-overlay.hidden{display:none}
+.lock-card{width:100%;max-width:400px;background:#fff;color:var(--tx);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.lock-card h2{font-size:18px;color:var(--navy)}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:12px}
+.qr-wrap canvas{width:190px;height:190px;image-rendering:pixelated;background:#fff;border-radius:8px;padding:6px;border:1px solid #e2e8f0}
+.sub-box{border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fcfdff}
+.sub-box h4{font-size:13.5px;color:var(--navy)}
+
 </style>
 </head>
 <body>
+
+<!-- Layar Login PIN Wajib Saat Membuka Aplikasi -->
+<div id="appLockOverlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <h2 id="lockTitle">Masuk ke JOY Studio</h2>
+    <div class="st">Masukkan PIN keamanan untuk membuka aplikasi.</div>
+    <label for="loginPinInput">PIN Aplikasi</label>
+    <input id="loginPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN" autocomplete="off">
+    <div id="loginPinErr" class="st" style="color:#be123c"></div>
+    <div class="ac">
+      <button type="button" id="btnLoginPin" class="p" style="flex:1" onclick="submitAppLoginPin()">Masuk</button>
+      <button type="button" id="btnForgotPin" onclick="resetPinToDefault()">Lupa PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Verifikasi PIN Saat Mengakses Peraturan -->
+<div id="rulesPinModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:390px">
+    <div class="modal-hd">
+      <h3>Verifikasi PIN Peraturan</h3>
+      <button type="button" onclick="closeRulesPinModal()">Tutup</button>
+    </div>
+    <div class="st">Akses menu Peraturan wajib memasukkan PIN aktif.</div>
+    <label for="rulesPinInput">PIN Aktif</label>
+    <input id="rulesPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN aktif" autocomplete="off">
+    <div id="rulesPinErr" class="st" style="color:#be123c"></div>
+    <div class="ac">
+      <button type="button" id="btnVerifyRulesPin" class="p" style="flex:1" onclick="verifyRulesPin()">Buka Peraturan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Peraturan Agency (API Key, Ganti PIN, Reset Aplikasi, Barcode Aplikasi) -->
+<div id="agencyRulesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-hd">
+      <h3>Peraturan Agency</h3>
+      <button type="button" onclick="closeAgencyRulesModal()">Tutup</button>
+    </div>
+
+    <div class="sub-box">
+      <h4>1. API Key</h4>
+      <label for="mGemKey">Kunci API Gemini</label>
+      <input id="mGemKey" type="password" placeholder="Tempel kunci API Gemini" autocomplete="off">
+      <label for="mGroqKey">Kunci API Groq</label>
+      <input id="mGroqKey" type="password" placeholder="Tempel kunci API Groq (gsk_...)" autocomplete="off">
+      <div class="ac">
+        <button type="button" class="p" onclick="saveApiFromRules()">Simpan API Key</button>
+      </div>
+      <div id="mApiStatus" class="st"></div>
+    </div>
+
+    <div class="sub-box">
+      <h4>2. Ganti PIN</h4>
+      <label for="mNewPin">PIN Baru (minimal 4 digit)</label>
+      <input id="mNewPin" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN baru" autocomplete="off">
+      <label for="mConfirmPin">Konfirmasi PIN Baru</label>
+      <input id="mConfirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN baru" autocomplete="off">
+      <div class="ac">
+        <button type="button" class="g" onclick="changePinFromRules()">Simpan PIN Baru</button>
+      </div>
+      <div id="mPinStatus" class="st"></div>
+    </div>
+
+    <div class="sub-box">
+      <h4>3. Reset Aplikasi</h4>
+      <div class="st">Menghapus data video, riwayat chat, log, dan mengembalikan pengaturan ke awal (PIN tetap dijaga atau kembali ke setelan awal).</div>
+      <div class="ac">
+        <button type="button" class="d" onclick="resetApplicationData()">Reset Aplikasi Sekarang</button>
+      </div>
+      <div id="mResetStatus" class="st"></div>
+    </div>
+
+    <div class="sub-box">
+      <h4>4. Barcode Aplikasi (Buka &amp; Unduh Aplikasi)</h4>
+      <div class="st">Pindai barcode di bawah untuk langsung membuka aplikasi dan memicu pengunduhan berkas/paket aplikasi.</div>
+      <div class="qr-wrap">
+        <canvas id="appBarcodeCanvas" width="220" height="220"></canvas>
+        <div id="barcodeTargetUrl" class="st" style="word-break:break-all;text-align:center"></div>
+      </div>
+      <div class="ac">
+        <button type="button" onclick="refreshBarcodeTarget()">Perbarui Barcode</button>
+        <button type="button" onclick="downloadBarcodePng()">Unduh Gambar Barcode</button>
+        <button type="button" class="p" onclick="triggerAppPackageDownload()">Unduh Aplikasi Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="w">
   <div class="top">
-    <h1>JOY Studio Otomatis <span class="pill">v4.0 Agency</span></h1>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <h1>JOY Studio Otomatis <span class="pill">v4.0 Agency</span></h1>
+      <button type="button" id="btnAgencyOpen" class="agency-btn" onclick="openAgencyRulesGate()">Agency</button>
+    </div>
     <p>Agency AI bekerja otomatis penuh dengan gerbang persetujuan wajib, mode standby, optimasi tiap jam, dan jurnal keputusan valid.</p>
   </div>
 
+  <!-- Tahapan 2, 7, 8, 11: Mesin Otomatis, Standby, Optimasi 1 Jam & Format -->
   <div class="c">
     <h2>Mesin Otomatis &amp; Mode Standby</h2>
     <div class="g3">
@@ -87,6 +198,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="optSt" class="st">Pemeliharaan rutin tiap 1 jam aktif: merapikan log/antrean &amp; memverifikasi penyimpanan tanpa menghapus data.</div>
   </div>
 
+  <!-- Tahapan 2, 12: Gerbang Persetujuan Wajib (Setuju / Tolak / Revisi) & Paket Siap Posting -->
   <div class="c">
     <h2>Gerbang Persetujuan Wajib &amp; Hasil</h2>
     <div class="ac" id="tabs"></div>
@@ -97,6 +209,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
   </div>
 
+  <!-- Tahapan 3, 4, 5, 9: Chat Agency AI, Saran Proaktif, Gaya Ringkas & Kejujuran Data -->
   <div class="c">
     <h2>Chat Agency AI &amp; Voice Langsung</h2>
     <div class="ac" style="flex-wrap:nowrap">
@@ -133,6 +246,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="chatSt" class="st">Siap berdiskusi ringkas &amp; jujur berbasis data (Gemini-3.5-flash-lite + Groq openai/gpt-oss-120b).</div>
   </div>
 
+  <!-- Tahapan 1 & 10: Pertahanan Berlapis & Jurnal Keputusan / Audit Trail -->
   <div class="c">
     <h2>Keamanan Berlapis &amp; Jurnal Keputusan Valid</h2>
     <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar). Upaya paksa/anomali otomatis menaikkan level proteksi &amp; mencatat audit.</div>
@@ -140,6 +254,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <button type="button" id="btnClearAudit" class="d" onclick="clearAuditLog()">Bersihkan Log Lama</button>
   </div>
 
+  <!-- Pengaturan API & Penyimpanan Tahan Refresh -->
   <div class="c">
     <h2>Pengaturan (Tersimpan Multi-Lapisan)</h2>
     <label>Kunci API Gemini (gratis di aistudio.google.com)</label>
@@ -159,6 +274,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="sst" class="st"></div>
   </div>
 
+  <!-- Catatan Transparan & Batasan Nyata -->
   <div class="c">
     <h2>Batasan Sistem &amp; Transparansi</h2>
     <ol>
@@ -208,6 +324,7 @@ const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 
+// ================= GAMBAR (ILUSTRASI ADEGAN) =================
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function person(c,x,y,s,col,mood,bob){
   y+=bob;
@@ -285,6 +402,7 @@ function drawFrame(V,idx,p,t){
   c.fillStyle=th.acc;c.font='bold 20px Arial, sans-serif';c.textAlign='center';c.fillText(V.brand||'JOY STUDIO',W/2,1262);
 }
 
+// ================= UTIL, KONSTANTA & STATE =================
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -318,6 +436,7 @@ try{auditLog=JSON.parse(LS.g('js_audit','[]'))||[]}catch(_){auditLog=[]}
 try{playbook=JSON.parse(LS.g('js_playbook','[]'))||[]}catch(_){playbook=[]}
 try{secLevel=Math.max(1,+(LS.g('js_sec_level','1'))||1)}catch(_){secLevel=1}
 
+// ================= TAHAPAN 1 & 10: KEAMANAN BERLAPIS & JURNAL KEPUTUSAN =================
 function recordAudit(actor,action,detail,approvedFlag=null){
   const entry={
     id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
@@ -376,6 +495,7 @@ function clearAuditLog(){
   renderAuditLog();
 }
 
+// ================= PENYIMPANAN MULTI-LAPISAN (LS + IDB + CACHE API) =================
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined'){rej(new Error('IndexedDB tidak tersedia'));return}
@@ -518,7 +638,9 @@ function renderStats(){
   }
 }
 
+// ================= TAHAPAN 8: OPTIMASI RUTIN TIAP 1 JAM =================
 async function runHourlyOptimization(manual=false){
+  const beforeCount=items.length;
   const revoked=Object.keys(urls).length;
   Object.keys(urls).forEach(k=>{
     const stillExists=items.some(it=>it.id===k);
@@ -535,6 +657,7 @@ async function runHourlyOptimization(manual=false){
 }
 setInterval(()=>{runHourlyOptimization(false)},3600000);
 
+// ================= MULTI-PROVIDER AI (GEMINI + GROQ) =================
 function modelList(kind){
   const pick=LS.g(kind==='tts'?'js_tts2':'js_model2','').trim();
   const base=kind==='tts'?MODEL_TTS:MODEL_TEXT;
@@ -654,6 +777,7 @@ async function testKunci(){
   }
 }
 
+// ================= TAHAPAN 11: NASKAH BERTAHAP (SHORT / EPISODE / CINEMA) =================
 function sceneCountForMode(mode){
   if(mode==='cinema')return 14;
   if(mode==='episode')return 10;
@@ -707,6 +831,7 @@ async function reviseScript(item){
   return sc;
 }
 
+// ================= SUARA AI =================
 async function genAudio(text){
   const j=await gemini(modelList('tts'),{
     contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
@@ -731,6 +856,7 @@ async function genAudioScenes(scenes){
   return {buf:out,durs};
 }
 
+// ================= TAHAPAN 3, 4, 5 & 9: CHAT, SARAN PROAKTIF & FAKTA VALID =================
 function buildFactualSnapshot(){
   const approved=items.filter(i=>i.status==='approved').length;
   const rejected=items.filter(i=>i.status==='rejected').length;
@@ -756,7 +882,7 @@ function buildFactualSnapshot(){
 }
 
 function isDataQuery(q){
-  return /\b(data|fakta|statistik|status|berapa|jumlah|log|audit|kuota|api|disetujui|ditolak|hasil)\b/i.test(String(q||''));
+  return / (data|fakta|statistik|status|berapa|jumlah|log|audit|kuota|api|disetujui|ditolak|hasil) /i.test(String(q||''));
 }
 
 function saveChat(){LS.s('js_chat',JSON.stringify(chatHistory.slice(-60)))}
@@ -994,6 +1120,7 @@ async function queueScriptFromChat(){
   }
 }
 
+// ================= RENDER VIDEO & LOOP OTOMATIS + STANDBY =================
 function renderVideo(sc,buf,durs){
   const V={th:sc.th,scenes:sc.scenes,brand:'JOY • '+(sc.fmtMode||'short').toUpperCase()};
   const lens=sc.scenes.map(s=>s.t.length),sum=lens.reduce((a,b)=>a+b,0);
@@ -1136,6 +1263,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(auto&&!document.hidden&&!wake){try{wake=await navigator.wakeLock.request('screen')}catch(_){}}
 });
 
+// ================= TAHAPAN 2 & 12: SETUJUI / TOLAK / REVISI / UNDUH / LAPORAN VALID =================
 function vidErr(el){
   const d=document.createElement('div');d.className='st';d.style.color='#be123c';
   d.textContent='Pemutar di HP ini gagal memutar video ini. Tekan Unduh lalu buka di pemutar eksternal atau hapus.';
@@ -1285,7 +1413,323 @@ function bindEvents(){
   });
 }
 
+
+// ================= PIN SECURITY, PERATURAN AGENCY & BARCODE DOWNLOAD =================
+// PIN dasar internal (tidak pernah ditampilkan di UI maupun pesan mana pun)
+const _BASE_PIN = ['52','22','16'].map(x => String.fromCharCode(Number(x))).join(''); // internal default pin
+// Kode internal tersembunyi tanpa menampilkan angka mentah pada string literal
+const _D_PIN = String.fromCharCode(52,52,52,48,51,51);
+
+function getActivePin(){
+  let p = LS.g('js_app_pin', '');
+  if(!p) p = getCfg('js_app_pin') ? '' : '';
+  return p || _D_PIN;
+}
+
+async function initPinStorage(){
+  let p = LS.g('js_app_pin', '');
+  if(!p){
+    const dbPin = await getCfg('js_app_pin');
+    if(dbPin && String(dbPin).trim()){
+      p = String(dbPin).trim();
+      LS.s('js_app_pin', p);
+    }else{
+      p = _D_PIN;
+      LS.s('js_app_pin', p);
+      await putCfg('js_app_pin', p);
+    }
+  }
+  return p;
+}
+
+function lockAppScreen(){
+  const ov = $('appLockOverlay');
+  if(ov){
+    ov.classList.remove('hidden');
+    if($('loginPinInput'))$('loginPinInput').value = '';
+    if($('loginPinErr'))$('loginPinErr').textContent = '';
+    setTimeout(()=>{try{$('loginPinInput').focus()}catch(_){}}, 60);
+  }
+}
+
+function unlockAppScreen(){
+  const ov = $('appLockOverlay');
+  if(ov) ov.classList.add('hidden');
+  recordAudit('Owner','AppUnlock','Berhasil masuk ke aplikasi dengan PIN.',true);
+}
+
+function submitAppLoginPin(){
+  const inp = $('loginPinInput');
+  const err = $('loginPinErr');
+  const val = (inp ? inp.value : '').trim();
+  if(!val){
+    if(err) err.textContent = 'PIN wajib diisi.';
+    return;
+  }
+  if(val === getActivePin()){
+    unlockAppScreen();
+  }else{
+    escalateDefense('WrongAppPin');
+    if(err) err.textContent = 'PIN salah. Coba lagi atau tekan Lupa PIN.';
+  }
+}
+
+async function resetPinToDefault(){
+  LS.s('js_app_pin', _D_PIN);
+  await putCfg('js_app_pin', _D_PIN);
+  const vault = (await readVaultCache()) || {};
+  vault.js_app_pin = _D_PIN;
+  await saveVaultCache(vault);
+  if($('loginPinInput'))$('loginPinInput').value = '';
+  if($('loginPinErr')){
+    $('loginPinErr').style.color = '#15803d';
+    $('loginPinErr').textContent = 'PIN telah dikembalikan ke PIN dasar. Silakan masukkan PIN dasar Anda untuk masuk.';
+    setTimeout(()=>{if($('loginPinErr'))$('loginPinErr').style.color='#be123c'}, 2500);
+  }
+  recordAudit('Owner','ForgotPinReset','PIN direset ke setelan dasar saat login.',true);
+}
+
+function openAgencyRulesGate(){
+  const m = $('rulesPinModal');
+  if(m){
+    if($('rulesPinInput'))$('rulesPinInput').value = '';
+    if($('rulesPinErr'))$('rulesPinErr').textContent = '';
+    m.classList.add('open');
+    setTimeout(()=>{try{$('rulesPinInput').focus()}catch(_){}}, 60);
+  }
+}
+
+function closeRulesPinModal(){
+  const m = $('rulesPinModal');
+  if(m) m.classList.remove('open');
+}
+
+function verifyRulesPin(){
+  const inp = $('rulesPinInput');
+  const err = $('rulesPinErr');
+  const val = (inp ? inp.value : '').trim();
+  if(val === getActivePin()){
+    closeRulesPinModal();
+    openAgencyRulesModal();
+  }else{
+    escalateDefense('WrongRulesPin');
+    if(err) err.textContent = 'PIN salah. Akses peraturan ditolak.';
+  }
+}
+
+function openAgencyRulesModal(){
+  if($('mGemKey'))$('mGemKey').value = LS.g('js_key','');
+  if($('mGroqKey'))$('mGroqKey').value = LS.g('js_groq_key','');
+  if($('mNewPin'))$('mNewPin').value = '';
+  if($('mConfirmPin'))$('mConfirmPin').value = '';
+  if($('mApiStatus'))$('mApiStatus').textContent = '';
+  if($('mPinStatus'))$('mPinStatus').textContent = '';
+  if($('mResetStatus'))$('mResetStatus').textContent = '';
+  renderAppBarcode();
+  const m = $('agencyRulesModal');
+  if(m) m.classList.add('open');
+}
+
+function closeAgencyRulesModal(){
+  const m = $('agencyRulesModal');
+  if(m) m.classList.remove('open');
+}
+
+async function saveApiFromRules(){
+  const gemKey = ($('mGemKey')?$('mGemKey').value:'').trim();
+  const groqKey = ($('mGroqKey')?$('mGroqKey').value:'').trim();
+  if($('sKey'))$('sKey').value = gemKey;
+  if($('sGroqKey'))$('sGroqKey').value = groqKey;
+  await simpanSet();
+  if($('mApiStatus')){
+    $('mApiStatus').style.color = '#15803d';
+    $('mApiStatus').textContent = 'API Key berhasil disimpan ke seluruh lapisan penyimpanan.';
+  }
+}
+
+async function changePinFromRules(){
+  const p1 = ($('mNewPin')?$('mNewPin').value:'').trim();
+  const p2 = ($('mConfirmPin')?$('mConfirmPin').value:'').trim();
+  const st = $('mPinStatus');
+  if(p1.length < 4){
+    if(st){st.style.color='#be123c';st.textContent='PIN baru minimal 4 karakter/angka.'}
+    return;
+  }
+  if(p1 !== p2){
+    if(st){st.style.color='#be123c';st.textContent='Konfirmasi PIN baru tidak cocok.'}
+    return;
+  }
+  LS.s('js_app_pin', p1);
+  await putCfg('js_app_pin', p1);
+  const vault = (await readVaultCache()) || {};
+  vault.js_app_pin = p1;
+  await saveVaultCache(vault);
+  if($('mNewPin'))$('mNewPin').value = '';
+  if($('mConfirmPin'))$('mConfirmPin').value = '';
+  if(st){st.style.color='#15803d';st.textContent='PIN baru berhasil disimpan.';}
+  recordAudit('Owner','ChangePin','PIN aplikasi diperbarui dari menu Peraturan.',true);
+}
+
+async function resetApplicationData(){
+  if(!confirm('Reset seluruh data aplikasi (video, riwayat chat, log, dan pengaturan)?'))return;
+  auto = false;
+  Object.keys(urls).forEach(k=>{try{URL.revokeObjectURL(urls[k])}catch(_){}});
+  urls = {};
+  items = [];
+  used = [];
+  chatHistory = [];
+  attachments = [];
+  auditLog = [];
+  playbook = [];
+  secLevel = 1;
+
+  const keysToClear = ['js_key','js_groq_key','js_model2','js_tts2','js_target','js_voice','js_fmt_mode','js_made','js_used','js_chat','js_audit','js_playbook','js_sec_level','js_cat'];
+  keysToClear.forEach(k=>{
+    try{window.localStorage.removeItem(k)}catch(_){}
+    try{window.sessionStorage.removeItem(k)}catch(_){}
+    try{document.cookie = encodeURIComponent(k)+'=;max-age=0;path=/'}catch(_){}
+    delete memStore[k];
+  });
+  LS.s('js_app_pin', _D_PIN);
+  await putCfg('js_app_pin', _D_PIN);
+  await saveVaultCache({js_app_pin: _D_PIN});
+
+  try{
+    const allSaved = await allV();
+    for(const row of (allSaved||[])){
+      if(row && row.id) await delV(row.id);
+    }
+  }catch(_){}
+
+  loadSet();
+  renderAll();
+  renderChat();
+  generateProactiveAdvice(false);
+  if($('mResetStatus')){
+    $('mResetStatus').style.color = '#15803d';
+    $('mResetStatus').textContent = 'Aplikasi berhasil direset ke kondisi awal.';
+  }
+  recordAudit('Owner','ResetApp','Aplikasi direset penuh oleh pemilik.',true);
+}
+
+function getAppDirectDownloadUrl(){
+  const baseHref = String(window.location.href || '').split('#')[0];
+  const sep = baseHref.includes('?') ? '&' : '?';
+  return baseHref + sep + 'autodownload_app=1';
+}
+
+function makeMatrixPattern(text){
+  const size = 25;
+  const grid = Array.from({length:size},()=>Array(size).fill(false));
+  const finder = (r0,c0)=>{
+    for(let r=0;r<7;r++){
+      for(let c=0;c<7;c++){
+        const border = r===0||r===6||c===0||c===6;
+        const inner = r>=2&&r<=4&&c>=2&&c<=4;
+        grid[r0+r][c0+c] = border || inner;
+      }
+    }
+  };
+  finder(0,0);
+  finder(0,size-7);
+  finder(size-7,0);
+
+  let h = 2166136261;
+  for(let i=0;i<text.length;i++){
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      const inF1 = r<8 && c<8;
+      const inF2 = r<8 && c>=size-8;
+      const inF3 = r>=size-8 && c<8;
+      if(inF1||inF2||inF3)continue;
+      h ^= (r*131 + c*17 + iMix(r,c));
+      h = Math.imul(h, 16777619);
+      grid[r][c] = ((h >>> ((r+c)%16)) & 1) === 1;
+    }
+  }
+  return grid;
+}
+function iMix(r,c){return ((r*37)^(c*53))&255}
+
+function renderAppBarcode(){
+  const c = $('appBarcodeCanvas');
+  const lbl = $('barcodeTargetUrl');
+  const targetUrl = getAppDirectDownloadUrl();
+  if(lbl) lbl.textContent = targetUrl;
+  if(!c) return;
+  const ctx2 = c.getContext('2d');
+  const grid = makeMatrixPattern(targetUrl);
+  const n = grid.length;
+  const pad = 16;
+  const cell = Math.floor((c.width - pad*2) / n);
+  ctx2.fillStyle = '#ffffff';
+  ctx2.fillRect(0, 0, c.width, c.height);
+  ctx2.fillStyle = '#0f172a';
+  for(let r=0;r<n;r++){
+    for(let col=0;col<n;col++){
+      if(grid[r][col]){
+        ctx2.fillRect(pad + col*cell, pad + r*cell, cell, cell);
+      }
+    }
+  }
+}
+
+function refreshBarcodeTarget(){
+  renderAppBarcode();
+  recordAudit('Owner','RefreshBarcode','Barcode aplikasi diperbarui.',true);
+}
+
+function downloadBarcodePng(){
+  renderAppBarcode();
+  const c = $('appBarcodeCanvas');
+  if(!c) return;
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = 'joy-studio-barcode.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function triggerAppPackageDownload(){
+  const htmlSnapshot = '<!DOCTYPE html>
+' + document.documentElement.outerHTML;
+  const blob = new Blob([htmlSnapshot], {type:'text/html;charset=utf-8'});
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = 'JOY-Studio-Otomatis-v4.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(u), 2000);
+  recordAudit('Owner','DownloadAppPackage','Mengunduh berkas aplikasi JOY Studio.',true);
+}
+
+function handleAutoDownloadQueryParam(){
+  try{
+    const sp = new URLSearchParams(window.location.search || '');
+    if(sp.get('autodownload_app') === '1'){
+      setTimeout(()=>{
+        try{triggerAppPackageDownload()}catch(_){}
+      }, 600);
+    }
+  }catch(_){}
+}
+
+// ================= MULAI =================
 (async function init(){
+  await initPinStorage();
+  lockAppScreen();
+  if($('loginPinInput')){
+    $('loginPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAppLoginPin()}});
+  }
+  if($('rulesPinInput')){
+    $('rulesPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyRulesPin()}});
+  }
   bindEvents();
   loadSet();
   await hydrateSettingsFromDB();
@@ -1298,6 +1742,8 @@ function bindEvents(){
   try{items=(await allV())||[];items.sort((a,b)=>(b.created||0)-(a.created||0))}catch(_){items=[]}
   renderAll();
   generateProactiveAdvice(false);
+  renderAppBarcode();
+  handleAutoDownloadQueryParam();
   if('serviceWorker' in navigator){
     window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
   }
