@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JOY Studio Otomatis</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1E3A5F">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--navy:#16325b;--or:#e67e22;--bg:#f6f8fa;--bd:#dce3ec;--tx:#0f172a;--mu:#475569;--ok:#15803d;--bad:#be123c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -14,7 +17,7 @@ body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(-
 .c{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .c h2{font-size:15px;color:var(--navy)}
 label{font-size:12px;font-weight:700;color:var(--navy)}
-input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit}
 button{border:1px solid var(--bd);background:#fff;color:var(--navy);padding:9px 12px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
 button.p{background:var(--or);border-color:var(--or);color:#fff;font-size:15px;padding:12px}
 button.g{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -33,28 +36,20 @@ button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .bd{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:#fff7ed;color:#9a3412}
 .bd.ok{background:#dcfce7;color:#166534}.bd.rv{background:#e0e7ff;color:#3730a3}
 ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
-.ch{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:10px;background:#f8fafc}
-.m{border-radius:10px;padding:9px 11px;font-size:13px;border:1px solid var(--bd);background:#fff;white-space:pre-wrap;word-break:break-word}
-.m.u{background:#eef3f9;border-color:#cbd5e1}
-.m small{display:block;font-size:10.5px;color:var(--mu);margin-top:4px;white-space:normal}
-.fl{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--mu)}
-.fl span{display:inline-flex;align-items:center;gap:5px;background:#eef3f9;border:1px solid var(--bd);border-radius:7px;padding:3px 8px;color:var(--tx)}
-.fl button{padding:0 4px;border:none;background:transparent;color:var(--bad);font-size:13px;line-height:1}
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal-bg.open{display:flex}
-.modal-box{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:10px}
-.modal-box h3{font-size:15px;color:var(--navy)}
+.chat-box{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#f8fafc;border:1px solid var(--bd);border-radius:10px}
+.msg{border-radius:10px;padding:9px 11px;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.msg.u{background:#eef3f9;color:var(--navy);align-self:flex-end;max-width:90%}
+.msg.a{background:#fff;border:1px solid var(--bd);color:var(--tx);align-self:flex-start;max-width:95%}
+.msg-meta{font-size:10.5px;color:var(--mu);margin-bottom:3px;font-weight:700}
 </style>
 </head>
 <body>
 <div class="w">
-  <!-- Header dashboard utama -->
   <div class="top">
     <h1>JOY Studio Otomatis <small style="font-size:11px;font-weight:700;background:#e67e22;border-radius:6px;padding:2px 6px">v3.3</small></h1>
     <p>Naskah, suara, gambar, dan video dibuat sendiri. Tugas Anda: tinjau, setujui atau revisi, lalu unduh.</p>
   </div>
 
-  <!-- Kartu Mesin Otomatis -->
   <div class="c">
     <h2>Mesin Otomatis</h2>
     <div class="g3">
@@ -69,7 +64,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="st">Biarkan aplikasi terbuka dan layar menyala selama mesin bekerja. Satu video butuh sekitar 1 sampai 2 menit.</div>
   </div>
 
-  <!-- Kartu Tinjau Hasil -->
   <div class="c">
     <h2>Tinjau Hasil</h2>
     <div class="ac" id="tabs"></div>
@@ -77,40 +71,45 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <button onclick="unduhSemua()">Unduh Semua yang Disetujui</button>
   </div>
 
-  <!-- Kartu Agency AI Chat (File & Voice Ngobrol Langsung) -->
   <div class="c">
-    <h2>Agency AI Chat (File &amp; Voice Ngobrol Langsung)</h2>
-    <label>Peran Agen</label>
-    <select id="agRole">
-      <option value="creative">Creative Director (Hook &amp; Konsep Video)</option>
-      <option value="writer">Script &amp; Psychology Writer (Naskah &amp; Psikologi Edukasi)</option>
-      <option value="producer">Video Producer (Narasi, Durasi &amp; Alur)</option>
-      <option value="growth">Growth Strategist (Retensi, Judul &amp; Distribusi)</option>
-    </select>
-    <div id="agChat" class="ch"></div>
-    <label>Lampiran File (gambar, teks, csv, json, md, kode)</label>
-    <input id="agFile" type="file" multiple accept="image/*,.txt,.md,.json,.csv,.js,.py,.html,.css" onchange="onAgFiles(this.files)">
-    <div id="agFiles" class="fl"></div>
-    <label>Pesan</label>
-    <input id="agInput" placeholder="Ketik pesan atau ide video ke Agency AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();kirimAg()}">
-    <div class="ac">
-      <button class="p" onclick="kirimAg()">Kirim</button>
-      <button id="btnVoice" onclick="toggleVoice()">Voice Ngobrol</button>
-      <button id="btnVoiceReply" class="on" onclick="toggleVoiceReply()">Balas Suara: ON</button>
-      <button onclick="stopVoiceAudio()">Stop Suara</button>
-      <button onclick="kirimNaskahTerakhirKeAntrean()">Kirim Naskah ke Antrean</button>
-      <button class="d" onclick="bersihAg()">Bersihkan Chat</button>
+    <h2>Chat Agency AI &amp; Voice Langsung</h2>
+    <div class="ac" style="flex-wrap:nowrap">
+      <div style="flex:1">
+        <label>Divisi Agency</label>
+        <select id="agRole">
+          <option value="Creative Director">Creative Director</option>
+          <option value="Script & Psychology Writer">Script &amp; Psychology Writer</option>
+          <option value="Video Producer">Video Producer</option>
+          <option value="Growth & Hook Strategist">Growth &amp; Hook Strategist</option>
+        </select>
+      </div>
+      <div style="flex:1">
+        <label>Balas Suara Otomatis</label>
+        <select id="agVoiceReply">
+          <option value="on">Aktif (Suara AI)</option>
+          <option value="off">Mati (Teks saja)</option>
+        </select>
+      </div>
     </div>
-    <div id="ast" class="st">Voice ngobrol siap. Klik "Voice Ngobrol" untuk bicara langsung atau ketik pesan.</div>
+    <div id="chatBox" class="chat-box"></div>
+    <div id="attInfo" class="st">Belum ada file terlampir.</div>
+    <input id="agFiles" type="file" multiple accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.log,.pdf">
+    <textarea id="agInput" rows="2" placeholder="Ketik pesan, arahkan konsep video, atau bahas file terlampir..."></textarea>
+    <div class="ac">
+      <button class="p" onclick="sendChat()">Kirim Pesan</button>
+      <button id="btnLive" onclick="toggleLiveVoice()">Voice Ngobrol Langsung</button>
+      <button onclick="queueScriptFromChat()">Jadikan Video dari Chat Terakhir</button>
+      <button class="d" onclick="clearChat()">Hapus Chat</button>
+    </div>
+    <div id="chatSt" class="st">Siap berdiskusi dengan Agency AI (Gemini + Groq fallback).</div>
   </div>
 
-  <!-- Kartu Pengaturan API & Model -->
   <div class="c">
     <h2>Pengaturan (sekali saja)</h2>
     <label>Kunci API Gemini (gratis di aistudio.google.com)</label>
-    <input id="sKey" type="password" placeholder="Tempel kunci API">
-    <label>Kunci API Groq (cadangan otomatis model openai/gpt-oss-120b)</label>
-    <input id="sGroq" type="password" placeholder="Tempel kunci API Groq (gsk_...)">
+    <input id="sKey" type="password" placeholder="Tempel kunci API Gemini">
+    <label>Kunci API Groq (opsional, untuk kuota cadangan openai/gpt-oss-120b)</label>
+    <input id="sGroqKey" type="password" placeholder="Tempel kunci API Groq (gsk_...)">
     <div class="ac" style="flex-wrap:nowrap">
       <div style="flex:1"><label>Target video per hari</label><input id="sTarget" type="number" min="1" max="30" value="12"></div>
       <div style="flex:1"><label>Suara</label>
@@ -119,34 +118,20 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
     <label>Model naskah (kosongkan = otomatis, disarankan)</label><input id="sModel" placeholder="otomatis">
     <label>Model suara (kosongkan = otomatis, disarankan)</label><input id="sTts" placeholder="otomatis">
-    <label>Model Groq (otomatis: openai/gpt-oss-120b)</label><input id="sGroqModel" placeholder="openai/gpt-oss-120b">
     <button onclick="simpanSet()">Simpan Pengaturan</button>
     <button class="p" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
     <div id="sst" class="st"></div>
   </div>
 
-  <!-- Kartu Catatan Penting -->
   <div class="c">
     <h2>Catatan penting</h2>
     <ol>
       <li>Mesin berjalan di dalam aplikasi ini. Kalau layar mati atau aplikasi ditutup, mesin berhenti dan melanjutkan saat dibuka lagi.</li>
       <li>Tema dimulai dari psikologi sehari-hari. Kalau topiknya mulai habis, mesin pindah sendiri ke tema serupa (bias kognitif, kebiasaan, komunikasi, dan lainnya).</li>
       <li>Kuota gratis Google untuk suara AI terbatas. Kalau habis, video tetap dibuat tapi tanpa suara dan diberi tanda. Kuota biasanya pulih keesokan hari.</li>
+      <li>Jika kuota teks Gemini habis atau error, mesin otomatis mencoba Groq (model openai/gpt-oss-120b) bila kunci Groq diisi.</li>
       <li>Periksa tiap video sebelum diposting. Anda yang bertanggung jawab atas isinya.</li>
     </ol>
-  </div>
-</div>
-
-<!-- Dialog custom pengganti prompt/confirm agar aman di semua konteks browser -->
-<div id="dlgBg" class="modal-bg" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <h3 id="dlgTitle">Konfirmasi</h3>
-    <div id="dlgMsg" class="st"></div>
-    <input id="dlgInput" style="display:none" placeholder="Tulis catatan revisi...">
-    <div class="ac">
-      <button id="dlgOk" class="g">Lanjutkan</button>
-      <button id="dlgCancel" class="d">Batal</button>
-    </div>
   </div>
 </div>
 
@@ -157,46 +142,7 @@ const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 
-// ================= DIALOG KUSTOM =================
-function askDialog({title,msg,needInput=false,placeholder='',confirmText='Simpan'}){
-  return new Promise(resolve=>{
-    const bg=$('dlgBg'),inp=$('dlgInput'),ok=$('dlgOk'),cancel=$('dlgCancel');
-    $('dlgTitle').textContent=title||'Konfirmasi';
-    $('dlgMsg').textContent=msg||'';
-    inp.style.display=needInput?'block':'none';
-    inp.value='';
-    inp.placeholder=placeholder||'';
-    ok.textContent=confirmText;
-    bg.classList.add('open');
-    if(needInput)setTimeout(()=>inp.focus(),20);
-
-    function cleanup(val){
-      bg.classList.remove('open');
-      ok.removeEventListener('click',onOk);
-      cancel.removeEventListener('click',onCancel);
-      inp.removeEventListener('keydown',onKey);
-      resolve(val);
-    }
-    function onOk(){
-      if(needInput){
-        const v=inp.value.trim();
-        cleanup(v||null);
-      }else{
-        cleanup(true);
-      }
-    }
-    function onCancel(){cleanup(needInput?null:false)}
-    function onKey(e){
-      if(e.key==='Enter'){e.preventDefault();onOk()}
-      else if(e.key==='Escape'){e.preventDefault();onCancel()}
-    }
-    ok.addEventListener('click',onOk);
-    cancel.addEventListener('click',onCancel);
-    inp.addEventListener('keydown',onKey);
-  });
-}
-
-// ================= GAMBAR (ilustrasi adegan 7 adegan) =================
+// ================= GAMBAR (ilustrasi adegan) =================
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function person(c,x,y,s,col,mood,bob){
   y+=bob;
@@ -296,8 +242,12 @@ const CATS=[
  'filosofi hidup praktis dan stoikisme'
 ];
 const MIMES=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
+const GROQ_MODEL='openai/gpt-oss-120b';
 let items=[],urls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
+let chatHistory=[],attachments=[];
+let liveActive=false,speechRec=null,liveSpeaking=false;
 try{used=JSON.parse(LS.g('js_used','[]'))||[]}catch(_){used=[]}
+try{chatHistory=JSON.parse(LS.g('js_chat','[]'))||[]}catch(_){chatHistory=[]}
 
 // ---------- penyimpanan video (IndexedDB) ----------
 let dbp=null;
@@ -310,62 +260,57 @@ const allV=()=>tx('readonly',s=>s.getAll());
 // ---------- pengaturan ----------
 function simpanSet(){
   LS.s('js_key',$('sKey').value.trim());
-  LS.s('js_groq',$('sGroq').value.trim());
+  LS.s('js_groq_key',$('sGroqKey').value.trim());
   LS.s('js_target',$('sTarget').value||'12');
   LS.s('js_voice',$('sVoice').value);
   LS.s('js_model2',$('sModel').value.trim());
   LS.s('js_tts2',$('sTts').value.trim());
-  LS.s('js_groq_model',($('sGroqModel').value||'').trim()||'openai/gpt-oss-120b');
-  $('sst').style.color='';
-  $('sst').textContent='Tersimpan.';
-  renderStats();
+  $('sst').textContent='Tersimpan.';renderStats();
 }
 async function testKunci(){
   simpanSet();
   const out=$('sst');out.style.color='';out.textContent='Menguji naskah...';
-  const hasGem=!!LS.g('js_key','').trim();
-  const hasGroq=!!LS.g('js_groq','').trim();
-  if(!hasGem&&!hasGroq){out.style.color='#be123c';out.textContent='Kunci API Gemini dan Groq masih kosong.';return}
-  let textOk=false;
+  const hasGem=!!LS.g('js_key','');
+  const hasGroq=!!LS.g('js_groq_key','');
+  if(!hasGem&&!hasGroq){out.style.color='#be123c';out.textContent='Kunci API Gemini maupun Groq masih kosong.';return}
+  let textOk=false,textInfo='';
   if(hasGem){
     try{
       await gemini(modelList('text'),{contents:[{parts:[{text:'Balas satu kata: siap'}]}]});
-      out.textContent='Naskah OK (model: '+gemini.used+'). Menguji suara...';
-      textOk=true;
+      textOk=true;textInfo='Naskah Gemini OK (model: '+gemini.used+')';
     }catch(e){
-      if(!hasGroq){out.style.color='#be123c';out.textContent='Naskah GAGAL: '+e.message;return}
-      out.textContent='Gemini gagal ('+e.message.slice(0,60)+'), menguji Groq...';
+      textInfo='Gemini gagal ('+e.message+')';
+      if(hasGroq){
+        try{
+          const gTxt=await callGroq([{role:'user',content:'Balas satu kata: siap'}],0.2);
+          if(gTxt){textOk=true;textInfo+=' -> Fallback Groq OK (model: '+GROQ_MODEL+')'}
+        }catch(ge){textInfo+='; Groq gagal ('+ge.message+')'}
+      }
     }
-  }
-  if(!textOk&&hasGroq){
+  }else if(hasGroq){
     try{
-      const g=await groqAsk('Balas satu kata: siap','Jawab singkat dalam bahasa Indonesia.',false);
-      out.style.color='#15803d';
-      out.textContent='Naskah Groq OK ('+g.model+').'+(hasGem?'':' (Suara Gemini butuh kunci API Gemini)');
-      return;
-    }catch(eg){
-      out.style.color='#be123c';out.textContent='Naskah GAGAL: '+eg.message;return;
-    }
+      const gTxt=await callGroq([{role:'user',content:'Balas satu kata: siap'}],0.2);
+      if(gTxt){textOk=true;textInfo='Naskah Groq OK (model: '+GROQ_MODEL+')'}
+    }catch(ge){textInfo='Naskah Groq GAGAL: '+ge.message}
   }
-  if(!hasGem)return;
+  if(!textOk){out.style.color='#be123c';out.textContent=textInfo;return}
+  out.textContent=textInfo+'. Menguji suara...';
+  if(!hasGem){out.style.color='#15803d';out.textContent=textInfo+'. (Catatan: suara AI memakai Gemini; video tetap bisa dibuat tanpa suara)';return}
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     await genAudio('Halo, ini tes suara.');
-    out.style.color='#15803d';
-    out.textContent='Naskah OK dan suara OK (model suara: '+gemini.used+'). Siap dipakai.';
+    out.style.color='#15803d';out.textContent=textInfo+' dan suara OK (model suara: '+gemini.used+'). Siap dipakai.';
   }catch(e){
-    out.style.color='#be123c';
-    out.textContent='Naskah OK, tetapi suara GAGAL: '+e.message+' (video tetap bisa dibuat tanpa suara)';
+    out.style.color='#be123c';out.textContent=textInfo+', tetapi suara GAGAL: '+e.message+' (video tetap bisa dibuat tanpa suara)';
   }
 }
 function loadSet(){
   $('sKey').value=LS.g('js_key','');
-  $('sGroq').value=LS.g('js_groq','');
+  $('sGroqKey').value=LS.g('js_groq_key','');
   $('sTarget').value=LS.g('js_target','12');
   $('sVoice').value=LS.g('js_voice','Kore');
   $('sModel').value=LS.g('js_model2','');
   $('sTts').value=LS.g('js_tts2','');
-  $('sGroqModel').value=LS.g('js_groq_model','openai/gpt-oss-120b');
 }
 const target=()=>Math.max(1,+LS.g('js_target','12')||12);
 function madeToday(){try{const m=JSON.parse(LS.g('js_made','{}'));return m.day===today()?m.n:0}catch(_){return 0}}
@@ -378,7 +323,7 @@ function renderStats(){
   $('stA').textContent=items.filter(i=>i.status==='approved').length;
 }
 
-// ================= NASKAH (GEMINI + GROQ FALLBACK) =================
+// ================= NASKAH & MULTI-PROVIDER (GEMINI + GROQ) =================
 const MODEL_TEXT=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash','gemini-3.8-flash'];
 const MODEL_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
 function modelList(kind){
@@ -386,79 +331,79 @@ function modelList(kind){
   const base=kind==='tts'?MODEL_TTS:MODEL_TEXT;
   return pick?[pick,...base.filter(m=>m!==pick)]:base;
 }
-async function groqAsk(prompt,sys,wantJson){
-  const gKey=LS.g('js_groq','').trim();
-  if(!gKey)throw new Error('Kunci API Groq belum diisi.');
-  const model=(LS.g('js_groq_model','openai/gpt-oss-120b')||'openai/gpt-oss-120b').trim();
-  const msgs=[];
-  if(sys)msgs.push({role:'system',content:sys});
-  msgs.push({role:'user',content:prompt});
-  const payload={model,messages:msgs,temperature:0.85,max_tokens:4096};
-  if(wantJson)payload.response_format={type:'json_object'};
+async function gemini(models,body){
+  const key=LS.g('js_key','').trim();
+  if(!key)throw new Error('Kunci API Gemini kosong.');
+  const list=Array.isArray(models)?models:[models];
+  let lastMsg='';
+  for(const model of list){
+    let r;
+    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+    catch(e){throw new Error('Tidak bisa terhubung ke server Google ('+e.message+'). Cek internet HP.')}
+    if(r.ok){gemini.used=model;return r.json()}
+    let m='';try{m=(await r.json()).error.message}catch(_){}
+    lastMsg='Gagal ('+r.status+') pada model '+model+': '+m;
+    if(r.status===404||r.status===503||r.status===429)continue;
+    throw new Error(lastMsg);
+  }
+  throw new Error(lastMsg||'Tidak ada model yang tersedia.');
+}
+async function callGroq(messages,temp=0.7){
+  const gKey=LS.g('js_groq_key','').trim();
+  if(!gKey)throw new Error('Kunci API Groq kosong.');
   let r;
   try{
     r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+gKey},
-      body:JSON.stringify(payload)
+      body:JSON.stringify({model:GROQ_MODEL,messages,temperature:temp,max_tokens:4096})
     });
-  }catch(e){
-    throw new Error('Gagal terhubung ke Groq: '+e.message);
-  }
+  }catch(e){throw new Error('Tidak bisa terhubung ke Groq ('+e.message+')')}
   if(!r.ok){
     let m='';try{m=(await r.json()).error.message}catch(_){}
-    throw new Error('Groq ('+r.status+') '+model+': '+m);
+    throw new Error('Groq ('+r.status+') '+GROQ_MODEL+': '+m);
   }
   const j=await r.json();
   const txt=j.choices?.[0]?.message?.content||'';
   if(!txt.trim())throw new Error('Groq tidak mengembalikan teks.');
-  return {text:txt.trim(),model};
-}
-async function gemini(models,body){
-  const key=LS.g('js_key','').trim();
-  const list=Array.isArray(models)?models:[models];
-  let lastMsg='';
-  for(const model of list){
-    if(!key)break;
-    let r;
-    try{
-      r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(body)
-      });
-    }catch(e){
-      lastMsg='Tidak bisa terhubung ke server Google ('+e.message+').';
-      break;
-    }
-    if(r.ok){gemini.used=model;return r.json()}
-    let m='';try{m=(await r.json()).error.message}catch(_){}
-    lastMsg='Gagal ('+r.status+') pada model '+model+': '+m;
-    if(r.status===404||r.status===503||r.status===429||r.status===400||r.status===403)continue;
-    break;
-  }
-  if(LS.g('js_groq','').trim()){
-    const promptTxt=(body?.contents?.[0]?.parts||[]).map(p=>p.text||'').filter(Boolean).join('\n')||'Balas dalam format JSON.';
-    const wantJson=body?.generationConfig?.responseMimeType==='application/json';
-    const sysPrompt=body?.systemInstruction?.parts?.map(p=>p.text||'').filter(Boolean).join('\n')||(wantJson?'Balas HANYA JSON valid sesuai skema yang diminta.':undefined);
-    const g=await groqAsk(promptTxt,sysPrompt,wantJson);
-    gemini.used=g.model+' (Groq)';
-    return {candidates:[{content:{parts:[{text:g.text}]}}]};
-  }
-  throw new Error(lastMsg||'Tidak ada model yang tersedia.');
+  return txt.trim();
 }
 function parseJsonLoose(raw){
-  const cleaned=String(raw||'').replace(/```json|```/gi,'').trim();
-  try{return JSON.parse(cleaned)}catch(_){}
-  const match=/\{[\s\S]*\}|\[[\s\S]*\]/.exec(cleaned);
-  if(match)return JSON.parse(match[0]);
-  throw new SyntaxError('Format JSON tidak valid');
+  const cleanStr=String(raw||'').replace(/```json|```/gi,'').trim();
+  try{return JSON.parse(cleanStr)}catch(_){
+    const m=cleanStr.match(/\{[\s\S]*\}/);
+    if(m)return JSON.parse(m[0]);
+    throw new Error('Format JSON tidak valid.');
+  }
 }
 async function askScript(prompt){
-  const j=await gemini(modelList('text'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:8192}});
-  const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
-  const o=parseJsonLoose(txt);
-  return Array.isArray(o)?o[0]:o;
+  const hasGem=!!LS.g('js_key','').trim();
+  const hasGroq=!!LS.g('js_groq_key','').trim();
+  if(hasGem){
+    try{
+      const j=await gemini(modelList('text'),{contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.9,maxOutputTokens:8192}});
+      const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+      const o=parseJsonLoose(txt);
+      return Array.isArray(o)?o[0]:o;
+    }catch(gemErr){
+      if(!hasGroq)throw gemErr;
+      const gTxt=await callGroq([
+        {role:'system',content:'Kamu penulis naskah video edukasi pendek. Balas HANYA JSON valid sesuai skema yang diminta tanpa teks tambahan.'},
+        {role:'user',content:prompt}
+      ],0.85);
+      const o=parseJsonLoose(gTxt);
+      return Array.isArray(o)?o[0]:o;
+    }
+  }
+  if(hasGroq){
+    const gTxt=await callGroq([
+      {role:'system',content:'Kamu penulis naskah video edukasi pendek. Balas HANYA JSON valid sesuai skema yang diminta tanpa teks tambahan.'},
+      {role:'user',content:prompt}
+    ],0.85);
+    const o=parseJsonLoose(gTxt);
+    return Array.isArray(o)?o[0]:o;
+  }
+  throw new Error('Isi kunci API Gemini atau Groq di Pengaturan dulu.');
 }
 const SKEMA='{"judul":string,"scenes":[{"cap":teks layar maksimal 6 kata,"t":narasi,"v":"solo"|"crowd"|"swirl"|"icon"|"split"|"spot","mood":"sad"|"flat"|"happy"|"think","emo":[2 emoji],"icon":1 emoji}]}';
 const ATURAN='Aturan: isi harus akurat dan berdasar konsep yang dikenal; jangan mendiagnosis; jangan klaim berlebihan atau menjanjikan kesembuhan; bahasa hangat dan sederhana; untuk topik berat sarankan bicara dengan psikolog atau orang terpercaya. Tiap video 7 adegan: adegan 1 pembuka yang membuat penasaran, adegan 2-6 isi, adegan 7 penutup dengan ajakan menyimpan atau membagikan. Narasi tiap adegan 15-30 kata.';
@@ -470,20 +415,22 @@ function clean(o){
   scenes.forEach(s=>{if(!s.cap)s.cap=s.t.split(' ').slice(0,5).join(' ')});
   return {judul:String(o.judul||'Video baru').slice(0,70),scenes};
 }
-async function newScript(){
+async function newScript(customTopic){
   let ci=(+LS.g('js_cat','0'))%CATS.length,lastErr=null;
   for(let hop=0;hop<CATS.length;hop++){
     let dup=false;
     const cat=CATS[ci];
     const avoid=used.filter(u=>u.c===ci).slice(-80).map(u=>u.t).join('; ')||'belum ada';
     for(let t=0;t<2;t++){
-      const p=`Kamu penulis konten edukasi populer berbahasa Indonesia untuk video pendek vertikal. Buat 1 video tentang topik dari kategori: ${cat}. Hindari topik/judul yang sudah dipakai: ${avoid}. ${t?'Judul sebelumnya sudah pernah dipakai, pilih topik yang benar-benar baru. ':''}${ATURAN} Balas HANYA JSON: ${SKEMA}`;
+      const focusLine=customTopic?` Fokuskan topik/arahan berikut: ${customTopic}.`:'';
+      const p=`Kamu penulis konten edukasi populer berbahasa Indonesia untuk video pendek vertikal. Buat 1 video tentang topik dari kategori: ${cat}.${focusLine} Hindari topik/judul yang sudah dipakai: ${avoid}. ${t?'Judul sebelumnya sudah pernah dipakai, pilih topik yang benar-benar baru. ':''}${ATURAN} Balas HANYA JSON: ${SKEMA}`;
       let sc=null;
       try{sc=clean(await askScript(p))}catch(e){lastErr=e;if(!(e instanceof SyntaxError))throw e}
       if(!sc){lastErr=lastErr||new Error('Naskah dari AI tidak terbaca.');continue}
-      if(used.some(u=>norm(u.t)===norm(sc.judul))){dup=true;continue}
+      if(!customTopic&&used.some(u=>norm(u.t)===norm(sc.judul))){dup=true;continue}
       sc.cat=cat;sc.ci=ci;return sc;
     }
+    if(customTopic)throw lastErr||new Error('Naskah dari AI tidak terbaca.');
     if(!dup)throw new Error((lastErr&&lastErr.message?lastErr.message:'Naskah dari AI tidak terbaca')+' (coba lagi sebentar)');
     ci=(ci+1)%CATS.length;LS.s('js_cat',String(ci));
     setSt('Topik kategori itu mulai habis, pindah ke tema serupa: '+CATS[ci]);
@@ -501,7 +448,8 @@ async function reviseScript(item){
 // ================= SUARA (AI) =================
 async function genAudio(text){
   const j=await gemini(modelList('tts'),{
-    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
+    contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:
+'+text}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
   });
   const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
@@ -522,6 +470,209 @@ async function genAudioScenes(scenes){
   let o=0;const durs=[];
   bufs.forEach(b=>{ch.set(b.getChannelData(0),o);o+=b.length+gap;durs.push(b.duration+0.25)});
   return {buf:out,durs};
+}
+
+// ================= CHAT AGENCY AI, UNGGAH FILE & VOICE LANGSUNG =================
+function saveChat(){LS.s('js_chat',JSON.stringify(chatHistory.slice(-60)))}
+function renderChat(){
+  const box=$('chatBox');
+  if(!chatHistory.length){
+    box.innerHTML='<div class="st">Belum ada percakapan. Kirim pesan, unggah file, atau tekan Voice Ngobrol Langsung.</div>';
+    return;
+  }
+  box.innerHTML=chatHistory.map(m=>{
+    const cls=m.role==='user'?'msg u':'msg a';
+    const meta=m.role==='user'?'Anda'+(m.files&&m.files.length?' ['+m.files.join(', ')+']':''):'Agency AI ('+esc(m.divisi||'Creative Director')+')';
+    return `<div class="${cls}"><div class="msg-meta">${meta}</div><div>${esc(m.text)}</div></div>`;
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+function clearChat(){
+  chatHistory=[];attachments=[];saveChat();
+  $('agFiles').value='';$('attInfo').textContent='Belum ada file terlampir.';
+  renderChat();$('chatSt').textContent='Riwayat chat dibersihkan.';
+}
+$('agFiles').addEventListener('change',async e=>{
+  const files=[...(e.target.files||[])];
+  attachments=[];
+  if(!files.length){$('attInfo').textContent='Belum ada file terlampir.';return}
+  for(const f of files.slice(0,5)){
+    const isImg=f.type.startsWith('image/');
+    if(isImg){
+      const b64=await new Promise((res,rej)=>{
+        const fr=new FileReader();
+        fr.onload=()=>res(String(fr.result||'').split(',')[1]||'');
+        fr.onerror=rej;
+        fr.readAsDataURL(f);
+      });
+      attachments.push({name:f.name,mime:f.type||'image/png',isImg:true,base64:b64,size:f.size});
+    }else{
+      const rawText=await f.text();
+      attachments.push({name:f.name,mime:f.type||'text/plain',isImg:false,text:rawText.slice(0,8000),size:f.size});
+    }
+  }
+  $('attInfo').textContent='Terlampir ('+attachments.length+'): '+attachments.map(a=>a.name).join(', ');
+});
+async function askAgencyAI(userText,fromVoice=false){
+  const role=$('agRole').value||'Creative Director';
+  const sysPrompt=`Kamu adalah tim Agency AI JOY STUDIO dengan peran aktif: ${role}. Bantu pengguna merencanakan ide konten, naskah edukasi 7 adegan, evaluasi file/data/gambar yang diunggah, strategi retensi, dan operasional produksi secara ringkas, jelas, dan praktis dalam bahasa Indonesia.`;
+  const textParts=[];
+  const docFiles=attachments.filter(a=>!a.isImg);
+  if(docFiles.length){
+    textParts.push('Isi file terlampir:
+'+docFiles.map(d=>`--- FILE: ${d.name} ---
+${d.text}`).join('
+
+'));
+  }
+  textParts.push(userText||'Tolong analisis file yang saya lampirkan dan beri saran tindakan.');
+  const combinedPrompt=textParts.join('
+
+');
+  const recent=chatHistory.slice(-8);
+
+  const hasGem=!!LS.g('js_key','').trim();
+  const hasGroq=!!LS.g('js_groq_key','').trim();
+
+  if(hasGem){
+    try{
+      const contents=recent.map(m=>({
+        role:m.role==='user'?'user':'model',
+        parts:[{text:m.text}]
+      }));
+      const curParts=[{text:combinedPrompt}];
+      attachments.filter(a=>a.isImg&&a.base64).forEach(im=>{
+        curParts.push({inlineData:{mimeType:im.mime,data:im.base64}});
+      });
+      contents.push({role:'user',parts:curParts});
+      const j=await gemini(modelList('text'),{
+        systemInstruction:{parts:[{text:sysPrompt}]},
+        contents,
+        generationConfig:{temperature:0.75,maxOutputTokens:2048}
+      });
+      const out=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+      if(out)return {reply:out,via:'Gemini ('+gemini.used+')'};
+    }catch(e){
+      if(!hasGroq)throw e;
+      $('chatSt').textContent='Gemini sibuk/limit, beralih ke Groq ('+GROQ_MODEL+')...';
+    }
+  }
+  if(hasGroq){
+    const msgs=[
+      {role:'system',content:sysPrompt},
+      ...recent.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text})),
+      {role:'user',content:combinedPrompt}
+    ];
+    const gOut=await callGroq(msgs,0.75);
+    return {reply:gOut,via:'Groq ('+GROQ_MODEL+')'};
+  }
+  throw new Error('Kunci API Gemini atau Groq belum diisi.');
+}
+async function speakReply(text){
+  if($('agVoiceReply').value!=='on')return;
+  const cleanTxt=String(text||'').replace(/[#*_`]/g,'').slice(0,500);
+  if(!cleanTxt)return;
+  liveSpeaking=true;
+  try{
+    if(LS.g('js_key','').trim()){
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      try{await AC.resume()}catch(_){}
+      const buf=await genAudio(cleanTxt);
+      await new Promise(res=>{
+        const src=AC.createBufferSource();
+        src.buffer=buf;src.connect(AC.destination);
+        src.onended=res;src.start();
+      });
+      liveSpeaking=false;return;
+    }
+  }catch(_){}
+  if('speechSynthesis' in window){
+    await new Promise(res=>{
+      const u=new SpeechSynthesisUtterance(cleanTxt);
+      u.lang='id-ID';u.onend=res;u.onerror=res;
+      window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+    });
+  }
+  liveSpeaking=false;
+}
+async function sendChat(overrideText=null,fromVoice=false){
+  const inp=$('agInput');
+  const txt=(overrideText!==null?overrideText:inp.value).trim();
+  if(!txt&&!attachments.length){$('chatSt').textContent='Tulis pesan atau lampirkan file dulu.';return}
+  const role=$('agRole').value||'Creative Director';
+  const fNames=attachments.map(a=>a.name);
+  chatHistory.push({role:'user',text:txt||'(Lampiran file)',files:fNames,divisi:role,ts:Date.now()});
+  if(overrideText===null)inp.value='';
+  saveChat();renderChat();
+  $('chatSt').textContent='Agency AI ('+role+') sedang membalas...';
+  try{
+    const {reply,via}=await askAgencyAI(txt,fromVoice);
+    chatHistory.push({role:'assistant',text:reply,divisi:role,ts:Date.now()});
+    saveChat();renderChat();
+    $('chatSt').textContent='Terbalas via '+via+'.';
+    attachments=[];$('agFiles').value='';$('attInfo').textContent='Belum ada file terlampir.';
+    await speakReply(reply);
+  }catch(e){
+    $('chatSt').textContent='Gagal membalas: '+e.message;
+  }
+}
+function toggleLiveVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('chatSt').textContent='Browser ini belum mendukung SpeechRecognition untuk voice langsung.';return}
+  if(liveActive){
+    liveActive=false;
+    try{speechRec&&speechRec.stop()}catch(_){}
+    if('speechSynthesis' in window)try{window.speechSynthesis.cancel()}catch(_){}
+    $('btnLive').textContent='Voice Ngobrol Langsung';
+    $('btnLive').classList.remove('on');
+    $('chatSt').textContent='Voice ngobrol langsung dihentikan.';
+    return;
+  }
+  liveActive=true;
+  $('btnLive').textContent='Stop Voice Langsung';
+  $('btnLive').classList.add('on');
+  speechRec=new SR();
+  speechRec.lang='id-ID';
+  speechRec.interimResults=false;
+  speechRec.continuous=true;
+  speechRec.onresult=async ev=>{
+    if(!liveActive||liveSpeaking)return;
+    const last=ev.results[ev.results.length-1];
+    if(last&&last.isFinal){
+      const heard=(last[0].transcript||'').trim();
+      if(heard){
+        $('chatSt').textContent='Terdeteksi suara: "'+heard+'"';
+        await sendChat(heard,true);
+      }
+    }
+  };
+  speechRec.onerror=e=>{
+    $('chatSt').textContent='Info mic: '+e.error;
+  };
+  speechRec.onend=()=>{
+    if(liveActive&&!liveSpeaking){try{speechRec.start()}catch(_){}}
+  };
+  try{speechRec.start();$('chatSt').textContent='Mendengarkan suara Anda secara langsung (bahasa Indonesia)...'}
+  catch(e){liveActive=false;$('btnLive').textContent='Voice Ngobrol Langsung';$('btnLive').classList.remove('on');$('chatSt').textContent='Gagal memulai mic: '+e.message}
+}
+async function queueScriptFromChat(){
+  const lastUser=[...chatHistory].reverse().find(m=>m.role==='user'&&m.text);
+  const lastAi=[...chatHistory].reverse().find(m=>m.role==='assistant'&&m.text);
+  const seed=(lastUser?lastUser.text:'')+(lastAi?'
+Ringkasan ide: '+lastAi.text.slice(0,300):'');
+  if(!seed.trim()){$('chatSt').textContent='Belum ada materi chat untuk dijadikan video.';return}
+  $('chatSt').textContent='Menyusun naskah 7 adegan dari chat...';
+  try{
+    const sc=await newScript(seed.trim());
+    sc.th=PAL[madeToday()%PAL.length];
+    const id='v'+Date.now().toString(36);
+    const item={id,nama:sc.judul,cat:sc.cat,script:sc,status:'revisi',rev:0,note:'Dibuat dari Chat Agency AI',created:Date.now()};
+    items.unshift(item);
+    await putV(item);renderAll();
+    $('chatSt').textContent='Naskah "'+sc.judul+'" masuk antrean! Nyalakan Mesin Otomatis untuk merender videonya.';
+  }catch(e){
+    $('chatSt').textContent='Gagal membuat naskah dari chat: '+e.message;
+  }
 }
 
 // ================= RENDER VIDEO =================
@@ -553,7 +704,7 @@ function renderVideo(sc,buf,durs){
       const b=bounds[idx],p=Math.max(0,Math.min(1,(t-b[0])/Math.max(.1,(b[1]-b[0])*0.92)));
       drawFrame(V,idx,p,t);setProg(t/total);
       if(t<total)requestAnimationFrame(fr);
-      else{try{src&&src.stop()}catch(_){};setTimeout(()=>rec.stop(),300)}
+      else{try{src&&src.stop()}catch(_){};setTimeout(()=>rec.stop(),550)}
     }
     requestAnimationFrame(fr);
   });
@@ -577,7 +728,9 @@ async function runJob(job){
   }
   setSt('Membuat suara AI...');setProg(0);
   let buf=null,silent=false,durs=null;
-  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('\n\n'));
+  try{buf=await genAudio(sc.scenes.map(s=>s.t).join('
+
+'));
     const harap=sc.scenes.reduce((a,s)=>a+s.t.length,0)/15;
     if(buf.duration<0.4*harap){setSt('Suara terpotong dari Google, membuat suara per adegan...');try{const r2=await genAudioScenes(sc.scenes);buf=r2.buf;durs=r2.durs}catch(e2){}}
   }catch(e){silent=true;setSt('Suara AI gagal ('+e.message.slice(0,80)+'). Video dibuat tanpa suara.',true);await sleep(2500)}
@@ -621,7 +774,7 @@ async function loop(){
 }
 async function nyalakan(){
   if(auto)return;
-  if(!LS.g('js_key','').trim()&&!LS.g('js_groq','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
+  if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
   AC=AC||new (window.AudioContext||window.webkitAudioContext)();
   try{await AC.resume()}catch(_){}
   try{wake=await navigator.wakeLock.request('screen')}catch(_){}
@@ -642,7 +795,7 @@ function vidErr(el){
   d.textContent='Pemutar di HP ini gagal memutar video ini. Hapus video ini dan buat ulang, atau tekan Unduh lalu buka di VLC atau CapCut.';
   el.replaceWith(d);
 }
-function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]||''}
+function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]}
 function setFil(f){fil=f;renderAll()}
 function renderTabs(){
   const r=items.filter(i=>i.status!=='approved').length,a=items.filter(i=>i.status==='approved').length;
@@ -654,32 +807,23 @@ function renderList(){
   const l=items.filter(i=>fil==='all'||(fil==='approved'?i.status==='approved':i.status!=='approved'));
   $('list').innerHTML=l.length?l.map(it=>{
     const bd=it.status==='approved'?'<span class="bd ok">DISETUJUI</span>':it.status==='revisi'?'<span class="bd rv">MENUNGGU REVISI</span>':'<span class="bd">PERLU DITINJAU</span>';
-    const media=it.blob
-      ?`<video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>`
-      :`<div class="st">Naskah siap dirender oleh Mesin Otomatis.</div>`;
     return `<div class="it"><div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''}</div>
       <h3>${esc(it.nama)}</h3>
       <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; durasi ${Math.round(it.dur||0)} dtk (suara ${Math.round(it.adur||0)} dtk) &bull; format ${esc((it.mime||'?').replace('video/',''))} &bull; revisi ke-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
-      ${media}
+      <video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>
       <div class="ac">
         ${it.status==='approved'?'':`<button class="g" onclick="setujui('${it.id}')">Setujui</button><button onclick="revisi('${it.id}')">Revisi</button>`}
-        ${it.blob?`<button onclick="unduh('${it.id}')">Unduh</button>`:''}
+        <button onclick="unduh('${it.id}')">Unduh</button>
         <button class="d" onclick="hapus('${it.id}')">Hapus</button>
       </div></div>`}).join(''):'<div class="st">Belum ada video di bagian ini.</div>';
 }
 function renderAll(){renderStats();renderTabs();renderList()}
 async function setujui(id){const it=items.find(x=>x.id===id);if(!it)return;it.status='approved';await putV(it);renderAll()}
 async function revisi(id){
-  const n=await askDialog({
-    title:'Catatan Revisi Naskah',
-    msg:'Tulis catatan revisi. Contoh: lebih singkat, bahasa lebih santai, ganti topik, ubah pembukaan.',
-    needInput:true,
-    placeholder:'Tulis catatan revisi...',
-    confirmText:'Kirim Revisi'
-  });
-  if(!n)return;
+  const n=prompt('Tulis catatan revisi. Contoh: lebih singkat, bahasa lebih santai, ganti topik, ubah pembukaan.');
+  if(!n||!n.trim())return;
   const it=items.find(x=>x.id===id);if(!it)return;
-  it.status='revisi';it.note=n.slice(0,200);await putV(it);renderAll();
+  it.status='revisi';it.note=n.trim().slice(0,200);await putV(it);renderAll();
   if(!auto)setSt('Revisi masuk antrean. Nyalakan mesin untuk memprosesnya.');
 }
 function unduh(id){
@@ -688,401 +832,27 @@ function unduh(id){
   const a=document.createElement('a');a.href=urlOf(it);a.download=slug(it.nama)+'.'+ext;document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 async function unduhSemua(){
-  const l=items.filter(x=>x.status==='approved'&&x.blob);
+  const l=items.filter(x=>x.status==='approved');
   if(!l.length){setSt('Belum ada video yang disetujui.',true);return}
   for(const x of l){unduh(x.id);await sleep(1300)}
 }
 async function hapus(id){
-  const ok=await askDialog({
-    title:'Hapus Item',
-    msg:'Hapus video atau naskah ini dari penyimpanan lokal?',
-    needInput:false,
-    confirmText:'Hapus'
-  });
-  if(!ok)return;
+  if(!confirm('Hapus video ini?'))return;
   if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}
   items=items.filter(x=>x.id!==id);await delV(id);renderAll();
-}
-
-// ================= AGENCY AI CHAT (FILE & VOICE NGOBROL LANGSUNG) =================
-const AG_STORAGE='js_ag_chat_v1';
-let agAtts=[];
-let agMsgs=[];
-let vActive=false;
-let vReply=true;
-let vRec=null;
-let vSpk=false;
-let vAudio=null;
-let lastAiText='';
-
-const AG_SYS={
-  creative:'Anda Creative Director JOY STUDIO untuk konten pendek edukasi bahasa Indonesia. Fokus pada hook 3 detik pertama, kejelasan konsep, dan arahan visual singkat.',
-  writer:'Anda Script & Psychology Writer JOY STUDIO spesialis psikologi populer, kebiasaan, dan edukasi sehari-hari dalam bahasa Indonesia yang hangat, sederhana, dan tidak mendiagnosis.',
-  producer:'Anda Video Producer JOY STUDIO. Bantu susun alur 7 adegan, pacing narasi 15-30 kata per adegan, suara TTS, dan eksekusi produksi.',
-  growth:'Anda Growth Strategist JOY STUDIO. Bantu optimasi judul, retensi tontonan, CTA simpan/bagikan, dan strategi topik harian.'
-};
-
-function saveAgMsgs(){
-  const compact=agMsgs.slice(-40).map(m=>({
-    role:m.role,
-    text:m.text,
-    meta:m.meta||'',
-    files:Array.isArray(m.files)?m.files.slice(0,4):[]
-  }));
-  LS.s(AG_STORAGE,JSON.stringify(compact));
-}
-
-function loadAgMsgs(){
-  try{
-    const parsed=JSON.parse(LS.g(AG_STORAGE,'[]'));
-    if(Array.isArray(parsed)&&parsed.length){
-      agMsgs=parsed;
-      const lastAi=[...agMsgs].reverse().find(x=>x.role==='ai'&&x.text);
-      if(lastAi)lastAiText=lastAi.text;
-      return;
-    }
-  }catch(_){}
-  agMsgs=[{
-    role:'ai',
-    text:'Halo! Saya Agency AI JOY STUDIO. Tanyakan ide video, unggah banyak file/gambar untuk dianalisis, atau klik "Voice Ngobrol" untuk bicara langsung. Jika Gemini limit/gagal, saya otomatis beralih ke Groq (openai/gpt-oss-120b).',
-    meta:'Agency AI',
-    files:[]
-  }];
-}
-
-function renderAgChat(){
-  const box=$('agChat');
-  if(!box)return;
-  box.innerHTML=agMsgs.map(m=>{
-    const fileHtml=(m.files||[]).map(f=>f.isImg&&f.dataUrl
-      ?`<div style="margin-top:6px"><img src="${f.dataUrl}" alt="${esc(f.name)}" style="max-width:150px;border-radius:8px;display:block"></div>`
-      :`<div class="st" style="margin-top:4px">File: ${esc(f.name)}</div>`
-    ).join('');
-    return `<div class="m${m.role==='user'?' u':''}">${esc(m.text)}${fileHtml}<small>${esc(m.meta||(m.role==='user'?'Anda':'Agency AI'))}</small></div>`;
-  }).join('');
-  box.scrollTop=box.scrollHeight;
-}
-
-function renderAgFiles(){
-  const el=$('agFiles');
-  if(!el)return;
-  el.innerHTML=agAtts.map((f,i)=>`<span>${esc(f.name)} (${Math.max(1,Math.round((f.size||0)/1024))}KB) <button type="button" aria-label="Hapus file" onclick="hapusAgFile(${i})">×</button></span>`).join('');
-}
-
-function hapusAgFile(i){
-  agAtts.splice(i,1);
-  renderAgFiles();
-}
-
-async function onAgFiles(fileList){
-  const list=Array.from(fileList||[]);
-  for(const f of list.slice(0,8)){
-    if(f.size>6*1024*1024){
-      $('ast').textContent='File '+f.name+' melebihi batas 6MB.';
-      continue;
-    }
-    const isImg=f.type.startsWith('image/');
-    let dataUrl='';
-    let text='';
-    if(isImg){
-      dataUrl=await new Promise(res=>{
-        const r=new FileReader();
-        r.onload=()=>res(String(r.result||''));
-        r.onerror=()=>res('');
-        r.readAsDataURL(f);
-      });
-      text='[Lampiran gambar: '+f.name+']';
-    }else{
-      text=await new Promise(res=>{
-        const r=new FileReader();
-        r.onload=()=>res(String(r.result||'').slice(0,4000));
-        r.onerror=()=>res('');
-        r.readAsText(f);
-      });
-    }
-    agAtts.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,isImg,dataUrl,text});
-  }
-  $('agFile').value='';
-  renderAgFiles();
-}
-
-async function askAgencyBrain(promptText,imgs,sys){
-  const gKey=LS.g('js_key','').trim();
-  const qKey=LS.g('js_groq','').trim();
-  if(gKey){
-    try{
-      const parts=[];
-      for(const im of imgs){
-        if(im.dataUrl&&im.dataUrl.includes(',')){
-          const [metaPart,b64]=im.dataUrl.split(',');
-          const mime=(/data:(.*?);base64/.exec(metaPart)||[])[1]||im.type||'image/jpeg';
-          parts.push({inlineData:{mimeType:mime,data:b64}});
-        }
-      }
-      parts.push({text:promptText});
-      const res=await gemini(modelList('text'),{
-        contents:[{role:'user',parts}],
-        systemInstruction:{parts:[{text:sys}]},
-        generationConfig:{temperature:0.8,maxOutputTokens:2048}
-      });
-      const out=(res.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').trim();
-      if(out)return {text:out,via:gemini.used||'Gemini'};
-    }catch(e){
-      if(!qKey)throw e;
-    }
-  }
-  if(qKey){
-    const imgNote=imgs.length?`\n[Catatan: pengguna melampirkan ${imgs.length} file gambar: ${imgs.map(x=>x.name).join(', ')}]`:'';
-    const g=await groqAsk(promptText+imgNote,sys,false);
-    return {text:g.text,via:g.model+' (Groq)'};
-  }
-  return {
-    text:'[Mode Lokal] Topik "'+promptText.slice(0,110)+'" bisa dipecah menjadi hook singkat di awal, poin edukasi utama yang mudah dicerna, contoh sehari-hari, dan ajakan simpan/bagikan. Masukkan kunci API Gemini atau Groq di Pengaturan untuk respons AI penuh.',
-    via:'Mode Lokal'
-  };
-}
-
-async function kirimAg(voicePrompt){
-  const fromVoice=voicePrompt!==undefined;
-  const raw=(fromVoice?voicePrompt:$('agInput').value).trim();
-  if(!raw&&!agAtts.length)return null;
-  if(!fromVoice)$('agInput').value='';
-  const atts=[...agAtts];
-  agAtts=[];
-  renderAgFiles();
-
-  const fileBadges=atts.map(a=>({name:a.name,isImg:a.isImg,dataUrl:a.isImg?a.dataUrl:''}));
-  agMsgs.push({
-    role:'user',
-    text:raw||(atts.length?'Analisis file terlampir':''),
-    meta:fromVoice?'Anda (Voice)':'Anda',
-    files:fileBadges
-  });
-  saveAgMsgs();
-  renderAgChat();
-
-  const histCtx=agMsgs.slice(-6).map(m=>`${m.role==='user'?'Pengguna':'Agency AI'}: ${m.text}`).join('\n');
-  const fileCtx=atts.map(a=>`--- File: ${a.name} ---\n${a.text}`).join('\n\n');
-  const fullPrompt=(histCtx?`Riwayat singkat:\n${histCtx}\n\n`:'')+(raw||'Tolong analisis lampiran file ini untuk kebutuhan konten JOY STUDIO.')+(fileCtx?`\n\n${fileCtx}`:'');
-  const sys=AG_SYS[$('agRole').value]||AG_SYS.creative;
-
-  $('ast').textContent='Agency AI sedang berpikir...';
-  try{
-    const ans=await askAgencyBrain(fullPrompt,atts.filter(a=>a.isImg),sys);
-    lastAiText=ans.text;
-    agMsgs.push({role:'ai',text:ans.text,meta:ans.via,files:[]});
-    saveAgMsgs();
-    renderAgChat();
-    $('ast').textContent='Dijawab oleh '+ans.via+'.';
-    return ans.text;
-  }catch(e){
-    const errMsg='Gagal memproses: '+e.message;
-    agMsgs.push({role:'ai',text:errMsg,meta:'Error',files:[]});
-    saveAgMsgs();
-    renderAgChat();
-    $('ast').textContent=errMsg;
-    return null;
-  }
-}
-
-async function kirimNaskahTerakhirKeAntrean(){
-  const sourceText=lastAiText||($('agInput').value||'').trim();
-  if(!sourceText){
-    $('ast').textContent='Belum ada naskah atau pesan di chat untuk dijadikan video.';
-    return;
-  }
-  $('ast').textContent='Menyusun naskah 7 adegan ke antrean tinjau...';
-  try{
-    const p=`Ubah materi berikut menjadi naskah video pendek edukasi berbahasa Indonesia dengan 7 adegan.\nMateri:\n${sourceText.slice(0,2500)}\n\n${ATURAN} Balas HANYA JSON: ${SKEMA}`;
-    const sc=clean(await askScript(p));
-    if(!sc)throw new Error('Struktur JSON naskah tidak valid.');
-    const ci=(+LS.g('js_cat','0'))%CATS.length;
-    sc.cat=CATS[ci];
-    sc.ci=ci;
-    sc.th=PAL[items.length%PAL.length];
-    const newItem={
-      id:'v'+Date.now().toString(36),
-      nama:sc.judul,
-      cat:sc.cat,
-      script:sc,
-      status:'revisi',
-      note:'Dibuat dari Agency AI Chat — siap dirender mesin otomatis',
-      rev:0,
-      silent:true,
-      dur:0,
-      adur:0,
-      mime:'video/webm',
-      blob:null,
-      created:Date.now()
-    };
-    await putV(newItem);
-    items.unshift(newItem);
-    renderAll();
-    $('ast').textContent='Naskah "'+sc.judul+'" masuk antrean! Nyalakan Mesin Otomatis untuk merender videonya.';
-  }catch(e){
-    $('ast').textContent='Gagal mengirim naskah: '+e.message;
-  }
-}
-
-function bersihAg(){
-  agMsgs=[];
-  agAtts=[];
-  lastAiText='';
-  LS.s(AG_STORAGE,'[]');
-  renderAgFiles();
-  loadAgMsgs();
-  renderAgChat();
-  $('ast').textContent='Riwayat chat dibersihkan.';
-}
-
-function stopVoiceAudio(){
-  vSpk=false;
-  if(vAudio){
-    try{vAudio.pause();vAudio.currentTime=0}catch(_){}
-    vAudio=null;
-  }
-  if('speechSynthesis' in window){
-    try{window.speechSynthesis.cancel()}catch(_){}
-  }
-  if(vActive)$('ast').textContent='Mendengarkan... silakan bicara.';
-}
-
-function toggleVoiceReply(){
-  vReply=!vReply;
-  const b=$('btnVoiceReply');
-  b.textContent='Balas Suara: '+(vReply?'ON':'OFF');
-  b.classList.toggle('on',vReply);
-  if(!vReply)stopVoiceAudio();
-}
-
-async function speakReply(txt){
-  if(!vReply)return;
-  const cleanTxt=String(txt||'').replace(/[*#_`~]/g,'').replace(/\s+/g,' ').trim().slice(0,550);
-  if(!cleanTxt)return;
-  stopVoiceAudio();
-  vSpk=true;
-  $('ast').textContent='AI berbicara... (klik Stop Suara atau mulai bicara untuk memotong)';
-
-  if(LS.g('js_key','').trim()){
-    try{
-      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      const j=await gemini(modelList('tts'),{
-        contents:[{parts:[{text:'Bacakan dengan hangat, jelas, dan alami dalam bahasa Indonesia:\n'+cleanTxt}]}],
-        generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LS.g('js_voice','Kore')}}}}
-      });
-      const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
-      if(part&&vSpk){
-        const rate=+((/rate=(\d+)/.exec(part.inlineData.mimeType||'')||[])[1])||24000;
-        const bin=atob(part.inlineData.data);
-        const pcmLen=bin.length-(bin.length%2);
-        const wav=new Uint8Array(44+pcmLen);
-        const dv=new DataView(wav.buffer);
-        const ws=(o,s)=>{for(let i=0;i<s.length;i++)wav[o+i]=s.charCodeAt(i)};
-        ws(0,'RIFF');dv.setUint32(4,36+pcmLen,true);ws(8,'WAVE');ws(12,'fmt ');
-        dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
-        dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);
-        dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,pcmLen,true);
-        for(let i=0;i<pcmLen;i++)wav[44+i]=bin.charCodeAt(i);
-        const url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
-        await new Promise(res=>{
-          const a=new Audio(url);
-          vAudio=a;
-          a.onended=()=>{URL.revokeObjectURL(url);vAudio=null;res()};
-          a.onerror=()=>{URL.revokeObjectURL(url);vAudio=null;res()};
-          a.play().catch(res);
-        });
-        vSpk=false;
-        if(vActive)$('ast').textContent='Mendengarkan... silakan bicara.';
-        return;
-      }
-    }catch(_){}
-  }
-
-  if('speechSynthesis' in window&&vSpk){
-    await new Promise(res=>{
-      const u=new SpeechSynthesisUtterance(cleanTxt);
-      u.lang='id-ID';
-      u.onend=res;
-      u.onerror=res;
-      try{window.speechSynthesis.speak(u)}catch(_){res()}
-    });
-  }
-  vSpk=false;
-  if(vActive)$('ast').textContent='Mendengarkan... silakan bicara.';
-}
-
-function toggleVoice(){
-  if(vActive){
-    vActive=false;
-    stopVoiceAudio();
-    if(vRec){try{vRec.onend=null;vRec.stop()}catch(_){}vRec=null}
-    $('btnVoice').classList.remove('on');
-    $('btnVoice').textContent='Voice Ngobrol';
-    $('ast').textContent='Voice ngobrol dimatikan.';
-    return;
-  }
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){
-    $('ast').textContent='Browser ini tidak mendukung SpeechRecognition. Ketik pesan atau gunakan Balas Suara.';
-    return;
-  }
-  vActive=true;
-  $('btnVoice').classList.add('on');
-  $('btnVoice').textContent='Stop Voice';
-  $('ast').textContent='Mendengarkan... silakan bicara.';
-  const rec=new SR();
-  rec.lang='id-ID';
-  rec.continuous=true;
-  rec.interimResults=true;
-  vRec=rec;
-  rec.onresult=async ev=>{
-    let fin='';
-    let interim='';
-    for(let i=ev.resultIndex;i<ev.results.length;i++){
-      const tr=ev.results[i][0].transcript||'';
-      if(vSpk&&tr.trim().length>1)stopVoiceAudio();
-      if(ev.results[i].isFinal)fin+=tr+' ';
-      else interim+=tr;
-    }
-    if(interim.trim()&&!fin.trim()&&!vSpk){
-      $('ast').textContent='Mendengar: "'+interim.trim()+'"';
-    }
-    const said=fin.trim();
-    if(said){
-      const reply=await kirimAg(said);
-      if(reply&&vActive)await speakReply(reply);
-    }
-  };
-  rec.onerror=e=>{
-    if(e.error==='not-allowed'){
-      vActive=false;
-      $('btnVoice').classList.remove('on');
-      $('btnVoice').textContent='Voice Ngobrol';
-      $('ast').textContent='Izin mikrofon ditolak browser.';
-    }
-  };
-  rec.onend=()=>{
-    if(vActive){try{rec.start()}catch(_){}}
-  };
-  try{rec.start()}catch(e){
-    vActive=false;
-    $('btnVoice').classList.remove('on');
-    $('btnVoice').textContent='Voice Ngobrol';
-    $('ast').textContent='Gagal memulai voice: '+e.message;
-  }
 }
 
 // ================= MULAI =================
 (async function init(){
   loadSet();
-  loadAgMsgs();
-  renderAgFiles();
-  renderAgChat();
+  renderChat();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   try{items=(await allV())||[];items.sort((a,b)=>(b.created||0)-(a.created||0))}catch(_){items=[]}
   renderAll();
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+  }
 })();
 </script>
 </body>
 </html>
-```
