@@ -20,7 +20,7 @@ body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(-
 .c h2{font-size:15px;color:var(--navy)}
 label{font-size:12px;font-weight:700;color:var(--navy)}
 input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
-button{border:1px solid var(--bd);background:#fff;color:var(--navy);padding:9px 12px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
+button{border:1px solid var(--bd);background:#fff;color:var(--navy);padding:9px 12px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;touch-action:manipulation}
 button.p{background:var(--or);border-color:var(--or);color:#fff;font-size:14px;padding:11px}
 button.g{background:var(--ok);border-color:var(--ok);color:#fff}
 button.d{color:var(--bad);background:#fff1f2;border-color:#fecdd3}
@@ -244,7 +244,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       <div class="sec-body" id="secBody_kontrol_mesin" style="display:flex;flex-direction:column;gap:8px">
         <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
         <div class="ac">
-          <button type="button" id="btnAuto" class="p" style="flex:1">Nyalakan Mesin Otomatis</button>
+          <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
           <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Video Lengkap (Judul, Deskripsi &amp; Thumbnail)</button>
         </div>
       </div>
@@ -1708,7 +1708,8 @@ async function nyalakan(){
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     try{await AC.resume()}catch(_){}
     try{if(navigator.wakeLock&&navigator.wakeLock.request)wake=await navigator.wakeLock.request('screen')}catch(_){}
-    auto=true;errRun=0;$('btnAuto').textContent='Matikan Mesin';
+    auto=true;errRun=0;
+    if($('btnAuto'))$('btnAuto').textContent='Matikan Mesin';
     recordAudit('Owner','StartEngine','Mesin otomatis dinyalakan.',true);
     setSt('Mesin menyala...');loop();
   }catch(e){
@@ -1718,12 +1719,20 @@ async function nyalakan(){
 
 function matikan(){
   auto=false;try{wake&&wake.release()}catch(_){};wake=null;
-  $('btnAuto').textContent='Nyalakan Mesin Otomatis';
+  if($('btnAuto'))$('btnAuto').textContent='Nyalakan Mesin Otomatis';
   recordAudit('Owner','StopEngine','Mesin otomatis dimatikan.',true);
   setSt('Mesin dimatikan.');
   renderStats();
 }
-function toggleAuto(){auto?matikan():nyalakan()}
+
+var __lastToggleTs=0;
+function toggleAuto(){
+  var n=Date.now();
+  if(n-__lastToggleTs<500)return;
+  __lastToggleTs=n;
+  auto?matikan():nyalakan();
+}
+
 document.addEventListener('visibilitychange',async()=>{
   if(auto&&!document.hidden&&!wake){try{wake=await navigator.wakeLock.request('screen')}catch(_){}}
 });
@@ -1888,29 +1897,16 @@ function exportValidReport(){
   recordAudit('Owner','ExportReport','Mengekspor laporan faktual valid JSON.',true);
 }
 
-/* PERBAIKAN MESIN v2 */
 (function(){
   try{
     var lv=+(localStorage.getItem('js_sec_level')||'1');
     if(lv>1){localStorage.setItem("js_sec_level","1");}
   }catch(e){}
-  var _t=window.toggleAuto;
-  if(typeof _t==="function"&&!window.__joyToggleGuarded){
-    window.__joyToggleGuarded=true;
-    var last=0;
-    window.toggleAuto=function(){
-      var n=Date.now();
-      if(n-last<800)return;
-      last=n;
-      return _t();
-    };
-  }
 })();
 
 function bindEvents(){
   if($('btnSaveSet'))$('btnSaveSet').addEventListener('click',e=>{e.preventDefault();simpanSet()});
   if($('btnTestKey'))$('btnTestKey').addEventListener('click',e=>{e.preventDefault();testKunci()});
-  if($('btnAuto'))$('btnAuto').addEventListener('click',e=>{e.preventDefault();toggleAuto()});
   if($('btnSendChat'))$('btnSendChat').addEventListener('click',e=>{e.preventDefault();sendChat()});
   if($('btnProactive'))$('btnProactive').addEventListener('click',e=>{e.preventDefault();generateProactiveAdvice(true)});
   if($('btnLive'))$('btnLive').addEventListener('click',e=>{e.preventDefault();toggleLiveVoice()});
