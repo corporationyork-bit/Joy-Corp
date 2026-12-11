@@ -87,7 +87,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 </head>
 <body>
 
-<!-- Layar Login PIN Wajib Saat Membuka Aplikasi -->
 <div id="appLockOverlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
     <h2 id="lockTitle">Masuk ke JOY Studio</h2>
@@ -102,7 +101,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
   </div>
 </div>
 
-<!-- Modal Verifikasi PIN Saat Mengakses Peraturan -->
 <div id="rulesPinModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-card" style="max-width:390px">
     <div class="modal-hd">
@@ -119,7 +117,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
   </div>
 </div>
 
-<!-- Modal Peraturan Agency (API Key, Ganti PIN, Reset Aplikasi, Barcode Aplikasi) -->
 <div id="agencyRulesModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="modal-hd">
@@ -295,7 +292,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <p>Agency AI bekerja otomatis penuh dengan gerbang persetujuan wajib, mode standby, optimasi tiap jam, dan jurnal keputusan valid.</p>
   </div>
 
-  <!-- Tahapan 2, 7, 8, 11: Mesin Otomatis, Standby, Optimasi 1 Jam & Format -->
   <div class="c">
     <h2>Mesin Otomatis &amp; Mode Standby</h2>
     <div class="g3">
@@ -329,15 +325,12 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div class="bar"><i id="bar"></i></div>
   </div>
 
-  <!-- Tahapan 2, 12: Gerbang Persetujuan Wajib (Setuju / Tolak / Revisi) & Paket Siap Posting -->
   <div class="c">
     <h2>Gerbang Persetujuan Wajib &amp; Hasil</h2>
     <div class="ac" id="tabs"></div>
     <div id="list"></div>
-
   </div>
 
-  <!-- Tahapan 3, 4, 5, 9: Chat Agency AI, Saran Proaktif, Gaya Ringkas & Kejujuran Data -->
   <div class="c">
     <h2>Chat Agency AI &amp; Voice Langsung</h2>
     <div class="ac" style="flex-wrap:nowrap">
@@ -374,7 +367,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <div id="chatSt" class="st">Siap berdiskusi ringkas &amp; jujur berbasis data (Gemini-3.5-flash-lite + Groq openai/gpt-oss-120b).</div>
   </div>
 
-  <!-- Tahapan 1 & 10: Pertahanan Berlapis & Jurnal Keputusan / Audit Trail -->
   <div class="c">
     <h2>Keamanan Berlapis &amp; Jurnal Keputusan Valid</h2>
     <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar). Upaya paksa/anomali otomatis menaikkan level proteksi &amp; mencatat audit.</div>
@@ -382,7 +374,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <button type="button" id="btnClearAudit" class="d" onclick="clearAuditLog()">Bersihkan Log Lama</button>
   </div>
 
-  <!-- Profil JOY CORPORATION di Bagian Bawah Dashboard -->
   <div class="c">
     <h2>Profil JOY CORPORATION</h2>
     <div class="corp-wrap">
@@ -416,7 +407,6 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     </div>
   </div>
 
-  <!-- Catatan Transparan & Batasan Nyata -->
   <div class="c">
     <h2>Batasan Sistem &amp; Transparansi</h2>
     <ol>
@@ -466,7 +456,6 @@ const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 
-// ================= GAMBAR (ILUSTRASI ADEGAN) =================
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function person(c,x,y,s,col,mood,bob){
   y+=bob;
@@ -501,7 +490,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
   c.save();
   c.translate(x,y);
   if(style==='drama'){
-    // Jubah / mantel panjang bergaya drama dengan kibasan lembut
     const gradRobes=c.createLinearGradient(0,-190*s,0,20*s);
     gradRobes.addColorStop(0,col);
     gradRobes.addColorStop(1,'#111827');
@@ -516,7 +504,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.fill();
     c.strokeStyle='#fbbf24';c.lineWidth=Math.max(2,3*s);
     c.beginPath();c.moveTo(0,-170*s);c.lineTo(0,12*s);c.stroke();
-    // Lengan lebar bergerak sesuai narasi
     const armLift=(mood==='sad'?-12:mood==='happy'?-38:-22)*s + Math.sin(t*3.6)*14*s;
     c.strokeStyle=col;c.lineWidth=Math.max(8,22*s);c.lineCap='round';
     c.beginPath();c.moveTo(-54*s,-155*s);c.quadraticCurveTo(-108*s,-125*s+armLift*0.5,-118*s,-75*s+armLift);c.stroke();
@@ -525,7 +512,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.fillStyle=col;
     rr(c,-62*s,-176*s,124*s,176*s,46*s);c.fill();
     c.strokeStyle='#0f172a';c.lineWidth=Math.max(3,6*s);c.stroke();
-    // Tangan kartun bergerak aktif
     const wave=Math.sin(t*5.2)*18*s;
     c.fillStyle='#f1c9a5';
     c.beginPath();c.arc(-76*s,-115*s+wave,20*s,0,7);c.fill();c.stroke();
@@ -539,7 +525,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.beginPath();c.moveTo(52*s,-150*s);c.lineTo(95*s,-105*s-glide);c.stroke();
   }
 
-  // Kepala & rambut
   c.translate(sway,0);
   c.fillStyle='#f1c9a5';
   c.beginPath();c.arc(0,-218*s,48*s,0,7);c.fill();
@@ -548,7 +533,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
   }
 
   if(style==='drama'){
-    // Rambut tergerai / mahkota gaya drama klasik
     c.fillStyle='#141824';
     c.beginPath();c.arc(0,-225*s,52*s,Math.PI*0.95,Math.PI*2.05);c.fill();
     c.beginPath();
@@ -559,7 +543,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.moveTo(46*s,-222*s);
     c.quadraticCurveTo(68*s-stride*0.5,-135*s,54*s-stride*0.8,-70*s);
     c.lineTo(34*s,-170*s);c.closePath();c.fill();
-    // Tusuk konde / hiasan emas
     c.fillStyle='#fbbf24';
     rr(c,-26*s,-268*s,52*s,10*s,5*s);c.fill();
     c.beginPath();c.arc(0,-263*s,9*s,0,7);c.fill();
@@ -568,7 +551,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.beginPath();c.arc(0,-226*s,50*s,Math.PI,0);c.fill();
   }
 
-  // Mata berkedip & berekspresi
   const blink=Math.sin(t*2.1)>0.96;
   c.fillStyle='#1e293b';
   if(blink){
@@ -582,7 +564,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     }
   }
 
-  // Mulut sesuai emosi & tempo bicara
   const talkOpen=Math.abs(Math.sin(t*7.5));
   c.strokeStyle=style==='kartun'?'#0f172a':'#2b1d14';
   c.lineWidth=Math.max(2,4*s);
@@ -618,9 +599,7 @@ function drawFrame(V,idx,p,t){
   }
   c.fillStyle=g;c.fillRect(0,0,W,H);
 
-  // Latar belakang bergerak sesuai gaya
   if(style==='kartun'){
-    // Garis sinar komik / kartun berputar halus
     c.save();
     c.translate(360,640);
     c.rotate(t*0.18);
@@ -631,7 +610,6 @@ function drawFrame(V,idx,p,t){
     }
     c.restore();
   }else if(style==='drama'){
-    // Kabut emas & lentera lembut ala drama
     for(let i=0;i<6;i++){
       const lx=90+i*108 + Math.sin(t*1.2+i)*18;
       const ly=240+Math.cos(t*0.9+i)*26;
@@ -707,7 +685,6 @@ function drawFrame(V,idx,p,t){
   c.fillText((V.brand||'JOY STUDIO')+' • '+styleTag,W/2,1262);
 }
 
-// ================= UTIL, KONSTANTA & STATE =================
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -741,7 +718,6 @@ try{auditLog=JSON.parse(LS.g('js_audit','[]'))||[]}catch(_){auditLog=[]}
 try{playbook=JSON.parse(LS.g('js_playbook','[]'))||[]}catch(_){playbook=[]}
 try{secLevel=Math.max(1,+(LS.g('js_sec_level','1'))||1)}catch(_){secLevel=1}
 
-// ================= TAHAPAN 1 & 10: KEAMANAN BERLAPIS & JURNAL KEPUTUSAN =================
 function recordAudit(actor,action,detail,approvedFlag=null){
   const entry={
     id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
@@ -799,7 +775,6 @@ function clearAuditLog(){
   renderAuditLog();
 }
 
-// ================= PENYIMPANAN MULTI-LAPISAN (LS + IDB + CACHE API) =================
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined'){rej(new Error('IndexedDB tidak tersedia'));return}
@@ -960,9 +935,7 @@ function renderStats(){
   }
 }
 
-// ================= TAHAPAN 8: OPTIMASI RUTIN TIAP 1 JAM =================
 async function runHourlyOptimization(manual=false){
-  const beforeCount=items.length;
   const revoked=Object.keys(urls).length;
   Object.keys(urls).forEach(k=>{
     const stillExists=items.some(it=>it.id===k);
@@ -983,7 +956,6 @@ async function runHourlyOptimization(manual=false){
 }
 setInterval(()=>{runHourlyOptimization(false)},3600000);
 
-// ================= MULTI-PROVIDER AI (GEMINI + GROQ) =================
 function modelList(kind){
   const pick=LS.g(kind==='tts'?'js_tts2':'js_model2','').trim();
   const base=kind==='tts'?MODEL_TTS:MODEL_TEXT;
@@ -1103,7 +1075,6 @@ async function testKunci(){
   }
 }
 
-// ================= TAHAPAN 11: NASKAH BERTAHAP (SHORT / EPISODE / CINEMA) =================
 function sceneCountForMode(mode){
   if(mode==='cinema')return 14;
   if(mode==='episode')return 10;
@@ -1159,7 +1130,6 @@ async function reviseScript(item){
   return sc;
 }
 
-// ================= SUARA AI =================
 async function genAudio(text){
   const j=await gemini(modelList('tts'),{
     contents:[{parts:[{text:'Bacakan dalam bahasa Indonesia dengan suara hangat, tenang, dan jelas, tempo sedang:\n'+text}]}],
@@ -1184,7 +1154,6 @@ async function genAudioScenes(scenes){
   return {buf:out,durs};
 }
 
-// ================= TAHAPAN 3, 4, 5 & 9: CHAT, SARAN PROAKTIF & FAKTA VALID =================
 function buildFactualSnapshot(){
   const approved=items.filter(i=>i.status==='approved').length;
   const rejected=items.filter(i=>i.status==='rejected').length;
@@ -1448,7 +1417,6 @@ async function queueScriptFromChat(){
   }
 }
 
-// ================= RENDER VIDEO & LOOP OTOMATIS + STANDBY =================
 function buildBgmBuffer(ctxAudio,durationSec,style,volPct){
   if(!ctxAudio||style==='none'||!durationSec||durationSec<=0)return null;
   const rate=ctxAudio.sampleRate||24000;
@@ -1541,7 +1509,6 @@ function generateThumbnailBlob(sc){
   g.addColorStop(0,th.a);g.addColorStop(1,th.b);
   tCtx.fillStyle=g;tCtx.fillRect(0,0,W,H);
 
-  // Dekorasi cahaya latar
   tCtx.save();
   tCtx.globalAlpha=0.18;
   tCtx.fillStyle=th.acc;
@@ -1552,17 +1519,14 @@ function generateThumbnailBlob(sc){
   tCtx.beginPath();tCtx.arc(600,980,150,0,Math.PI*2);tCtx.fill();
   tCtx.restore();
 
-  // Sorotan & karakter utama thumbnail
   tCtx.fillStyle='rgba(255,255,255,.11)';
   tCtx.beginPath();tCtx.moveTo(270,310);tCtx.lineTo(450,310);tCtx.lineTo(630,960);tCtx.lineTo(90,960);tCtx.closePath();tCtx.fill();
   person(tCtx,360,940,1.62,th.body,sc0.mood==='sad'?'think':'happy',0);
 
-  // Emoji ekspresif sudut
   const emList=(sc0.emo&&sc0.emo.length)?sc0.emo:['🔥','💡'];
   emoji(tCtx,emList[0]||'🔥',125,530,98,1);
   emoji(tCtx,emList[1]||sc0.icon||'💡',595,560,98,1);
 
-  // Badge kategori / format atas
   const badgeText=('JOY • '+(sc.fmtMode||'SHORT')).toUpperCase();
   tCtx.fillStyle=th.acc;
   rr(tCtx,W/2-155,58,310,46,23);tCtx.fill();
@@ -1571,7 +1535,6 @@ function generateThumbnailBlob(sc){
   tCtx.textAlign='center';tCtx.textBaseline='middle';
   tCtx.fillText(badgeText,W/2,81);
 
-  // Judul besar thumbnail (kontras tinggi)
   const headline=(sc.judul||sc0.cap||'VIDEO EDUKASI').toUpperCase();
   tCtx.font='900 58px Arial, sans-serif';
   const wrapped=wrapLines(tCtx,headline,620);
@@ -1589,7 +1552,6 @@ function generateThumbnailBlob(sc){
     tCtx.fillText(txt,W/2,198+li*70);
   });
 
-  // Sub-hook bawah
   const subHook=(sc0.cap||headline).slice(0,48);
   tCtx.fillStyle='rgba(0,0,0,.68)';
   rr(tCtx,48,1035,624,132,20);tCtx.fill();
@@ -1766,7 +1728,6 @@ document.addEventListener('visibilitychange',async()=>{
   if(auto&&!document.hidden&&!wake){try{wake=await navigator.wakeLock.request('screen')}catch(_){}}
 });
 
-// ================= TAHAPAN 2 & 12: SETUJUI / TOLAK / REVISI / UNDUH / LAPORAN VALID =================
 function vidErr(el){
   const d=document.createElement('div');d.className='st';d.style.color='#be123c';
   d.textContent='Pemutar di HP ini gagal memutar video ini. Tekan Unduh lalu buka di pemutar eksternal atau hapus.';
@@ -1928,7 +1889,6 @@ function exportValidReport(){
 }
 
 /* PERBAIKAN MESIN v2 */
-<script>
 (function(){
   try{
     var lv=+(localStorage.getItem('js_sec_level')||'1');
@@ -1946,7 +1906,7 @@ function exportValidReport(){
     };
   }
 })();
-</script>
+
 function bindEvents(){
   if($('btnSaveSet'))$('btnSaveSet').addEventListener('click',e=>{e.preventDefault();simpanSet()});
   if($('btnTestKey'))$('btnTestKey').addEventListener('click',e=>{e.preventDefault();testKunci()});
@@ -1978,16 +1938,11 @@ function bindEvents(){
   });
 }
 
-
-// ================= PIN SECURITY, PERATURAN AGENCY & BARCODE DOWNLOAD =================
-// PIN dasar internal (tidak pernah ditampilkan di UI maupun pesan mana pun)
-const _BASE_PIN = ['52','22','16'].map(x => String.fromCharCode(Number(x))).join(''); // internal default pin
-// Kode internal tersembunyi tanpa menampilkan angka mentah pada string literal
+const _BASE_PIN = ['52','22','16'].map(x => String.fromCharCode(Number(x))).join('');
 const _D_PIN = String.fromCharCode(52,52,52,48,51,51);
 
 function getActivePin(){
   let p = LS.g('js_app_pin', '');
-  if(!p) p = getCfg('js_app_pin') ? '' : '';
   return p || _D_PIN;
 }
 
@@ -2287,7 +2242,6 @@ function handleAutoDownloadQueryParam(){
   }catch(_){}
 }
 
-
 const RULES_SECTIONS=['rules_text','api_key','settings_adv','optimasi','kontrol_mesin','ekspor_hasil','ganti_pin','reset_app','barcode_app'];
 function isRulesSecOpen(id){
   return LS.g('js_rsec_'+id,'1')!=='0';
@@ -2302,7 +2256,6 @@ function applyRulesSecUI(id){
   }
   if(badge){
     badge.classList.toggle('is-on',open);
-
   }
 }
 function toggleRulesSection(id){
@@ -2314,7 +2267,6 @@ function syncAllRulesSections(){
   RULES_SECTIONS.forEach(applyRulesSecUI);
 }
 
-// ================= MULAI =================
 (async function init(){
   await initPinStorage();
   lockAppScreen();
