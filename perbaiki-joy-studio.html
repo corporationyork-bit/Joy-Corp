@@ -1,4 +1,144 @@
-['btnSaveSet','btnTestKey','btnAuto',...].forEach(function(id){
-  var e=document.getElementById(id);
-  if(e) e.removeAttribute('onclick');
-});
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perbaiki JOY Studio</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;line-height:1.5}
+input,button,textarea{width:100%;box-sizing:border-box;font-size:15px;padding:12px;margin:6px 0;border-radius:10px}
+button{background:#e67e22;color:#fff;border:0;font-weight:700}
+textarea{height:180px}
+.ok{color:#166534}
+.bad{color:#be123c}
+</style>
+</head>
+<body>
+<h2>Perbaiki JOY Studio</h2>
+<p>Mesin tidak nyala karena tombol <b>Nyalakan Mesin</b> terpanggil dua kali (onclick + addEventListener). Ketukan kedua langsung mematikan mesin dan menaikkan DefenseGuard ke Level 10.</p>
+<p>File diambil dari GitHub. Kalau gagal, pilih <code>index.html</code> secara manual.</p>
+<input type="file" id="f" accept=".html,text/html">
+<p id="st">Mengambil file...</p>
+<div id="hasil" hidden>
+<button id="unduh">Unduh index.html yang sudah diperbaiki</button>
+<button id="salin">Salin seluruh file</button>
+<textarea id="out" readonly></textarea>
+</div>
+<script>
+var IDS = ['btnSaveSet','btnTestKey','btnAuto','btnSendChat','btnProactive','btnLive','btnQueueChat','btnClearChat'];
+
+function sisip(s, isi){
+  var marker = 'function bindEvents(){';
+  var i = s.indexOf(marker);
+  if(i < 0) throw new Error('bindEvents tidak ditemukan. Ini bukan index.html JOY Studio.');
+  if(s.indexOf('PERBAIKAN MESIN v2') >= 0) return s;
+  return s.slice(0, i) + isi + s.slice(i);
+}
+
+function perbaiki(s){
+  if(s.indexOf('JOY Studio') < 0 || s.indexOf('function escalateDefense') < 0){
+    throw new Error('Ini bukan file JOY Studio (index.html).');
+  }
+
+  // 1) Hapus onclick hanya pada tombol yang SUDAH dipasang ulang di bindEvents.
+  //    Kalau onclick dibiarkan, satu ketukan = nyala lalu langsung mati.
+  IDS.forEach(function(id){
+    var re = new RegExp('(<button\\b[^>]*\\bid="' + id + '"[^>]*?)\\s+onclick="[^"]*"', 'g');
+    s = s.replace(re, '$1');
+    var re2 = new RegExp('(<button\\b[^>]*?)\\s+onclick="[^"]*"([^>]*\\bid="' + id + '")', 'g');
+    s = s.replace(re2, '$1$2');
+  });
+
+  // 2) StartEngine bukan serangan. Aksi mesin resmi tidak menaikkan level.
+  var oldEsc = "if(rapid||/inject|script|drop|union|bypass|paksa/i.test(String(reason||''))){";
+  var newEsc = "var aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner)$/i.test(String(reason||''));\n  if(!aman&&(rapid||/inject|script|drop|union|bypass|paksa/i.test(String(reason||'')))){";
+  if(s.indexOf(oldEsc) < 0) throw new Error('Fungsi escalateDefense tidak cocok. File mungkin sudah berubah.');
+  s = s.replace(oldEsc, newEsc);
+
+  // 3) Reset level yang nyangkut + cegah ketukan ganda mematikan mesin.
+  var boot = [
+    '/* PERBAIKAN MESIN v2 */',
+    '<script>',
+    '(function(){',
+    '  try{',
+    "    var lv=+(localStorage.getItem('js_sec_level')||'1');",
+    '    if(lv>1){localStorage.setItem("js_sec_level","1");}',
+    '  }catch(e){}',
+    '  var _t=window.toggleAuto;',
+    '  if(typeof _t==="function"&&!window.__joyToggleGuarded){',
+    '    window.__joyToggleGuarded=true;',
+    '    var last=0;',
+    '    window.toggleAuto=function(){',
+    '      var n=Date.now();',
+    '      if(n-last<800)return;',
+    '      last=n;',
+    '      return _t();',
+    '    };',
+    '  }',
+    '})();',
+    '</scr'+'ipt>',
+    ''
+  ].join('\n');
+
+  // Script boot harus jalan SETELAH fungsi toggleAuto didefinisikan,
+  // jadi disisipkan tepat sebelum bindEvents() yang dipanggil di akhir.
+  s = sisip(s, boot);
+  return s;
+}
+
+var $=function(i){return document.getElementById(i)};
+
+function tampil(t){
+  try{
+    $('out').value = perbaiki(t);
+    $('hasil').hidden = false;
+    $('st').className = 'ok';
+    $('st').textContent = 'Siap. Tombol mesin tidak lagi dobel, DefenseGuard tidak naik saat StartEngine, level dikembalikan ke 1.';
+  }catch(e){
+    $('hasil').hidden = true;
+    $('st').className = 'bad';
+    $('st').textContent = e.message;
+  }
+}
+
+$('f').onchange = function(){
+  var file = this.files[0];
+  if(!file) return;
+  file.text().then(tampil).catch(function(e){
+    $('st').className = 'bad';
+    $('st').textContent = e.message;
+  });
+};
+
+if(typeof fetch === 'function'){
+  fetch('https://raw.githubusercontent.com/corporationyork-bit/Joy-Corp/main/index.html?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(tampil)
+    .catch(function(e){
+      $('st').className = 'bad';
+      $('st').textContent = 'Gagal mengambil otomatis (' + e.message + '). Pilih file index.html manual.';
+    });
+}
+
+$('unduh').onclick = function(){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('out').value], {type:'text/html'}));
+  a.download = 'index.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+};
+
+$('salin').onclick = function(){
+  var o = $('out');
+  function lama(){
+    o.select();
+    $('st').textContent = document.execCommand('copy') ? 'Tersalin.' : 'Gagal menyalin, pakai Unduh.';
+  }
+  if(navigator.clipboard) navigator.clipboard.writeText(o.value).then(function(){ $('st').textContent = 'Tersalin.'; }, lama);
+  else lama();
+};
+</script>
+</body>
+</html>
