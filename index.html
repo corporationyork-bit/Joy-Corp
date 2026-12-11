@@ -318,6 +318,11 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       </div>
     </div>
     <div>
+      <label for="sDramaPhoto">Foto Wajah / Pemeran Drama (Opsional, untuk Versi Drama)</label>
+      <input id="sDramaPhoto" type="file" accept="image/*">
+      <div id="dramaPhotoSt" class="st">Belum memilih foto pemeran drama (memakai potret karakter drama sinematik).</div>
+    </div>
+    <div>
       <label>Status Mesin</label>
       <input id="sModeBadge" type="text" readonly value="STANDBY / MATI">
     </div>
@@ -455,6 +460,14 @@ const LS={
 const W=720,H=1280;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const EMO='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+let dramaCastImg=null;
+
+function loadDramaCastPhoto(dataUrl){
+  if(!dataUrl){dramaCastImg=null;return}
+  const img=new Image();
+  img.onload=()=>{dramaCastImg=img};
+  img.src=dataUrl;
+}
 
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function person(c,x,y,s,col,mood,bob){
@@ -484,31 +497,164 @@ function wrapLines(c,text,maxW){
     cur.push({wd,w:ww,i:i++});w+=(cur.length>1?sp:0)+ww});
   if(cur.length)lines.push(cur);return {lines,n:i,sp};
 }
+function drawDramaPortrait(c,s,col,mood,t,useUploadedPhoto){
+  const sway=Math.sin(t*2.4)*3*s;
+  const breath=Math.sin(t*3.1)*4*s;
+  c.save();
+  c.translate(0,breath);
+
+  const rim=c.createRadialGradient(0,-200*s,15*s,0,-190*s,125*s);
+  rim.addColorStop(0,'rgba(251,191,36,0.34)');
+  rim.addColorStop(1,'rgba(251,191,36,0)');
+  c.fillStyle=rim;
+  c.beginPath();c.arc(0,-195*s,125*s,0,7);c.fill();
+
+  const robeGrad=c.createLinearGradient(0,-175*s,0,28*s);
+  robeGrad.addColorStop(0,col);
+  robeGrad.addColorStop(0.55,'#2a1724');
+  robeGrad.addColorStop(1,'#0b0910');
+  c.fillStyle=robeGrad;
+  c.beginPath();
+  c.moveTo(-72*s,-165*s);
+  c.quadraticCurveTo(0,-142*s,72*s,-165*s);
+  c.lineTo(106*s,28*s);
+  c.lineTo(-106*s,28*s);
+  c.closePath();
+  c.fill();
+
+  c.strokeStyle='#fbbf24';
+  c.lineWidth=Math.max(2,3.5*s);
+  c.beginPath();c.moveTo(0,-154*s);c.lineTo(0,26*s);c.stroke();
+
+  c.strokeStyle='rgba(253,224,71,0.55)';
+  c.lineWidth=Math.max(1.5,2*s);
+  c.beginPath();
+  c.moveTo(-58*s,-75*s);c.quadraticCurveTo(0,-52*s,58*s,-75*s);
+  c.moveTo(-72*s,-15*s);c.quadraticCurveTo(0,8*s,72*s,-15*s);
+  c.stroke();
+
+  c.translate(sway,0);
+
+  if(useUploadedPhoto && dramaCastImg && dramaCastImg.complete){
+    c.save();
+    c.beginPath();
+    c.ellipse(0,-215*s,46*s,56*s,0,0,7);
+    c.clip();
+    const iw=dramaCastImg.width||1,ih=dramaCastImg.height||1;
+    const scaleCover=Math.max((92*s)/iw,(112*s)/ih);
+    const dw=iw*scaleCover,dh=ih*scaleCover;
+    c.drawImage(dramaCastImg,-dw/2,-215*s-dh/2,dw,dh);
+    const faceShade=c.createLinearGradient(-46*s,-265*s,46*s,-160*s);
+    faceShade.addColorStop(0,'rgba(255,228,196,0.14)');
+    faceShade.addColorStop(0.7,'rgba(0,0,0,0)');
+    faceShade.addColorStop(1,'rgba(12,10,18,0.42)');
+    c.fillStyle=faceShade;
+    c.fillRect(-52*s,-275*s,104*s,120*s);
+    c.restore();
+
+    c.strokeStyle='rgba(251,191,36,0.75)';
+    c.lineWidth=Math.max(2,3*s);
+    c.beginPath();c.ellipse(0,-215*s,46*s,56*s,0,0,7);c.stroke();
+    c.restore();
+    return;
+  }
+
+  c.fillStyle='#120e16';
+  c.beginPath();
+  c.ellipse(0,-218*s,56*s,64*s,0,0,7);
+  c.moveTo(-52*s,-205*s);
+  c.quadraticCurveTo(-68*s,-120*s,-46*s,-60*s);
+  c.lineTo(-22*s,-150*s);
+  c.lineTo(22*s,-150*s);
+  c.lineTo(46*s,-60*s);
+  c.quadraticCurveTo(68*s,-120*s,52*s,-205*s);
+  c.closePath();
+  c.fill();
+
+  const skinGrad=c.createLinearGradient(-42*s,-265*s,42*s,-165*s);
+  skinGrad.addColorStop(0,'#ffe7d1');
+  skinGrad.addColorStop(0.55,'#f3c6a5');
+  skinGrad.addColorStop(1,'#c88d6a');
+  c.fillStyle=skinGrad;
+  c.beginPath();
+  c.moveTo(0,-266*s);
+  c.bezierCurveTo(38*s,-266*s,44*s,-232*s,41*s,-206*s);
+  c.bezierCurveTo(39*s,-184*s,18*s,-166*s,0*s,-164*s);
+  c.bezierCurveTo(-18*s,-166*s,-39*s,-184*s,-41*s,-206*s);
+  c.bezierCurveTo(-44*s,-232*s,-38*s,-266*s,0*s,-266*s);
+  c.closePath();
+  c.fill();
+
+  c.fillStyle='rgba(244,114,182,0.18)';
+  c.beginPath();c.ellipse(-22*s,-204*s,10*s,5*s,0,0,7);c.fill();
+  c.beginPath();c.ellipse(22*s,-204*s,10*s,5*s,0,0,7);c.fill();
+
+  c.strokeStyle='#241614';
+  c.lineWidth=Math.max(2,3*s);
+  c.beginPath();
+  if(mood==='sad'){
+    c.moveTo(-29*s,-222*s);c.quadraticCurveTo(-16*s,-229*s,-7*s,-224*s);
+    c.moveTo(29*s,-222*s);c.quadraticCurveTo(16*s,-229*s,7*s,-224*s);
+  }else{
+    c.moveTo(-30*s,-226*s);c.quadraticCurveTo(-16*s,-232*s,-7*s,-226*s);
+    c.moveTo(30*s,-226*s);c.quadraticCurveTo(16*s,-232*s,7*s,-226*s);
+  }
+  c.stroke();
+
+  const blink=Math.sin(t*2.1)>0.96;
+  [-17*s,17*s].forEach(ex=>{
+    if(blink){
+      c.strokeStyle='#1e1418';c.lineWidth=Math.max(2,3*s);
+      c.beginPath();c.moveTo(ex-8*s,-214*s);c.lineTo(ex+8*s,-214*s);c.stroke();
+    }else{
+      c.fillStyle='#ffffff';
+      c.beginPath();c.ellipse(ex,-214*s,9*s,5.5*s,0,0,7);c.fill();
+      c.fillStyle='#1c1917';
+      c.beginPath();c.arc(ex,-214*s,4.2*s,0,7);c.fill();
+      c.fillStyle='#ffffff';
+      c.beginPath();c.arc(ex-1.5*s,-215.5*s,1.5*s,0,7);c.fill();
+      c.strokeStyle='#181014';c.lineWidth=Math.max(1.5,2.4*s);
+      c.beginPath();c.moveTo(ex-10*s,-215*s);c.quadraticCurveTo(ex,-221*s,ex+10*s,-214*s);c.stroke();
+    }
+  });
+
+  c.strokeStyle='rgba(140,82,56,0.55)';
+  c.lineWidth=Math.max(1.5,2.2*s);
+  c.beginPath();c.moveTo(0,-220*s);c.lineTo(-2.5*s,-201*s);c.lineTo(4*s,-199*s);c.stroke();
+
+  const talkOpen=Math.abs(Math.sin(t*7.2));
+  c.fillStyle='#be123c';
+  c.beginPath();
+  if(mood==='sad'){
+    c.moveTo(-10*s,-183*s);c.quadraticCurveTo(0,-188*s,10*s,-183*s);
+  }else if(mood==='happy'){
+    c.moveTo(-11*s,-185*s);c.quadraticCurveTo(0,-176*s+talkOpen*4*s,11*s,-185*s);
+  }else{
+    c.moveTo(-9*s,-184*s);c.quadraticCurveTo(0,-181*s+talkOpen*4*s,9*s,-184*s);
+  }
+  c.strokeStyle='#9f1239';c.lineWidth=Math.max(2,3*s);c.stroke();
+
+  c.fillStyle='#fbbf24';
+  rr(c,-24*s,-268*s,48*s,8*s,4*s);c.fill();
+  c.beginPath();c.arc(0,-265*s,7*s,0,7);c.fill();
+
+  c.restore();
+}
+
 function drawAnimatedActor(c,x,y,s,col,mood,t,style){
+  if(style==='drama'){
+    c.save();
+    c.translate(x,y);
+    drawDramaPortrait(c,s,col,mood,t,true);
+    c.restore();
+    return;
+  }
+
   const sway=Math.sin(t*3.2)*4*s;
   const stride=Math.sin(t*4.5)*10*s;
   c.save();
   c.translate(x,y);
-  if(style==='drama'){
-    const gradRobes=c.createLinearGradient(0,-190*s,0,20*s);
-    gradRobes.addColorStop(0,col);
-    gradRobes.addColorStop(1,'#111827');
-    c.fillStyle=gradRobes;
-    c.beginPath();
-    c.moveTo(-64*s,-175*s);
-    c.lineTo(64*s,-175*s);
-    c.quadraticCurveTo(86*s+stride*0.7,-45*s,76*s+stride,14*s);
-    c.lineTo(-76*s-stride*0.5,14*s);
-    c.quadraticCurveTo(-84*s-stride*0.4,-45*s,-64*s,-175*s);
-    c.closePath();
-    c.fill();
-    c.strokeStyle='#fbbf24';c.lineWidth=Math.max(2,3*s);
-    c.beginPath();c.moveTo(0,-170*s);c.lineTo(0,12*s);c.stroke();
-    const armLift=(mood==='sad'?-12:mood==='happy'?-38:-22)*s + Math.sin(t*3.6)*14*s;
-    c.strokeStyle=col;c.lineWidth=Math.max(8,22*s);c.lineCap='round';
-    c.beginPath();c.moveTo(-54*s,-155*s);c.quadraticCurveTo(-108*s,-125*s+armLift*0.5,-118*s,-75*s+armLift);c.stroke();
-    c.beginPath();c.moveTo(54*s,-155*s);c.quadraticCurveTo(108*s,-125*s-armLift*0.4,118*s,-75*s-armLift*0.6);c.stroke();
-  }else if(style==='kartun'){
+  if(style==='kartun'){
     c.fillStyle=col;
     rr(c,-62*s,-176*s,124*s,176*s,46*s);c.fill();
     c.strokeStyle='#0f172a';c.lineWidth=Math.max(3,6*s);c.stroke();
@@ -532,24 +678,8 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
     c.strokeStyle='#0f172a';c.lineWidth=Math.max(3,5.5*s);c.stroke();
   }
 
-  if(style==='drama'){
-    c.fillStyle='#141824';
-    c.beginPath();c.arc(0,-225*s,52*s,Math.PI*0.95,Math.PI*2.05);c.fill();
-    c.beginPath();
-    c.moveTo(-46*s,-222*s);
-    c.quadraticCurveTo(-68*s+stride*0.5,-135*s,-54*s+stride*0.8,-70*s);
-    c.lineTo(-34*s,-170*s);c.closePath();c.fill();
-    c.beginPath();
-    c.moveTo(46*s,-222*s);
-    c.quadraticCurveTo(68*s-stride*0.5,-135*s,54*s-stride*0.8,-70*s);
-    c.lineTo(34*s,-170*s);c.closePath();c.fill();
-    c.fillStyle='#fbbf24';
-    rr(c,-26*s,-268*s,52*s,10*s,5*s);c.fill();
-    c.beginPath();c.arc(0,-263*s,9*s,0,7);c.fill();
-  }else{
-    c.fillStyle='#2b1d14';
-    c.beginPath();c.arc(0,-226*s,50*s,Math.PI,0);c.fill();
-  }
+  c.fillStyle='#2b1d14';
+  c.beginPath();c.arc(0,-226*s,50*s,Math.PI,0);c.fill();
 
   const blink=Math.sin(t*2.1)>0.96;
   c.fillStyle='#1e293b';
@@ -586,9 +716,9 @@ function drawFrame(V,idx,p,t){
   const style=LS.g('js_vis_style','animasi');
   const g=c.createLinearGradient(0,0,0,H);
   if(style==='drama'){
-    g.addColorStop(0,'#1e1318');
+    g.addColorStop(0,'#26121b');
     g.addColorStop(0.55,th.a);
-    g.addColorStop(1,'#0d0a12');
+    g.addColorStop(1,'#09070e');
   }else if(style==='kartun'){
     g.addColorStop(0,th.acc);
     g.addColorStop(0.28,th.a);
@@ -610,13 +740,13 @@ function drawFrame(V,idx,p,t){
     }
     c.restore();
   }else if(style==='drama'){
-    for(let i=0;i<6;i++){
-      const lx=90+i*108 + Math.sin(t*1.2+i)*18;
-      const ly=240+Math.cos(t*0.9+i)*26;
+    for(let i=0;i<7;i++){
+      const lx=80+i*104 + Math.sin(t*1.1+i)*22;
+      const ly=250+Math.cos(t*0.85+i)*32;
       c.save();
-      c.globalAlpha=0.16;
-      c.fillStyle='#fbbf24';
-      c.beginPath();c.arc(lx,ly,34+(i%2)*14,0,7);c.fill();
+      c.globalAlpha=0.18;
+      c.fillStyle=i%2?'#fbbf24':'#f472b6';
+      c.beginPath();c.arc(lx,ly,38+(i%2)*18,0,7);c.fill();
       c.restore();
     }
   }else{
@@ -683,6 +813,12 @@ function drawFrame(V,idx,p,t){
   c.fillStyle=th.acc;c.font='bold 20px Arial, sans-serif';c.textAlign='center';
   const styleTag=style==='drama'?'DRAMA':style==='kartun'?'KARTUN':'ANIMASI';
   c.fillText((V.brand||'JOY STUDIO')+' • '+styleTag,W/2,1262);
+
+  if(style==='drama'){
+    c.fillStyle='#050508';
+    c.fillRect(0,0,W,26);
+    c.fillRect(0,H-18,W,18);
+  }
 }
 
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -922,6 +1058,11 @@ function loadSet(){
   if($('sVisualStyle'))$('sVisualStyle').value=LS.g('js_vis_style','animasi');
   if($('sBgmStyle'))$('sBgmStyle').value=LS.g('js_bgm_style','calm');
   if($('sBgmVol'))$('sBgmVol').value=LS.g('js_bgm_vol','10');
+  const savedDramaPhoto=LS.g('js_drama_photo','');
+  if(savedDramaPhoto){
+    loadDramaCastPhoto(savedDramaPhoto);
+    if($('dramaPhotoSt'))$('dramaPhotoSt').textContent='Foto pemeran drama aktif (tersimpan di browser).';
+  }
 }
 
 const target=()=>Math.max(1,+LS.g('js_target','12')||12);
@@ -1933,6 +2074,23 @@ function bindEvents(){
       recordAudit('Owner','ChangeVisualStyle','Gaya visual diubah ke '+$('sVisualStyle').value,true);
     });
   }
+  if($('sDramaPhoto')){
+    $('sDramaPhoto').addEventListener('change',e=>{
+      const f=e.target.files&&e.target.files[0];
+      if(!f)return;
+      const fr=new FileReader();
+      fr.onload=()=>{
+        const dataUrl=String(fr.result||'');
+        if(dataUrl.length<1800000){
+          LS.s('js_drama_photo',dataUrl);
+        }
+        loadDramaCastPhoto(dataUrl);
+        if($('dramaPhotoSt'))$('dramaPhotoSt').textContent='Foto pemeran aktif: '+f.name;
+        recordAudit('Owner','SetDramaCastPhoto','Memasang foto pemeran drama: '+f.name,true);
+      };
+      fr.readAsDataURL(f);
+    });
+  }
   ['sKey','sGroqKey','sTarget','sVoice','sModel','sTts','sBgmStyle','sBgmVol'].forEach(id=>{
     const el=$(id);
     if(el){
@@ -2109,13 +2267,15 @@ async function resetApplicationData(){
   playbook = [];
   secLevel = 1;
 
-  const keysToClear = ['js_key','js_groq_key','js_model2','js_tts2','js_target','js_voice','js_fmt_mode','js_vis_style','js_bgm_style','js_bgm_vol','js_made','js_used','js_chat','js_audit','js_playbook','js_sec_level','js_cat'];
+  const keysToClear = ['js_key','js_groq_key','js_model2','js_tts2','js_target','js_voice','js_fmt_mode','js_vis_style','js_bgm_style','js_bgm_vol','js_made','js_used','js_chat','js_audit','js_playbook','js_sec_level','js_cat','js_drama_photo'];
   keysToClear.forEach(k=>{
     try{window.localStorage.removeItem(k)}catch(_){}
     try{window.sessionStorage.removeItem(k)}catch(_){}
     try{document.cookie = encodeURIComponent(k)+'=;max-age=0;path=/'}catch(_){}
     delete memStore[k];
   });
+  dramaCastImg = null;
+  if($('dramaPhotoSt'))$('dramaPhotoSt').textContent='Belum memilih foto pemeran drama (memakai potret karakter drama sinematik).';
   LS.s('js_app_pin', _D_PIN);
   await putCfg('js_app_pin', _D_PIN);
   await saveVaultCache({js_app_pin: _D_PIN});
