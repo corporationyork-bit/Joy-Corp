@@ -188,8 +188,8 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
           </div>
         </div>
         <div class="ac">
-          <button type="button" id="btnSaveSet" onclick="simpanSet()">Simpan Pengaturan</button>
-          <button type="button" class="p" id="btnTestKey" onclick="testKunci()">Tes Kunci, Model, dan Suara</button>
+          <button type="button" id="btnSaveSet">Simpan Pengaturan</button>
+          <button type="button" class="p" id="btnTestKey">Tes Kunci, Model, dan Suara</button>
         </div>
         <div id="sst" class="st"></div>
       </div>
@@ -247,7 +247,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
       <div class="sec-body" id="secBody_kontrol_mesin" style="display:flex;flex-direction:column;gap:8px">
         <div id="mst" class="st">Mesin mati. Isi pengaturan di bawah, lalu nyalakan.</div>
         <div class="ac">
-          <button type="button" id="btnAuto" class="p" style="flex:1" onclick="toggleAuto()">Nyalakan Mesin Otomatis</button>
+          <button type="button" id="btnAuto" class="p" style="flex:1">Nyalakan Mesin Otomatis</button>
           <button type="button" id="btnSingleFull" class="g" onclick="buatSatuVideoLengkap()">Video Lengkap (Judul, Deskripsi &amp; Thumbnail)</button>
         </div>
       </div>
@@ -365,11 +365,11 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
     <input id="agFiles" type="file" multiple accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.log,.pdf">
     <textarea id="agInput" rows="2" placeholder="Ketik pesan, minta data faktual, atau arahkan konsep video..."></textarea>
     <div class="ac">
-      <button type="button" class="p" id="btnSendChat" onclick="sendChat()">Kirim Pesan</button>
-      <button type="button" id="btnProactive" onclick="generateProactiveAdvice(true)">Saran Proaktif Baru</button>
-      <button type="button" id="btnLive" onclick="toggleLiveVoice()">Voice Ngobrol Langsung</button>
-      <button type="button" id="btnQueueChat" onclick="queueScriptFromChat()">Jadikan Video dari Chat</button>
-      <button type="button" class="d" id="btnClearChat" onclick="clearChat()">Hapus Chat</button>
+      <button type="button" class="p" id="btnSendChat">Kirim Pesan</button>
+      <button type="button" id="btnProactive">Saran Proaktif Baru</button>
+      <button type="button" id="btnLive">Voice Ngobrol Langsung</button>
+      <button type="button" id="btnQueueChat">Jadikan Video dari Chat</button>
+      <button type="button" class="d" id="btnClearChat">Hapus Chat</button>
     </div>
     <div id="chatSt" class="st">Siap berdiskusi ringkas &amp; jujur berbasis data (Gemini-3.5-flash-lite + Groq openai/gpt-oss-120b).</div>
   </div>
@@ -762,7 +762,8 @@ function escalateDefense(reason){
   const now=Date.now();
   const rapid=now-lastActionTs<450;
   lastActionTs=now;
-  if(rapid||/inject|script|drop|union|bypass|paksa/i.test(String(reason||''))){
+  var aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner)$/i.test(String(reason||''));
+  if(!aman&&(rapid||/inject|script|drop|union|bypass|paksa/i.test(String(reason||'')))){
     secLevel=Math.min(10,secLevel+1);
     LS.s('js_sec_level',String(secLevel));
     recordAudit('DefenseGuard','EscalateLayer','Kenaikan lapisan pertahanan -> Level '+secLevel+' ('+reason+')',false);
@@ -1926,6 +1927,26 @@ function exportValidReport(){
   recordAudit('Owner','ExportReport','Mengekspor laporan faktual valid JSON.',true);
 }
 
+/* PERBAIKAN MESIN v2 */
+<script>
+(function(){
+  try{
+    var lv=+(localStorage.getItem('js_sec_level')||'1');
+    if(lv>1){localStorage.setItem("js_sec_level","1");}
+  }catch(e){}
+  var _t=window.toggleAuto;
+  if(typeof _t==="function"&&!window.__joyToggleGuarded){
+    window.__joyToggleGuarded=true;
+    var last=0;
+    window.toggleAuto=function(){
+      var n=Date.now();
+      if(n-last<800)return;
+      last=n;
+      return _t();
+    };
+  }
+})();
+</script>
 function bindEvents(){
   if($('btnSaveSet'))$('btnSaveSet').addEventListener('click',e=>{e.preventDefault();simpanSet()});
   if($('btnTestKey'))$('btnTestKey').addEventListener('click',e=>{e.preventDefault();testKunci()});
