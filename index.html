@@ -890,19 +890,23 @@ async function hydrateSettingsFromDB(){
 }
 
 async function simpanSet(){
-  const gemKey=$('sKey').value.trim();
-  const groqKey=$('sGroqKey').value.trim();
-  const targetVal=$('sTarget').value||'12';
-  const voiceVal=$('sVoice').value;
-  const model2=$('sModel').value.trim();
-  const tts2=$('sTts').value.trim();
+  const gemKey=(($('sKey')&&$('sKey').value)||($('mGemKey')&&$('mGemKey').value)||'').trim();
+  const groqKey=(($('sGroqKey')&&$('sGroqKey').value)||($('mGroqKey')&&$('mGroqKey').value)||'').trim();
+  const targetVal=($('sTarget')&&$('sTarget').value)||'12';
+  const voiceVal=($('sVoice')&&$('sVoice').value)||'Kore';
+  const model2=($('sModel')&&$('sModel').value||'').trim();
+  const tts2=($('sTts')&&$('sTts').value||'').trim();
   const fmtVal=$('sFormatMode')?$('sFormatMode').value:'short';
   const visStyleVal=$('sVisualStyle')?$('sVisualStyle').value:'animasi';
   const bgmStyleVal=$('sBgmStyle')?$('sBgmStyle').value:'calm';
   const bgmVolVal=$('sBgmVol')?$('sBgmVol').value:'10';
-  await persistApiKeys(gemKey,groqKey,model2,tts2,targetVal,voiceVal,fmtVal,visStyleVal,bgmStyleVal,bgmVolVal);
-  $('sst').style.color='#15803d';
-  $('sst').textContent='Tersimpan (LocalStorage + IndexedDB + Cache).';
+  try{
+    await persistApiKeys(gemKey,groqKey,model2,tts2,targetVal,voiceVal,fmtVal,visStyleVal,bgmStyleVal,bgmVolVal);
+  }catch(_){}
+  if($('sst')){
+    $('sst').style.color='#15803d';
+    $('sst').textContent='Tersimpan (LocalStorage + IndexedDB + Cache).';
+  }
   recordAudit('Owner','SaveSettings','Pengaturan & mode format ('+fmtVal+') disimpan.',true);
   renderStats();
 }
@@ -1699,11 +1703,19 @@ async function loop(){
 
 async function nyalakan(){
   if(auto)return;
+  setSt('Menyiapkan mesin...');
   escalateDefense('StartEngine');
+  const mGem=$('mGemKey')?$('mGemKey').value.trim():'';
+  const mGroq=$('mGroqKey')?$('mGroqKey').value.trim():'';
+  if(mGem&&$('sKey')&&!$('sKey').value.trim())$('sKey').value=mGem;
+  if(mGroq&&$('sGroqKey')&&!$('sGroqKey').value.trim())$('sGroqKey').value=mGroq;
   if($('sKey')&&$('sKey').value.trim())LS.s('js_key',$('sKey').value.trim());
   if($('sGroqKey')&&$('sGroqKey').value.trim())LS.s('js_groq_key',$('sGroqKey').value.trim());
   await simpanSet();
-  if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);return}
+  if(!LS.g('js_key','').trim()&&!LS.g('js_groq_key','').trim()){
+    setSt('Isi dan simpan kunci API Gemini atau Groq dulu di Pengaturan.',true);
+    return;
+  }
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     try{await AC.resume()}catch(_){}
@@ -1711,7 +1723,8 @@ async function nyalakan(){
     auto=true;errRun=0;
     if($('btnAuto'))$('btnAuto').textContent='Matikan Mesin';
     recordAudit('Owner','StartEngine','Mesin otomatis dinyalakan.',true);
-    setSt('Mesin menyala...');loop();
+    setSt('Mesin menyala...');
+    loop();
   }catch(e){
     setSt('Gagal menyalakan mesin: '+(e&&e.message?e.message:String(e)),true);
   }
