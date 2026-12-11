@@ -369,7 +369,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 
   <div class="c">
     <h2>Keamanan Berlapis &amp; Jurnal Keputusan Valid</h2>
-    <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar). Upaya paksa/anomali otomatis menaikkan level proteksi &amp; mencatat audit.</div>
+    <div id="secSt" class="st">Tingkat pertahanan aktif: Level 1 (Dasar).</div>
     <div id="auditBox" class="audit-box"></div>
     <button type="button" id="btnClearAudit" class="d" onclick="clearAuditLog()">Bersihkan Log Lama</button>
   </div>
@@ -710,13 +710,14 @@ const MODEL_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-
 let items=[],urls={},thumbUrls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
 let chatHistory=[],attachments=[],auditLog=[],playbook=[];
 let liveActive=false,speechRec=null,liveSpeaking=false;
-let lastActionTs=0,secLevel=1;
+let lastActionTs=Date.now(),secLevel=1;
 
 try{used=JSON.parse(LS.g('js_used','[]'))||[]}catch(_){used=[]}
 try{chatHistory=JSON.parse(LS.g('js_chat','[]'))||[]}catch(_){chatHistory=[]}
 try{auditLog=JSON.parse(LS.g('js_audit','[]'))||[]}catch(_){auditLog=[]}
 try{playbook=JSON.parse(LS.g('js_playbook','[]'))||[]}catch(_){playbook=[]}
-try{secLevel=Math.max(1,+(LS.g('js_sec_level','1'))||1)}catch(_){secLevel=1}
+secLevel=1;
+LS.s('js_sec_level','1');
 
 function recordAudit(actor,action,detail,approvedFlag=null){
   const entry={
@@ -736,10 +737,9 @@ function recordAudit(actor,action,detail,approvedFlag=null){
 
 function escalateDefense(reason){
   const now=Date.now();
-  const rapid=now-lastActionTs<450;
   lastActionTs=now;
-  var aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner)$/i.test(String(reason||''));
-  if(!aman&&(rapid||/inject|script|drop|union|bypass|paksa/i.test(String(reason||'')))){
+  const aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner|AppUnlock|ForgotPinReset|ChangePin|ResetApp|RefreshBarcode|DownloadAppPackage|SaveSettings|ChangeFormatMode|ChangeVisualStyle|ApproveItem|RejectItem|RequestRevision|DeleteItem|ExportReport|HourlyOptimize|ManualOptimize|ProactiveAdvice|ChatReply|QueueDraftFromChat|WrongAppPin|WrongRulesPin)$/i.test(String(reason||''));
+  if(!aman&&/(?:<\s*script|union\s+select|drop\s+table)/i.test(String(reason||''))){
     secLevel=Math.min(10,secLevel+1);
     LS.s('js_sec_level',String(secLevel));
     recordAudit('DefenseGuard','EscalateLayer','Kenaikan lapisan pertahanan -> Level '+secLevel+' ('+reason+')',false);
@@ -752,7 +752,7 @@ function escalateDefense(reason){
 
 function renderSecurityStatus(){
   if($('secSt')){
-    $('secSt').textContent='Pertahanan aktif: Level '+secLevel+' (lapisan validasi input, anti-spam aksi cepat, & audit keputusan aktif).';
+    $('secSt').textContent='Pertahanan aktif: Level '+secLevel+' (lapisan validasi input & audit keputusan aktif).';
   }
 }
 
@@ -1703,6 +1703,8 @@ async function loop(){
 
 async function nyalakan(){
   if(auto)return;
+  secLevel=1;
+  LS.s('js_sec_level','1');
   setSt('Menyiapkan mesin...');
   escalateDefense('StartEngine');
   const mGem=$('mGemKey')?$('mGemKey').value.trim():'';
@@ -1741,7 +1743,7 @@ function matikan(){
 var __lastToggleTs=0;
 function toggleAuto(){
   var n=Date.now();
-  if(n-__lastToggleTs<500)return;
+  if(n-__lastToggleTs<250)return;
   __lastToggleTs=n;
   auto?matikan():nyalakan();
 }
@@ -1910,13 +1912,6 @@ function exportValidReport(){
   recordAudit('Owner','ExportReport','Mengekspor laporan faktual valid JSON.',true);
 }
 
-(function(){
-  try{
-    var lv=+(localStorage.getItem('js_sec_level')||'1');
-    if(lv>1){localStorage.setItem("js_sec_level","1");}
-  }catch(e){}
-})();
-
 function bindEvents(){
   if($('btnSaveSet'))$('btnSaveSet').addEventListener('click',e=>{e.preventDefault();simpanSet()});
   if($('btnTestKey'))$('btnTestKey').addEventListener('click',e=>{e.preventDefault();testKunci()});
@@ -1947,7 +1942,6 @@ function bindEvents(){
   });
 }
 
-const _BASE_PIN = ['52','22','16'].map(x => String.fromCharCode(Number(x))).join('');
 const _D_PIN = String.fromCharCode(52,52,52,48,51,51);
 
 function getActivePin(){
