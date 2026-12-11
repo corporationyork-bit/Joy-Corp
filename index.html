@@ -651,7 +651,6 @@ function drawAnimatedActor(c,x,y,s,col,mood,t,style){
   }
 
   const sway=Math.sin(t*3.2)*4*s;
-  const stride=Math.sin(t*4.5)*10*s;
   c.save();
   c.translate(x,y);
   if(style==='kartun'){
@@ -757,7 +756,7 @@ function drawFrame(V,idx,p,t){
     c.globalAlpha=1;
   }
 
-  const bob=Math.sin(t*2.6)*7,feet=930;
+  const feet=930;
   if(sc.v==='spot'){
     c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(300,330);c.lineTo(420,330);c.lineTo(600,feet+10);c.lineTo(120,feet+10);c.closePath();c.fill();
   }
@@ -872,8 +871,7 @@ function recordAudit(actor,action,detail,approvedFlag=null){
 }
 
 function escalateDefense(reason){
-  const now=Date.now();
-  lastActionTs=now;
+  lastActionTs=Date.now();
   const aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner|AppUnlock|ForgotPinReset|ChangePin|ResetApp|RefreshBarcode|DownloadAppPackage|SaveSettings|ChangeFormatMode|ChangeVisualStyle|ApproveItem|RejectItem|RequestRevision|DeleteItem|ExportReport|HourlyOptimize|ManualOptimize|ProactiveAdvice|ChatReply|QueueDraftFromChat|WrongAppPin|WrongRulesPin)$/i.test(String(reason||''));
   if(!aman&&/(?:<\s*script|union\s+select|drop\s+table)/i.test(String(reason||''))){
     secLevel=Math.min(10,secLevel+1);
@@ -1898,10 +1896,15 @@ function vidErr(el){
   d.textContent='Pemutar di HP ini gagal memutar video ini. Tekan Unduh lalu buka di pemutar eksternal atau hapus.';
   el.replaceWith(d);
 }
-function urlOf(it){if(!urls[it.id]&&it.blob)urls[it.id]=URL.createObjectURL(it.blob);return urls[it.id]}
+function urlOf(it){
+  if(!it||!it.blob)return '';
+  if(!urls[it.id])urls[it.id]=URL.createObjectURL(it.blob);
+  return urls[it.id];
+}
 function thumbUrlOf(it){
-  if(!thumbUrls[it.id]&&it.thumbBlob)thumbUrls[it.id]=URL.createObjectURL(it.thumbBlob);
-  return thumbUrls[it.id]||'';
+  if(!it||!it.thumbBlob)return '';
+  if(!thumbUrls[it.id])thumbUrls[it.id]=URL.createObjectURL(it.thumbBlob);
+  return thumbUrls[it.id];
 }
 function setFil(f){fil=f;renderAll()}
 
@@ -1918,8 +1921,6 @@ function renderTabs(){
 }
 
 function renderList(){
-  const playing=[...document.querySelectorAll('#list video')].some(v=>!v.paused&&!v.ended);
-  if(playing){setTimeout(renderList,3000);return}
   const l=items.filter(i=>{
     if(fil==='all')return true;
     if(fil==='approved')return i.status==='approved';
@@ -1934,13 +1935,14 @@ function renderList(){
     const capTxt=esc(it.caption||(it.nama+' — edukasi praktis. #edukasi #joystudio'));
     const descTxt=esc(it.deskripsi||(it.nama+'. Edukasi singkat & praktis untuk diterapkan sehari-hari. #edukasi #joystudio'));
     const tUrl=thumbUrlOf(it);
+    const vUrl=urlOf(it);
     return `<div class="it">
       <div>${bd}${it.silent?' <span class="bd">TANPA SUARA</span>':''} ${tUrl?'<span class="bd ok">THUMBNAIL SIAP</span>':''} <span class="bd ok">1 PAKET LENGKAP</span></div>
       <div><span class="st"><b>Judul:</b></span> <h3>${esc(it.nama)}</h3></div>
       <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; durasi ${Math.round(it.dur||0)} dtk &bull; rev-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
       <div class="it-media">
         <div class="it-media-col">
-          <video src="${urlOf(it)}" controls playsinline preload="auto" onerror="vidErr(this)"></video>
+          ${vUrl?`<video src="${vUrl}" controls playsinline preload="metadata" onerror="vidErr(this)"></video>`:`<div class="st" style="color:#be123c">Blob video kosong di sesi ini.</div>`}
           <span>Video (9:16)</span>
         </div>
         ${tUrl?`<div class="it-media-col"><img class="thumb-prev" src="${tUrl}" alt="Thumbnail ${esc(it.nama)}"><span>Thumbnail PNG</span></div>`:''}
@@ -1968,8 +1970,10 @@ async function setujui(id){
   playbook=playbook.slice(-40);
   LS.s('js_playbook',JSON.stringify(playbook));
   recordAudit('Owner','ApproveItem','Disetujui: '+it.nama,true);
+  fil='approved';
   renderAll();
   generateProactiveAdvice(false);
+  setSt('Video "'+it.nama+'" dipindahkan ke tab Disetujui.');
 }
 
 async function tolak(id){
